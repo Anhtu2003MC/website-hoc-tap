@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Công pháp cấp 3 - Kho đề cộng đồng</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="header">
+    <div class="wrap">
+      <h1><a href="index.html">Công pháp cấp 3</a></h1>
+      <p class="slogan">Kho đề cộng đồng dành cho học sinh THPT</p>
+      <div class="clock" id="clock">--:--:--</div>
+    </div>
+  </div>
+
+  <div id="menu">
+    <div class="wrap">
+      <ul>
+        <li><a href="index.html" class="active">Trang chủ</a></li>
+        <li><a href="#de-moi">Kho đề</a></li>
+        <li><a href="#dang-de">Đăng đề</a></li>
+        <li><a href="#bxh">Bảng xếp hạng</a></li>
+        <li><a href="ai-gioi-hon.html">Ai giỏi hơn?</a></li>
+        <li><a href="#lich-su">Lịch sử làm bài</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="wrap" id="main">
+
+    <div id="content">
+
+      <div class="box">
+        <h2>Chào mừng bạn đến với Công pháp cấp 3</h2>
+        <p>Đây là nơi học sinh chia sẻ và luyện tập đề thi miễn phí. Bạn có thể đăng đề dạng Word hoặc PDF, làm bài trực tuyến có tính giờ và so điểm với bạn bè.</p>
+        <form class="search" action="#" method="get">
+          <input type="text" name="q" placeholder="Tìm đề theo môn, lớp hoặc tên đề...">
+          <button type="submit">Tìm đề</button>
+        </form>
+      </div>
+
+      <div class="box" id="de-moi">
+        <h2>Đề mới đăng</h2>
+        <table>
+          <tr>
+            <th>Tên đề</th>
+            <th>Môn</th>
+            <th>Dạng câu hỏi</th>
+            <th>Người đăng</th>
+            <th>Lượt làm</th>
+          </tr>
+          <tr>
+            <td><a href="#">Đề kiểm tra giữa kì 1 - Hàm số</a></td>
+            <td>Toán 12</td>
+            <td>Trắc nghiệm, Đúng sai</td>
+            <td>minhkhoa</td>
+            <td>124</td>
+          </tr>
+          <tr>
+            <td><a href="#">Ôn tập Dao động cơ</a></td>
+            <td>Vật lí 12</td>
+            <td>Trắc nghiệm</td>
+            <td>thuhang</td>
+            <td>98</td>
+          </tr>
+          <tr>
+            <td><a href="#">Luyện tập Este - Lipit</a></td>
+            <td>Hóa 12</td>
+            <td>Trắc nghiệm, Trả lời ngắn</td>
+            <td>baolong</td>
+            <td>76</td>
+          </tr>
+          <tr>
+            <td><a href="#">Đề thi thử tốt nghiệp số 3</a></td>
+            <td>Tiếng Anh 12</td>
+            <td>Trắc nghiệm</td>
+            <td>ngocanh</td>
+            <td>61</td>
+          </tr>
+        </table>
+        <p class="more"><a href="#">Xem tất cả đề &raquo;</a></p>
+      </div>
+
+      <div class="box" id="dang-de">
+        <h2>Đăng đề lên kho</h2>
+        <p>Chọn file Word (.docx) hoặc PDF. Đề của bạn sẽ được kiểm duyệt trước khi mọi người có thể làm.</p>
+        <form action="#" method="post">
+          <label for="tende">Tên đề</label>
+          <input type="text" id="tende" name="tende">
+
+          <label for="file">File đề</label>
+          <input type="file" id="file" name="file" accept=".doc,.docx,.pdf">
+
+          <label>Tạo đề làm trực tuyến gồm:</label>
+          <div class="checks">
+            <label><input type="checkbox"> Trắc nghiệm</label>
+            <label><input type="checkbox"> Đúng sai</label>
+            <label><input type="checkbox"> Trả lời ngắn</label>
+          </div>
+
+          <p class="note"><strong>Lưu ý định dạng:</strong> mỗi câu bắt đầu bằng "Câu 1.", các đáp án bắt đầu bằng A. B. C. D., và dòng cuối ghi "Đáp án: A". <a href="#">Xem file mẫu</a></p>
+
+          <button type="submit">Gửi đề chờ duyệt</button>
+        </form>
+      </div>
+
+    </div>
+
+    <div id="sidebar">
+
+      <div class="box" id="dang-nhap">
+        <h2>Đăng ký tài khoản</h2>
+        <form action="#" method="post">
+          <label for="ten">Tên hiển thị</label>
+          <input type="text" id="ten" name="ten">
+
+          <label for="mk">Mật khẩu</label>
+          <input type="password" id="mk" name="mk">
+
+          <label for="ns">Ngày sinh</label>
+          <input type="date" id="ns" name="ns">
+
+          <button type="submit">Đăng ký</button>
+          <p class="small">Đã có tài khoản? <a href="#">Đăng nhập</a></p>
+        </form>
+      </div>
+
+      <div class="box" id="bxh">
+        <h2>Bảng xếp hạng</h2>
+        <h3>Điểm cao nhất</h3>
+        <ol>
+          <li><a href="#">thuhang</a> - 9.8 điểm</li>
+          <li><a href="#">minhkhoa</a> - 9.6 điểm</li>
+          <li><a href="#">baolong</a> - 9.4 điểm</li>
+        </ol>
+        <h3>Làm nhiều đề nhất</h3>
+        <ol>
+          <li><a href="#">ngocanh</a> - 87 đề</li>
+          <li><a href="#">minhkhoa</a> - 74 đề</li>
+          <li><a href="#">thuhang</a> - 69 đề</li>
+        </ol>
+      </div>
+
+      <div class="box" id="lich-su">
+        <h2>Lịch sử làm bài</h2>
+        <p class="small">Đăng nhập để xem các đề bạn đã làm, điểm số và thời gian hoàn thành.</p>
+      </div>
+
+    </div>
+
+  </div>
+
+  <div id="footer">
+    <div class="wrap">
+      <p>&copy; 2026 Công pháp cấp 3 - Sản phẩm bài tập môn Tin học</p>
+    </div>
+  </div>
+
+  <script>
+    // Đồng hồ: cập nhật mỗi giây
+    function chayDongHo() {
+      var d = new Date();
+      document.getElementById("clock").textContent = d.toLocaleTimeString("vi-VN");
+    }
+    chayDongHo();
+    setInterval(chayDongHo, 1000);
+  </script>
+
+</body>
+</html>
