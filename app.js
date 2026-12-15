@@ -4,7 +4,7 @@ const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 // Supabase cần email, nên ghép tên đăng nhập thành email giả
 function taoEmail(ten) {
-  return ten + "@congphap.example.com";
+  return ten + "@dialicl.io.vn";
 }
 
 async function dangKy(e) {
