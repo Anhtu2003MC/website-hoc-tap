@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Duyệt đề - Công pháp cấp 3</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="header">
+    <div class="wrap">
+      <h1><a href="index.html">Công pháp cấp 3</a></h1>
+      <p class="slogan">Kho đề cộng đồng dành cho học sinh THPT</p>
+      <div class="tai-khoan" id="tai-khoan"></div>
+    </div>
+  </div>
+
+  <div id="menu">
+    <div class="wrap">
+      <ul>
+        <li><a href="index.html">Trang chủ</a></li>
+        <li><a href="index.html#de-moi">Kho đề</a></li>
+        <li><a href="index.html#dang-de">Đăng đề</a></li>
+        <li><a href="index.html#bxh">Bảng xếp hạng</a></li>
+        <li><a href="ai-gioi-hon.html">Ai giỏi hơn?</a></li>
+        <li><a href="index.html#lich-su">Lịch sử làm bài</a></li>
+        <li id="menu-dang-nhap"><a href="dangnhap.html">Đăng nhập</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="box" style="margin-top:16px">
+      <h2>Duyệt đề</h2>
+
+      <div id="khung-loc" style="display:none">
+        <label for="loc-trang-thai">Hiển thị đề:</label>
+        <select id="loc-trang-thai">
+          <option value="pending">Chờ duyệt</option>
+          <option value="approved">Đã duyệt</option>
+          <option value="rejected">Bị từ chối</option>
+        </select>
+      </div>
+
+      <p id="tb-admin" class="error" role="alert"></p>
+
+      <div style="overflow-x:auto">
+        <table id="bang-de" style="display:none">
+          <thead>
+            <tr>
+              <th>Tên đề</th>
+              <th>Môn / Lớp</th>
+              <th>Dạng câu hỏi</th>
+              <th>Người đăng</th>
+              <th>Ngày đăng</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="thanh-bang"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer">
+    <div class="wrap">
+      <p>&copy; 2026 Công pháp cấp 3 - Sản phẩm bài tập môn Tin học</p>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="phien.js"></script>
+  <script src="admin.js"></script>
+
+</body>
+</html>

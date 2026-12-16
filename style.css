@@ -245,3 +245,24 @@ button:disabled {
   font-family: inherit;
 }
 #de-cua-toi { margin-top: 6px; font-size: 13px; }
+
+/* ----- Trang duyệt đề ----- */
+button.phu {
+  background: #ffffff;
+  color: #1f4e79;
+  margin-right: 4px;
+}
+button.phu:hover { background: #eef2f6; }
+button.xoa {
+  background: #b00020;
+  border-color: #7d0016;
+}
+button.xoa:hover { background: #8c001a; }
+#bang-de td input[type="text"] {
+  width: 150px;
+  margin: 4px 4px 0 0;
+  padding: 4px;
+}
+#khung-loc { margin-bottom: 8px; }
+#khung-loc label { display: inline-block; margin-right: 6px; }
+#khung-loc select { width: auto; }
