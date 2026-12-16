@@ -113,10 +113,16 @@
 
       <div class="box" id="dang-nhap">
         <h2>Đăng ký tài khoản</h2>
+        <div id="khung-ma" style="display:none">
+        <label for="ma">Mã xác nhận (xem trong email)</label>
+        <input type="text" id="ma" name="ma" inputmode="numeric">
+        <button type="button" id="nut-xac-nhan">Xác nhận</button>
+        </div>
         <form id="form-dang-ky" action="#" method="post">
           <label for="ten">Tên hiển thị</label>
           <input type="text" id="ten" name="ten">
-
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email">
           <label for="mk">Mật khẩu</label>
           <input type="password" id="mk" name="mk">
 
