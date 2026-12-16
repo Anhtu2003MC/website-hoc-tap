@@ -228,3 +228,20 @@ button:disabled {
   padding: 3px 10px;
   font-size: 12px;
 }
+
+/* ----- Thông báo thành công ----- */
+.ok {
+  min-height: 20px;
+  margin: 8px 0 0;
+  color: #1b6e2d;
+  font-size: 13px;
+}
+.box select {
+  width: 100%;
+  padding: 7px;
+  border: 1px solid #aab4be;
+  background: #ffffff;
+  font-size: 14px;
+  font-family: inherit;
+}
+#de-cua-toi { margin-top: 6px; font-size: 13px; }
