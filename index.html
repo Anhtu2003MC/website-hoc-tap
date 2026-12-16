@@ -87,27 +87,54 @@
       </div>
 
       <div class="box" id="dang-de">
-        <h2>Đăng đề lên kho</h2>
-        <p>Chọn file Word (.docx) hoặc PDF. Đề của bạn sẽ được kiểm duyệt trước khi mọi người có thể làm.</p>
-        <form action="#" method="post">
-          <label for="tende">Tên đề</label>
-          <input type="text" id="tende" name="tende">
+  <h2>Đăng đề lên kho</h2>
+  <p>Chọn file Word (.docx) hoặc PDF, tối đa 10 MB. Đề của bạn sẽ được kiểm duyệt trước khi mọi người có thể làm.</p>
+  <form id="form-dang-de" action="#" method="post">
+    <label for="tende">Tên đề</label>
+    <input type="text" id="tende" name="tende">
 
-          <label for="file">File đề</label>
-          <input type="file" id="file" name="file" accept=".doc,.docx,.pdf">
+    <label for="mon">Môn học</label>
+    <select id="mon" name="mon">
+      <option value="">-- Chọn môn --</option>
+      <option>Toán</option>
+      <option>Vật lí</option>
+      <option>Hóa học</option>
+      <option>Sinh học</option>
+      <option>Ngữ văn</option>
+      <option>Tiếng Anh</option>
+      <option>Lịch sử</option>
+      <option>Địa lí</option>
+      <option>Tin học</option>
+      <option>Khác</option>
+    </select>
 
-          <label>Tạo đề làm trực tuyến gồm:</label>
-          <div class="checks">
-            <label><input type="checkbox"> Trắc nghiệm</label>
-            <label><input type="checkbox"> Đúng sai</label>
-            <label><input type="checkbox"> Trả lời ngắn</label>
-          </div>
+    <label for="lop">Lớp</label>
+    <select id="lop" name="lop">
+      <option value="">-- Chọn lớp --</option>
+      <option value="10">Lớp 10</option>
+      <option value="11">Lớp 11</option>
+      <option value="12">Lớp 12</option>
+    </select>
 
-          <p class="note"><strong>Lưu ý định dạng:</strong> mỗi câu bắt đầu bằng "Câu 1.", các đáp án bắt đầu bằng A. B. C. D., và dòng cuối ghi "Đáp án: A". <a href="#">Xem file mẫu</a></p>
+    <label for="file">File đề</label>
+    <input type="file" id="file" name="file" accept=".docx,.pdf">
 
-          <button type="submit">Gửi đề chờ duyệt</button>
-        </form>
-      </div>
+    <label>Đề gồm các dạng câu hỏi:</label>
+    <div class="checks">
+      <label><input type="checkbox" id="dang-tn"> Trắc nghiệm</label>
+      <label><input type="checkbox" id="dang-ds"> Đúng sai</label>
+      <label><input type="checkbox" id="dang-tln"> Trả lời ngắn</label>
+    </div>
+
+    <p class="note"><strong>Lưu ý định dạng:</strong> mỗi câu bắt đầu bằng "Câu 1.", các đáp án bắt đầu bằng A. B. C. D., và dòng cuối ghi "Đáp án: A". <a href="#">Xem file mẫu</a></p>
+
+    <p id="tb-dang-de" role="alert"></p>
+    <button type="submit" id="nut-dang-de">Gửi đề chờ duyệt</button>
+  </form>
+
+  <h3>Đề tôi đã đăng</h3>
+  <ul id="de-cua-toi"></ul>
+</div>
 
     </div>
 
