@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kho đề - Công pháp cấp 3</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="header">
+    <div class="wrap">
+      <h1><a href="index.html">Công pháp cấp 3</a></h1>
+      <p class="slogan">Kho đề cộng đồng dành cho học sinh THPT</p>
+      <div class="tai-khoan" id="tai-khoan"></div>
+      <div class="clock" id="clock">--:--:--</div>
+    </div>
+  </div>
+
+  <div id="menu">
+    <div class="wrap">
+      <ul>
+        <li id="menu-dang-nhap"><a href="dangnhap.html">Đăng nhập</a></li>
+        <li><a href="index.html">Trang chủ</a></li>
+        <li><a href="kho-de.html" class="active">Kho đề</a></li>
+        <li><a href="index.html#dang-de">Đăng đề</a></li>
+        <li><a href="index.html#bxh">Bảng xếp hạng</a></li>
+        <li><a href="ai-gioi-hon.html">Ai giỏi hơn?</a></li>
+        <li><a href="index.html#lich-su">Lịch sử làm bài</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="box" style="margin-top:16px">
+      <h2>Kho đề cộng đồng</h2>
+      <p>Đây là các đề đã được duyệt. Bạn có thể tìm theo tên, lọc theo môn, lớp hoặc dạng câu hỏi, rồi mở file đề để làm.</p>
+
+      <form id="form-loc" class="loc-kho">
+        <div>
+          <label for="tim">Tìm đề</label>
+          <input type="text" id="tim" placeholder="Nhập tên đề...">
+        </div>
+        <div>
+          <label for="loc-mon">Môn học</label>
+          <select id="loc-mon">
+            <option value="">Tất cả môn</option>
+            <option>Toán</option>
+            <option>Vật lí</option>
+            <option>Hóa học</option>
+            <option>Sinh học</option>
+            <option>Ngữ văn</option>
+            <option>Tiếng Anh</option>
+            <option>Lịch sử</option>
+            <option>Địa lí</option>
+            <option>Tin học</option>
+            <option>Khác</option>
+          </select>
+        </div>
+        <div>
+          <label for="loc-lop">Lớp</label>
+          <select id="loc-lop">
+            <option value="">Tất cả lớp</option>
+            <option value="10">Lớp 10</option>
+            <option value="11">Lớp 11</option>
+            <option value="12">Lớp 12</option>
+          </select>
+        </div>
+        <div>
+          <label for="loc-dang">Dạng câu hỏi</label>
+          <select id="loc-dang">
+            <option value="">Tất cả dạng</option>
+            <option value="trac_nghiem">Trắc nghiệm</option>
+            <option value="dung_sai">Đúng sai</option>
+            <option value="tra_loi_ngan">Trả lời ngắn</option>
+          </select>
+        </div>
+        <button type="submit">Lọc đề</button>
+      </form>
+
+      <p id="tb-kho" role="alert"></p>
+      <p id="so-de" class="small"></p>
+
+      <div style="overflow-x:auto">
+        <table id="bang-kho" style="display:none">
+          <thead>
+            <tr>
+              <th>Tên đề</th>
+              <th>Môn / Lớp</th>
+              <th>Dạng câu hỏi</th>
+              <th>Người đăng</th>
+              <th>Ngày đăng</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="than-kho"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer">
+    <div class="wrap">
+      <p>&copy; 2026 Công pháp cấp 3 - Sản phẩm bài tập môn Tin học</p>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="phien.js"></script>
+  <script src="kho-de.js"></script>
+  <script>
+    function chayDongHo() {
+      var d = new Date();
+      document.getElementById("clock").textContent = d.toLocaleTimeString("vi-VN");
+    }
+    chayDongHo();
+    setInterval(chayDongHo, 1000);
+  </script>
+
+</body>
+</html>
