@@ -266,3 +266,16 @@ button.xoa:hover { background: #8c001a; }
 #khung-loc { margin-bottom: 8px; }
 #khung-loc label { display: inline-block; margin-right: 6px; }
 #khung-loc select { width: auto; }
+/* ----- Trang kho đề ----- */
+.loc-kho {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: flex-end;
+  margin-bottom: 12px;
+}
+.loc-kho label { margin: 0 0 3px; }
+.loc-kho input[type="text"],
+.loc-kho select { width: 170px; }
+.loc-kho button { margin-top: 0; }
+#bang-kho button { margin-top: 0; }
