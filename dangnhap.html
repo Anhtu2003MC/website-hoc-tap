@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng nhập - Công pháp cấp 3</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="header">
+    <div class="wrap">
+      <h1><a href="index.html">Công pháp cấp 3</a></h1>
+      <p class="slogan">Kho đề cộng đồng dành cho học sinh THPT</p>
+    </div>
+  </div>
+
+  <div id="menu">
+    <div class="wrap">
+      <ul>
+        <li><a href="index.html">Trang chủ</a></li>
+        <li><a href="index.html#de-moi">Kho đề</a></li>
+        <li><a href="index.html#bxh">Bảng xếp hạng</a></li>
+        <li><a href="ai-gioi-hon.html">Ai giỏi hơn?</a></li>
+        <li><a href="dangnhap.html" class="active">Đăng nhập</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="box login-box">
+      <h2>Đăng nhập</h2>
+
+      <form id="form-dang-nhap" action="#" method="post">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" autocomplete="email">
+
+        <label for="mk">Mật khẩu</label>
+        <input type="password" id="mk" name="mk" autocomplete="current-password">
+
+        <p id="thong-bao" class="error" role="alert"></p>
+
+        <button type="submit" id="nut-dang-nhap">Đăng nhập</button>
+        <p class="small">Chưa có tài khoản? <a href="index.html#dang-nhap">Đăng ký</a></p>
+      </form>
+    </div>
+  </div>
+
+  <div id="footer">
+    <div class="wrap">
+      <p>&copy; 2026 Công pháp cấp 3 - Sản phẩm bài tập môn Tin học</p>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="dangnhap.js"></script>
+
+</body>
+</html>

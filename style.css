@@ -140,6 +140,7 @@ input[type="file"] {
   font-family: inherit;
 }
 input[type="text"]:focus,
+input[type="email"]:focus,
 input[type="password"]:focus,
 input[type="date"]:focus {
   outline: 2px solid #7fb0e0;
@@ -196,4 +197,34 @@ li { margin-bottom: 2px; }
   #sidebar { width: 100%; }
   .clock { position: static; display: inline-block; margin-top: 8px; }
   table { font-size: 12px; }
+}
+
+/* ----- Trang đăng nhập ----- */
+.login-box {
+  width: 380px;
+  max-width: 100%;
+  margin: 24px auto;
+}
+.error {
+  min-height: 20px;
+  margin: 8px 0 0;
+  color: #b00020;
+  font-size: 13px;
+}
+button:disabled {
+  background: #8aa5be;
+  cursor: wait;
+}
+
+/* ----- Thanh tài khoản trên đầu trang ----- */
+.tai-khoan {
+  position: absolute;
+  right: 10px;
+  bottom: 0;
+  font-size: 13px;
+}
+.tai-khoan button {
+  margin: 0 0 0 6px;
+  padding: 3px 10px;
+  font-size: 12px;
 }
