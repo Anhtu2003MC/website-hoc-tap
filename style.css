@@ -285,4 +285,5 @@ body { font-family: "Be Vietnam Pro", Arial, sans-serif; }
 
 /* Nền chuyển màu */
 body { background: #dfe8f2 url("nen-body.jpg") center / cover fixed no-repeat; }
+header { background: #dfe8f2 url("header-anh.webp") center / cover fixed no-repeat; }
 #footer { display: none; }
