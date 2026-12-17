@@ -1,4 +1,3 @@
-
 let emailDangKy = "";
 
 async function dangKy(e) {
@@ -16,13 +15,20 @@ async function dangKy(e) {
   if (mk.length < 6) { alert("Mật khẩu cần ít nhất 6 ký tự"); return; }
   if (!ns) { alert("Hãy chọn ngày sinh"); return; }
 
-  const { error } = await db.auth.signUp({
+  const { data, error } = await db.auth.signUp({
     email: email,
     password: mk,
     options: { data: { ten: ten, ngay_sinh: ns } }
   });
   if (error) {
     alert("Không đăng ký được: " + error.message);
+    return;
+  }
+
+  // Nếu Supabase không yêu cầu xác nhận OTP thì chuyển thẳng về trang chủ
+  if (data && data.session) {
+    alert("Đăng ký thành công! Bạn đã đăng nhập.");
+    window.location.href = "index.html";
     return;
   }
 
@@ -43,6 +49,7 @@ async function xacNhanMa() {
     return;
   }
   alert("Xác nhận thành công! Bạn đã đăng nhập.");
+  window.location.href = "index.html";
 }
 
 document.getElementById("form-dang-ky").addEventListener("submit", dangKy);
