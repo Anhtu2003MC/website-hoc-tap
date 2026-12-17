@@ -285,7 +285,13 @@ body { font-family: "Be Vietnam Pro", Arial, sans-serif; }
 
 /* Nền chuyển màu */
 body { background: #dfe8f2 url("nen-body.jpg") center / cover fixed no-repeat; }
-header { background: #dfe8f2 url("header-anh.webp") center / cover fixed no-repeat; }
+header {
+  background-color: #dfe8f2;
+  background-image:
+    linear-gradient(#c3d3e6 1px, transparent 1px),
+    linear-gradient(90deg, #c3d3e6 1px, transparent 1px);
+  background-size: 24px 24px;
+}
 #footer { display: none; }
 /* Khung có bóng */
 .box {
