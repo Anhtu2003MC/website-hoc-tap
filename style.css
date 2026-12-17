@@ -282,7 +282,10 @@ button.xoa:hover { background: #8c001a; }
 #bang-kho button { margin-top: 0; }
 /* Phông chữ */
 body { font-family: "Be Vietnam Pro", Arial, sans-serif; }
-#header h1 { font-family: "Story Script", "Story Script", serif; }
+#header h1 { 
+  font-family: "Story Script", "Story Script", serif;
+  font-weight: 400;
+}
 
 /* Nền chuyển màu */
 body { background: #dfe8f2 url("nen-body.jpg") center / cover fixed no-repeat; }
