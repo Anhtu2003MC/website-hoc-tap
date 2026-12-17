@@ -31,7 +31,7 @@ async function taiDeCuaToi(userId) {
   if (!dsDeCuaToi) return;
   const { data, error } = await db
     .from("exams")
-    .select("tieu_de, mon, lop, trang_thai, ngay_tao")
+    .select("id, duong_dan_file, tieu_de, mon, lop, trang_thai, ngay_tao")
     .eq("user_id", userId)
     .order("ngay_tao", { ascending: false })
     .limit(20);
@@ -51,6 +51,14 @@ async function taiDeCuaToi(userId) {
     const li = document.createElement("li");
     li.textContent = de.tieu_de + " (" + de.mon + " " + de.lop + ") - " +
       (NHAN_TRANG_THAI[de.trang_thai] || de.trang_thai);
+    const nut = document.createElement("button");
+    nut.type = "button";
+    nut.className = "xoa";
+    nut.textContent = "Xóa đề";
+    nut.addEventListener("click", async function () {
+      if (await xoaDe(de.id, de.duong_dan_file, de.tieu_de)) taiDeCuaToi(userId);
+    });
+    li.append(" ", nut);
     dsDeCuaToi.appendChild(li);
   });
 }

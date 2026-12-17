@@ -198,6 +198,9 @@ async function taiDanhSach() {
         doiTrangThai(de.id, "rejected", lyDo);
       }));
     }
+    oThaoTac.appendChild(taoNut("Xóa đề", "xoa", async function () {
+      if (await xoaDe(de.id, de.duong_dan_file, de.tieu_de)) taiDanhSach();
+    }));
     hang.appendChild(oThaoTac);
     thanBang.appendChild(hang);
   });

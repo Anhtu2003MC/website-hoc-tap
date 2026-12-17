@@ -133,3 +133,17 @@ db.auth.onAuthStateChange(function (suKien) {
 khoiDong().catch(function (loi) {
   console.error("phien.js lỗi:", loi);
 });
+
+// ----- Xóa đề (quyền thật do chính sách RLS kiểm tra) -----
+async function xoaDe(idDe, duongDan, tenDe) {
+  if (!confirm('Xóa đề "' + tenDe + '"? Không khôi phục lại được.')) return false;
+
+  const { data, error } = await db.from("exams").delete().eq("id", idDe).select("id");
+  if (error || !data.length) {
+    alert("Không xóa được đề" + (error ? ": " + error.message : ". Bạn không có quyền."));
+    return false;
+  }
+  const { error: loiFile } = await db.storage.from("de-thi").remove([duongDan]);
+  if (loiFile) alert("Đã xóa đề nhưng chưa xóa được file: " + loiFile.message);
+  return true;
+}

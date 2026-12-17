@@ -13,6 +13,8 @@ const bangKho = document.getElementById("bang-kho");
 const thanKho = document.getElementById("than-kho");
 
 let tatCaDe = [];
+let idToi = null;
+let laAdmin = false;
 
 function taoPhanTu(the, noiDung, lop) {
   const e = document.createElement(the);
@@ -89,6 +91,17 @@ function hienDanhSach(dsDe) {
     nut.type = "button";
     nut.addEventListener("click", function () { xemDe(de.duong_dan_file); });
     oThaoTac.appendChild(nut);
+    if (idToi && (laAdmin || de.user_id === idToi)) {
+      const nutXoa = taoPhanTu("button", "Xóa đề", "xoa");
+      nutXoa.type = "button";
+      nutXoa.addEventListener("click", async function () {
+        if (await xoaDe(de.id, de.duong_dan_file, de.tieu_de)) {
+          tatCaDe = tatCaDe.filter(function (d) { return d.id !== de.id; });
+          locDe();
+        }
+      });
+      oThaoTac.appendChild(nutXoa);
+    }
     hang.appendChild(oThaoTac);
 
     thanKho.appendChild(hang);
@@ -115,6 +128,13 @@ function locDe() {
 }
 
 async function taiKhoDe() {
+  const { data: phien } = await db.auth.getSession();
+  if (phien.session) {
+    idToi = phien.session.user.id;
+    const { data: toi } = await db.from("profiles").select("role").eq("id", idToi).single();
+    laAdmin = !!toi && toi.role === "admin";
+  }
+
   const { data: dsDe, error } = await db
     .from("exams")
     .select("id, tieu_de, mon, lop, ten_file, duong_dan_file, dang_cau_hoi, user_id, ngay_tao")
