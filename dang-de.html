@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng đề - Công pháp cấp 3</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="header">
+    <div class="wrap">
+      <h1><a href="index.html">Công pháp cấp 3</a></h1>
+      <p class="slogan">Kho đề cộng đồng dành cho học sinh THPT</p>
+      <div class="tai-khoan" id="tai-khoan"></div>
+      <div class="clock" id="clock">--:--:--</div>
+    </div>
+  </div>
+
+  <div id="menu">
+    <div class="wrap">
+      <ul>
+        <li id="menu-dang-nhap"><a href="dangnhap.html">Đăng nhập</a></li>
+        <li><a href="index.html">Trang chủ</a></li>
+        <li><a href="kho-de.html">Kho đề</a></li>
+        <li><a href="dang-de.html" class="active">Đăng đề</a></li>
+        <li><a href="index.html#bxh">Bảng xếp hạng</a></li>
+        <li><a href="ai-gioi-hon.html">Ai giỏi hơn?</a></li>
+        <li><a href="index.html#lich-su">Lịch sử làm bài</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="box" style="margin-top:16px" id="dang-de">
+  <h2>Đăng đề lên kho</h2>
+  <p>Chọn file Word (.docx) hoặc PDF, tối đa 10 MB. Đề của bạn sẽ được kiểm duyệt trước khi mọi người có thể làm.</p>
+  <form id="form-dang-de" action="#" method="post">
+    <label for="tende">Tên đề</label>
+    <input type="text" id="tende" name="tende">
+
+    <label for="mon">Môn học</label>
+    <select id="mon" name="mon">
+      <option value="">-- Chọn môn --</option>
+      <option>Toán</option>
+      <option>Vật lí</option>
+      <option>Hóa học</option>
+      <option>Sinh học</option>
+      <option>Ngữ văn</option>
+      <option>Tiếng Anh</option>
+      <option>Lịch sử</option>
+      <option>Địa lí</option>
+      <option>Tin học</option>
+      <option>Khác</option>
+    </select>
+
+    <label for="lop">Lớp</label>
+    <select id="lop" name="lop">
+      <option value="">-- Chọn lớp --</option>
+      <option value="10">Lớp 10</option>
+      <option value="11">Lớp 11</option>
+      <option value="12">Lớp 12</option>
+    </select>
+
+    <label for="file">File đề</label>
+    <input type="file" id="file" name="file" accept=".docx,.pdf">
+
+    <label>Đề gồm các dạng câu hỏi:</label>
+    <div class="checks">
+      <label><input type="checkbox" id="dang-tn"> Trắc nghiệm</label>
+      <label><input type="checkbox" id="dang-ds"> Đúng sai</label>
+      <label><input type="checkbox" id="dang-tln"> Trả lời ngắn</label>
+    </div>
+
+    <p class="note"><strong>Lưu ý định dạng:</strong> mỗi câu bắt đầu bằng "Câu 1.", các đáp án bắt đầu bằng A. B. C. D., và dòng cuối ghi "Đáp án: A". <a href="#">Xem file mẫu</a></p>
+
+    <p id="tb-dang-de" role="alert"></p>
+    <button type="submit" id="nut-dang-de">Gửi đề chờ duyệt</button>
+  </form>
+
+  <h3>Đề tôi đã đăng</h3>
+  <ul id="de-cua-toi"></ul>
+</div>
+  </div>
+
+  <div id="footer">
+    <div class="wrap">
+      <p>&copy; 2026 Công pháp cấp 3 - Sản phẩm bài tập môn Tin học</p>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="phien.js"></script>
+  <script src="dangde.js"></script>
+  <script>
+    function chayDongHo() {
+      var d = new Date();
+      document.getElementById("clock").textContent = d.toLocaleTimeString("vi-VN");
+    }
+    chayDongHo();
+    setInterval(chayDongHo, 1000);
+  </script>
+
+</body>
+</html>
