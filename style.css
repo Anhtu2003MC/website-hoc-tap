@@ -279,3 +279,9 @@ button.xoa:hover { background: #8c001a; }
 .loc-kho select { width: 170px; }
 .loc-kho button { margin-top: 0; }
 #bang-kho button { margin-top: 0; }
+/* Phông chữ */
+body { font-family: "Be Vietnam Pro", Arial, sans-serif; }
+#header h1 { font-family: "Noto Serif", "Times New Roman", serif; }
+
+/* Nền chuyển màu */
+body { background: linear-gradient(180deg, #dbe7f3, #f4f6f8) fixed; }
