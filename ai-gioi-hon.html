@@ -158,30 +158,131 @@
   <div class="wrap">
     <div class="box" style="margin-top:16px">
       <h2>Ai giỏi hơn? — Đấu đối kháng 1 vs 1</h2>
-      <p>Tạo phòng chọn đề, gửi mã phòng cho bạn cùng lớp vào thi trực tiếp và so sánh điểm, thời gian lẫn từng câu trả lời ngay khi hoàn thành.</p>
+      <p>Chọn môn và cấp độ để Gemini ra đề, gửi mã phòng cho bạn cùng lớp vào thi trực tiếp và so sánh điểm, thời gian lẫn từng câu trả lời ngay khi hoàn thành.</p>
 
       <p id="tb-game" role="alert"></p>
-      <div id="chua-dang-nhap" class="note" style="display:none">Bạn cần <a href="dangnhap.html">đăng nhập</a> để chơi.</div>
-      <div id="man-sanh" style="display:none">
-        <form id="form-tao">
-          <label for="chon-mon">Môn chơi</label> <select id="chon-mon"><option>Toán</option><option>Vật lí</option><option>Hóa học</option><option>Sinh học</option><option>Ngữ văn</option><option>Tiếng Anh</option><option>Lịch sử</option><option>Địa lí</option><option>Tin học</option></select>
-          <label for="chon-cap">Cấp độ</label> <select id="chon-cap"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select>
-          <button type="submit" id="nut-tao">Tạo phòng</button>
-        </form>
-        <h3>Phòng đang mở</h3>
-        <ul id="ds-phong"></ul>
+
+      <div id="chua-dang-nhap" class="note" style="display:none">
+        Bạn cần <a href="dangnhap.html">đăng nhập</a> để tạo hoặc tham gia phòng đối kháng.
       </div>
+
+      <!-- 1. SẢNH TẠO / VÀO PHÒNG -->
+      <div id="man-sanh" class="sanh-doi-khang" style="display:none">
+        <div class="the-hanh-dong">
+          <h3>Tạo phòng mới</h3>
+          <form id="form-tao-phong">
+            <label for="chon-mon">Môn chơi</label>
+            <select id="chon-mon"><option>Toán</option><option>Vật lí</option><option>Hóa học</option><option>Sinh học</option><option>Ngữ văn</option><option>Tiếng Anh</option><option>Lịch sử</option><option>Địa lí</option><option>Tin học</option></select>
+            <label for="chon-cap">Cấp độ (1 đến 10)</label>
+            <select id="chon-cap"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select>
+            <button type="submit" id="nut-tao-phong">Tạo phòng</button>
+          </form>
+        </div>
+
+        <div class="the-hanh-dong">
+          <h3>Vào phòng bằng mã</h3>
+          <form id="form-vao-phong">
+            <label for="nhap-ma">Mã phòng (6 ký tự)</label>
+            <input type="text" id="nhap-ma" maxlength="8" placeholder="Ví dụ: AB12CD" style="text-transform:uppercase">
+            <button type="submit" id="nut-vao-phong">Vào phòng</button>
+          </form>
+        </div>
+        <div class="the-hanh-dong" style="grid-column:1/-1">
+          <h3>Phòng đang mở</h3>
+          <ul id="ds-phong"><li>Đang tải...</li></ul>
+        </div>
+      </div>
+
+      <!-- 2. PHÒNG CHỜ -->
       <div id="man-cho" style="display:none">
-        <p>Phòng <strong id="hien-ma"></strong> đang chờ đối thủ...</p>
-        <button type="button" class="phu" id="nut-huy">Hủy phòng</button>
+        <div style="text-align:center">
+          <div class="small">Gửi mã này cho đối thủ để vào phòng:</div>
+          <div class="ma-phong-to" id="hien-ma-phong">------</div><br>
+          <button type="button" class="phu" id="nut-sao-chep">Sao chép mã</button>
+          <p class="small" style="margin-top:8px">Đề thi: <strong id="cho-ten-de">-</strong> (<span id="cho-so-cau">0</span> câu)</p>
+        </div>
+
+        <div class="ds-nguoi-choi">
+          <div class="the-nguoi-choi san-sang">
+            <div class="small">Chủ phòng</div>
+            <strong id="cho-ten-host">-</strong>
+            <div class="small" style="color:#1b6e2d">Đã sẵn sàng</div>
+          </div>
+          <div class="the-nguoi-choi" id="o-khach">
+            <div class="small">Đối thủ</div>
+            <strong id="cho-ten-guest">Đang chờ vào...</strong>
+            <div class="small" id="tt-khach">Chưa có người tham gia</div>
+          </div>
+        </div>
+
+        <div style="text-align:center">
+          <button type="button" id="nut-bat-dau" style="display:none">Bắt đầu thi đấu</button>
+          <button type="button" class="phu" id="nut-roi-cho">Rời phòng</button>
+        </div>
       </div>
+
+      <!-- 3. ĐANG THI ĐẤU -->
       <div id="man-choi" style="display:none">
-        <p id="con-lai"></p>
-        <p id="kq"></p>
-        <form id="form-choi"></form>
-        <button type="button" id="nut-nop">Nộp bài</button>
-        <button type="button" class="phu" id="nut-moi">Về sảnh</button>
+        <div class="thanh-tien-do">
+          <span>Bạn: <strong id="td-toi">Câu 1/1</strong></span>
+          <span>Đối thủ (<span id="td-ten-dt">-</span>): <strong id="td-dt">Đang làm...</strong></span>
+          <span>Còn lại: <strong id="td-gio">--:--</strong></span>
+        </div>
+
+        <div class="khung-cau-hoi">
+          <div class="small" id="nhan-cau">Câu 1</div>
+          <div class="de-cau" id="noi-dung-cau">Đang tải câu hỏi...</div>
+          <div class="luoi-dap-an" id="ds-dap-an"></div>
+        </div>
+
+        <div>
+          <button type="button" class="phu" id="nut-cau-truoc">Câu trước</button>
+          <button type="button" id="nut-cau-sau">Câu tiếp</button>
+          <button type="button" id="nut-nop-phong" style="display:none">Nộp bài</button>
+        </div>
       </div>
+
+      <!-- 4. CHỜ ĐỐI THỦ & BẢNG SO SÁNH -->
+      <div id="man-ket-qua" style="display:none">
+        <div id="banner-kq" class="banner-kq">Đang chờ đối thủ hoàn thành...</div>
+        <p id="ghi-chu-cho-dt" class="small" style="text-align:center"></p>
+
+        <div style="overflow-x:auto">
+          <table id="bang-tong-ket" style="display:none">
+            <thead>
+              <tr>
+                <th>Tiêu chí</th>
+                <th id="kq-cot-host">Chủ phòng</th>
+                <th id="kq-cot-guest">Đối thủ</th>
+                <th>Hơn</th>
+              </tr>
+            </thead>
+            <tbody id="than-tong-ket"></tbody>
+          </table>
+        </div>
+
+        <div id="khung-chi-tiet" style="display:none; margin-top:14px">
+          <h3>So sánh từng câu trả lời</h3>
+          <div style="overflow-x:auto">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:65px">Câu</th>
+                  <th style="width:110px">Đáp án (Nguồn: Gemini)</th>
+                  <th id="ct-cot-host">Chủ phòng</th>
+                  <th id="ct-cot-guest">Đối thủ</th>
+                </tr>
+              </thead>
+              <tbody id="than-chi-tiet"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <p style="margin-top:12px">
+          <button type="button" id="nut-choi-moi">Chơi trận mới / Tạo phòng khác</button>
+        </p>
+      </div>
+
     </div>
   </div>
 
@@ -194,7 +295,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <script src="phien.js"></script>
-  <script src="ai-gioi-hon.js?v=2"></script>
+  <script src="ai-gioi-hon.js?v=3"></script>
   <script>
     function chayDongHo() {
       var d = new Date();
