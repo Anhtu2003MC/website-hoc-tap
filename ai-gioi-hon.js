@@ -27,7 +27,7 @@ let traLoi = {};
 let thoiDiemBatDau = 0;
 let daNop = false;
 let boLapPoll = null;
-let boDemGio = null;
+let boDemTranDau = null;
 let chiTietDapAn = null;
 
 function bao(noiDung, loai) {
@@ -49,7 +49,7 @@ function dinhDangGiay(s) {
 
 function dungBoDem() {
   if (boLapPoll) { clearInterval(boLapPoll); boLapPoll = null; }
-  if (boDemGio) { clearInterval(boDemGio); boDemGio = null; }
+  if (boDemTranDau) { clearInterval(boDemTranDau); boDemTranDau = null; }
 }
 
 // ----- Tải danh sách đề đã duyệt cho chủ phòng chọn -----
@@ -249,12 +249,12 @@ async function batDauManChoi(data) {
 
   // Mỗi câu 45 giây cho chế độ đối kháng nhanh
   const han = Date.now() + dsCauHoi.length * 45000;
-  if (boDemGio) clearInterval(boDemGio);
-  boDemGio = setInterval(function () {
+  if (boDemTranDau) clearInterval(boDemTranDau);
+  boDemTranDau = setInterval(function () {
     const con = Math.max(0, Math.round((han - Date.now()) / 1000));
     document.getElementById("td-gio").textContent = dinhDangGiay(con);
     if (con === 0) {
-      clearInterval(boDemGio);
+      clearInterval(boDemTranDau);
       nopBaiPhong();
     }
   }, 1000);
@@ -306,7 +306,7 @@ function capNhatTienDo() {
 async function nopBaiPhong() {
   if (daNop) return;
   daNop = true;
-  if (boDemGio) { clearInterval(boDemGio); boDemGio = null; }
+  if (boDemTranDau) { clearInterval(boDemTranDau); boDemTranDau = null; }
   nutNopPhong.disabled = true;
   bao("Đang chấm điểm và gửi kết quả...");
 
