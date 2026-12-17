@@ -1,4 +1,4 @@
-// Trang lịch sử làm bài: lấy danh sách lượt nộp bài của người dùng đang đăng nhập qua RPC lich_su_lam_bai().
+// Trang lịch sử làm bài: lấy danh sách lượt làm bài của người dùng đang đăng nhập qua RPC lich_su_lam_bai().
 // Cần nạp sau config.js (có biến db).
 
 const tbLs = document.getElementById("tb-ls");
@@ -41,23 +41,19 @@ function capNhatThongKe(ds) {
   const tongBai = ds.length;
   let tongDiem = 0;
   let diemCao = 0;
-  let tongDung = 0;
-  let tongCau = 0;
+  const tapMon = new Set();
 
   ds.forEach(function (b) {
     const d = Number(b.diem) || 0;
     tongDiem += d;
     if (d > diemCao) diemCao = d;
-    tongDung += Number(b.dung) || 0;
-    tongCau += Number(b.tong) || 0;
+    if (b.mon) tapMon.add(b.mon);
   });
 
   document.getElementById("tk-so-bai").textContent = tongBai;
   document.getElementById("tk-diem-tb").textContent = (tongDiem / tongBai).toFixed(2);
   document.getElementById("tk-diem-cao").textContent = diemCao.toFixed(2);
-  document.getElementById("tk-ty-le").textContent = tongCau
-    ? Math.round((tongDung / tongCau) * 100) + "%"
-    : "0%";
+  document.getElementById("tk-so-mon").textContent = tapMon.size;
 
   khungThongKe.style.display = "grid";
 }
@@ -95,10 +91,8 @@ function hienDanhSach(ds) {
     const diem = Number(bai.diem) || 0;
     hang.appendChild(taoPhanTu("td", diem.toFixed(2), lopMauDiem(diem)));
 
-    hang.appendChild(taoPhanTu("td", (bai.dung ?? 0) + "/" + (bai.tong ?? 0) + " câu"));
-
-    const ngay = bai.ngay_nop
-      ? new Date(bai.ngay_nop).toLocaleString("vi-VN")
+    const ngay = bai.ngay_lam
+      ? new Date(bai.ngay_lam).toLocaleString("vi-VN")
       : "-";
     hang.appendChild(taoPhanTu("td", ngay));
 
@@ -131,10 +125,10 @@ function locLichSu() {
   });
 
   ketQua.sort(function (a, b) {
-    if (sapXep === "cu") return new Date(a.ngay_nop) - new Date(b.ngay_nop);
+    if (sapXep === "cu") return new Date(a.ngay_lam) - new Date(b.ngay_lam);
     if (sapXep === "cao") return (Number(b.diem) || 0) - (Number(a.diem) || 0);
     if (sapXep === "thap") return (Number(a.diem) || 0) - (Number(b.diem) || 0);
-    return new Date(b.ngay_nop) - new Date(a.ngay_nop);
+    return new Date(b.ngay_lam) - new Date(a.ngay_lam);
   });
 
   hienDanhSach(ketQua);
