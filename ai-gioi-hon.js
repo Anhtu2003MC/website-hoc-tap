@@ -90,6 +90,11 @@ async function taoPhong(e) {
     return bao("Không tạo được phòng: " + chu, "error");
   }
   maPhong = data.ma;
+  // Phòng mới mặc định là riêng tư; chọn công khai thì mới đưa lên danh sách
+  if (document.getElementById("che-do").value === "cong-khai") {
+    const { error: loiCd } = await db.rpc("g_cong_khai", { p_ma: maPhong });
+    if (loiCd) bao("Phòng đang để riêng tư: " + loiCd.message, "error");
+  }
   vaiTro = "host";
   dsCauHoi = [];
   daNop = false;

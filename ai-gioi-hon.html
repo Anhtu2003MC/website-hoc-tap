@@ -175,6 +175,11 @@
             <select id="chon-mon"><option>Toán</option><option>Vật lí</option><option>Hóa học</option><option>Sinh học</option><option>Ngữ văn</option><option>Tiếng Anh</option><option>Lịch sử</option><option>Địa lí</option><option>Tin học</option></select>
             <label for="chon-cap">Cấp độ (1 đến 10)</label>
             <select id="chon-cap"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select>
+            <label for="che-do">Chế độ phòng</label>
+            <select id="che-do">
+              <option value="cong-khai">Công khai (hiện trong danh sách)</option>
+              <option value="rieng-tu">Riêng tư (chỉ vào bằng mã)</option>
+            </select>
             <button type="submit" id="nut-tao-phong">Tạo phòng</button>
           </form>
         </div>
@@ -295,7 +300,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <script src="phien.js"></script>
-  <script src="ai-gioi-hon.js?v=3"></script>
+  <script src="ai-gioi-hon.js?v=4"></script>
   <script>
     function chayDongHo() {
       var d = new Date();
