@@ -92,7 +92,6 @@ function hienDanhSach(dsDe) {
     nut.addEventListener("click", function () { xemDe(de.duong_dan_file); });
     oThaoTac.appendChild(nut);
     const linkLam = taoPhanTu("a", " Làm bài ");
-    linklam.type = "button";
     linkLam.href = "lam-bai.html?id=" + encodeURIComponent(de.id);
     oThaoTac.appendChild(linkLam);
     if (idToi && (laAdmin || de.user_id === idToi)) {
