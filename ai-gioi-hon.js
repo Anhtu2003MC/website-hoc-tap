@@ -1,3 +1,6 @@
+(function () {
+"use strict";
+
 // Trò chơi đối kháng 1v1 "Ai giỏi hơn?" (tạo phòng / nhập mã phòng / so sánh kiểu Quizizz).
 // Dùng lại các hàm RPC có sẵn: lay_de(), nop_bai()
 // và các RPC phòng đối kháng: tao_phong(), vao_phong(), bat_dau_phong(),
@@ -484,7 +487,8 @@ nutCauSau.addEventListener("click", function () {
 nutNopPhong.addEventListener("click", nopBaiPhong);
 
 // ----- Khởi động -----
-async function khoiDong() {
+async function khoiDongGame() {
+  try {
   const { data } = await db.auth.getSession();
   if (!data.session) {
     chuaDangNhap.style.display = "block";
@@ -493,6 +497,12 @@ async function khoiDong() {
   idToi = data.session.user.id;
   hienMan("sanh");
   taiDanhSachDe();
+  } catch (err) {
+    bao("Lỗi khởi động trang: " + (err && err.message ? err.message : err), "error");
+    console.error(err);
+  }
 }
 
-khoiDong();
+khoiDongGame();
+
+})();
