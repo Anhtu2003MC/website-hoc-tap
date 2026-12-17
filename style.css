@@ -302,3 +302,11 @@ body { background: #dfe8f2 url("nen-body.jpg") center / cover fixed no-repeat; }
   border-radius: 8px;
   box-shadow: 0 6px 18px rgba(20, 30, 70, 0.3);
 }
+#bang-kho a {
+  display: inline-block;
+  margin: 6px 6px 0 0;
+  padding: 6px 14px;
+  background: #2a6aa8;
+  color: #ffffff;
+  font-weight: bold;
+}
