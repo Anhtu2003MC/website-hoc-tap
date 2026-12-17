@@ -287,3 +287,8 @@ body { font-family: "Be Vietnam Pro", Arial, sans-serif; }
 body { background: #dfe8f2 url("nen-body.jpg") center / cover fixed no-repeat; }
 header { background: #dfe8f2 url("header-anh.webp") center / cover fixed no-repeat; }
 #footer { display: none; }
+/* Khung có bóng */
+.box {
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(20, 30, 70, 0.3);
+}
