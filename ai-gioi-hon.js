@@ -481,13 +481,47 @@ async function khoiDongGame() {
   hienMan("sanh");
   taiDsPhong();
   taiSoDu();
-  taiSoDu();
   } catch (err) {
     bao("Lỗi khởi động trang: " + (err && err.message ? err.message : err), "error");
     console.error(err);
   }
 }
 
-khoiDongGame();
+// Cầu nối gọn cho chong-gian-lan.js (tránh lỗi biến nằm trong IIFE)
+window.gameApi = {
+  getState: function () {
+    return {
+      maPhong: maPhong,
+      daNop: daNop,
+      vaiTro: vaiTro,
+      dangChoi: !!maPhong && !daNop && manChoi.style.display !== "none"
+    };
+  },
+  getManChoi: function () { return manChoi; },
+  ketThucSom: function (ben) {
+    dungBoDem();
+    const toiBo = ben === vaiTro;
+    maPhong = "";
+    daNop = true;
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(function () {});
+    }
+    hienMan("ketqua");
+    document.getElementById("bang-tong-ket").style.display = "none";
+    document.getElementById("khung-chi-tiet").style.display = "none";
+    document.getElementById("ghi-chu-cho-dt").textContent = "";
+    const banner = document.getElementById("banner-kq");
+    banner.className = "banner-kq" + (toiBo ? "" : " thang");
+    banner.textContent = toiBo
+      ? "Bạn đã bị xử thua vì rời trận hoặc vi phạm quy định."
+      : "Đối thủ đã rời trận. Bạn thắng!";
+    taiSoDu();
+  },
+  capNhatSoDu: taiSoDu
+};
+
 setInterval(function () { if (idToi && !maPhong) taiDsPhong(); }, 5000);
+
+khoiDongGame();
+
 })();
