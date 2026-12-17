@@ -51,6 +51,40 @@ async function xemFile(duongDan) {
   }
 }
 
+// ----- Tách câu hỏi bằng AI (gọi Edge Function) -----
+async function tachCauHoi(idDe, nut, oHien, viec) {
+  const nhan = nut.textContent;
+  baoLoi("");
+  nut.disabled = true;
+  nut.textContent = "Đang xử lý...";
+  const { data, error } = await db.functions.invoke("tach-cau-hoi", { body: { examId: idDe, viec: viec } });
+  nut.disabled = false;
+  nut.textContent = nhan;
+
+  if (error) {
+    let noiDung = error.message;
+    try { noiDung = (await error.context.json()).loi || noiDung; } catch (e) {}
+    baoLoi("Không thực hiện được: " + noiDung);
+    return;
+  }
+
+  // Hiện kết quả để admin đối chiếu với file gốc
+  const cu = oHien.querySelector("details");
+  if (cu) cu.remove();
+  const khung = document.createElement("details");
+  khung.open = true;
+  khung.appendChild(taoPhanTu("summary", data.cauHoi.length + " câu"));
+  data.cauHoi.forEach(function (c) {
+    khung.appendChild(taoPhanTu("p", "Câu " + c.stt + ". " + c.noi_dung));
+    ["A", "B", "C", "D"].forEach(function (k) {
+      khung.appendChild(taoPhanTu("div", k + ". " + c.lua_chon[k]));
+    });
+    khung.appendChild(taoPhanTu("em", "Đáp án: " + (c.dap_an || "chưa có") +
+      (c.nguon_dap_an === "gemini" ? " (Nguồn: Gemini)" : "")));
+  });
+  oHien.appendChild(khung);
+}
+
 // ----- Đổi trạng thái đề -----
 async function doiTrangThai(idDe, trangThai, lyDo) {
   baoLoi("");
@@ -130,6 +164,18 @@ async function taiDanhSach() {
     oThaoTac.appendChild(taoNut("Xem file", "phu", function () {
       xemFile(de.duong_dan_file);
     }));
+
+    if (de.duong_dan_file.endsWith(".docx")) {
+      const nutTach = taoNut("Tách câu hỏi", "phu", function () {
+        tachCauHoi(de.id, nutTach, oTen);
+      });
+      oThaoTac.appendChild(nutTach);
+
+      const nutGiai = taoNut("Tạo đáp án AI", "phu", function () {
+        tachCauHoi(de.id, nutGiai, oTen, "dap_an");
+      });
+      oThaoTac.appendChild(nutGiai);
+    }
 
     if (trangThai !== "approved") {
       oThaoTac.appendChild(taoNut("Duyệt", "", function () {
