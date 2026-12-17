@@ -1,0 +1,145 @@
+// Trang bảng xếp hạng: lấy dữ liệu từ hàm RPC bxh() sẵn có trên Supabase.
+// Cần nạp sau config.js (có biến db).
+
+const tbBxh = document.getElementById("tb-bxh");
+const bangBxh = document.getElementById("bang-bxh");
+const thanBxh = document.getElementById("than-bxh");
+const cotGiaTri = document.getElementById("cot-gia-tri");
+const soTvBxh = document.getElementById("so-tv-bxh");
+const timBxh = document.getElementById("tim-bxh");
+const tomTatBxh = document.getElementById("tom-tat-bxh");
+const nutTabs = document.querySelectorAll(".tabs-bxh button");
+
+const CAU_HINH = {
+  dang: { tieuDeCot: "Số đề đã đăng", donVi: " đề" },
+  lam: { tieuDeCot: "Số đề đã làm", donVi: " đề" },
+  diem: { tieuDeCot: "Điểm trung bình", donVi: " điểm" }
+};
+
+let duLieuBxh = { dang: [], lam: [], diem: [] };
+let loaiHienTai = "dang";
+let tenCuaToi = "";
+
+function boDau(chu) {
+  return String(chu || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .toLowerCase();
+}
+
+function capNhatTop1() {
+  ["dang", "lam", "diem"].forEach(function (loai) {
+    const dau = (duLieuBxh[loai] || [])[0];
+    document.getElementById("top-" + loai + "-ten").textContent = dau ? dau.ten : "-";
+    document.getElementById("top-" + loai + "-so").textContent = dau
+      ? dau.so + CAU_HINH[loai].donVi
+      : "Chưa có dữ liệu";
+  });
+  tomTatBxh.style.display = "grid";
+}
+
+function veBang() {
+  const cfg = CAU_HINH[loaiHienTai];
+  const danhSach = duLieuBxh[loaiHienTai] || [];
+  const tuKhoa = boDau(timBxh.value.trim());
+
+  cotGiaTri.textContent = cfg.tieuDeCot;
+  thanBxh.innerHTML = "";
+
+  // Giữ nguyên thứ hạng thật khi người dùng tìm kiếm theo tên
+  const daGanHang = danhSach.map(function (h, i) {
+    return { hang: i + 1, ten: h.ten || "(không rõ)", so: h.so };
+  });
+
+  const hienThi = tuKhoa
+    ? daGanHang.filter(function (h) { return boDau(h.ten).indexOf(tuKhoa) !== -1; })
+    : daGanHang;
+
+  if (!hienThi.length) {
+    bangBxh.style.display = "none";
+    soTvBxh.textContent = "";
+    tbBxh.className = "small";
+    tbBxh.textContent = danhSach.length
+      ? "Không tìm thấy thành viên khớp với từ khóa."
+      : "Chưa có dữ liệu cho bảng xếp hạng này.";
+    return;
+  }
+
+  tbBxh.textContent = "";
+  hienThi.forEach(function (h) {
+    const tr = document.createElement("tr");
+    const lop = [];
+    if (h.hang === 1) lop.push("hang-1");
+    else if (h.hang === 2) lop.push("hang-2");
+    else if (h.hang === 3) lop.push("hang-3");
+    if (tenCuaToi && h.ten === tenCuaToi) lop.push("dong-toi");
+    if (lop.length) tr.className = lop.join(" ");
+
+    const oHang = tr.insertCell();
+    oHang.className = "cot-hang";
+    oHang.textContent = "#" + h.hang;
+
+    const oTen = tr.insertCell();
+    oTen.textContent = h.ten + (tenCuaToi && h.ten === tenCuaToi ? " (Bạn)" : "");
+
+    const oSo = tr.insertCell();
+    oSo.className = "cot-so";
+    oSo.textContent = h.so + cfg.donVi;
+
+    thanBxh.appendChild(tr);
+  });
+
+  soTvBxh.textContent = "Hiển thị " + hienThi.length + "/" + danhSach.length + " thành viên.";
+  bangBxh.style.display = "";
+}
+
+async function layTenNguoiDung() {
+  try {
+    const { data: phien } = await db.auth.getSession();
+    if (!phien.session) return;
+    const { data: hoSo } = await db
+      .from("profiles")
+      .select("ten")
+      .eq("id", phien.session.user.id)
+      .single();
+    if (hoSo && hoSo.ten) tenCuaToi = hoSo.ten;
+  } catch (e) {}
+}
+
+async function khoiDongBxh() {
+  const [ketQuaBxh] = await Promise.all([
+    db.rpc("bxh"),
+    layTenNguoiDung()
+  ]);
+
+  const { data, error } = ketQuaBxh;
+  if (error) {
+    tbBxh.className = "error";
+    tbBxh.textContent = "Không tải được bảng xếp hạng: " + error.message;
+    return;
+  }
+
+  duLieuBxh = {
+    dang: (data && data.dang) || [],
+    lam: (data && data.lam) || [],
+    diem: (data && data.diem) || []
+  };
+
+  capNhatTop1();
+  veBang();
+}
+
+nutTabs.forEach(function (nut) {
+  nut.addEventListener("click", function () {
+    nutTabs.forEach(function (n) { n.classList.remove("dang-chon"); });
+    nut.classList.add("dang-chon");
+    loaiHienTai = nut.getAttribute("data-loai");
+    veBang();
+  });
+});
+
+timBxh.addEventListener("input", veBang);
+
+khoiDongBxh();

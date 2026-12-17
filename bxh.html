@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bảng xếp hạng - Công pháp cấp 3</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .tabs-bxh {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0 12px;
+    }
+    .tabs-bxh button {
+      margin-top: 0;
+      background: #ffffff;
+      color: #1f4e79;
+      border: 1px solid #aab4be;
+      padding: 7px 14px;
+    }
+    .tabs-bxh button.dang-chon {
+      background: #1f4e79;
+      color: #ffffff;
+      border-color: #163a5b;
+    }
+    .cong-cu-bxh {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .cong-cu-bxh input[type="text"] {
+      width: 240px;
+      max-width: 100%;
+    }
+    .hang-1 td { background: #fff8dc !important; font-weight: bold; }
+    .hang-2 td { background: #f2f5f8 !important; font-weight: bold; }
+    .hang-3 td { background: #f9efe7 !important; font-weight: bold; }
+    .dong-toi td { outline: 2px solid #2a6aa8; outline-offset: -2px; }
+    .cot-hang { width: 70px; text-align: center; }
+    .cot-so { width: 150px; text-align: right; }
+    .tom-tat-bxh {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .o-top1 {
+      border: 1px solid #d5dbe1;
+      background: #f8fafb;
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .o-top1 .tieu-de { font-size: 12px; color: #555555; }
+    .o-top1 .ten-top { display: block; font-size: 16px; font-weight: bold; color: #1f4e79; margin: 4px 0 2px; }
+    .o-top1 .so-top { font-size: 13px; color: #1b6e2d; font-weight: bold; }
+    @media (max-width: 760px) {
+      .tom-tat-bxh { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="header">
+    <div class="wrap">
+      <h1><a href="index.html">Công pháp cấp 3</a></h1>
+      <p class="slogan">Kho đề cộng đồng dành cho học sinh THPT</p>
+      <div class="tai-khoan" id="tai-khoan"></div>
+      <div class="clock" id="clock">--:--:--</div>
+    </div>
+  </div>
+
+  <div id="menu">
+    <div class="wrap">
+      <ul>
+        <li id="menu-dang-nhap"><a href="dangnhap.html">Đăng nhập</a></li>
+        <li><a href="index.html">Trang chủ</a></li>
+        <li><a href="kho-de.html">Kho đề</a></li>
+        <li><a href="dang-de.html">Đăng đề</a></li>
+        <li><a href="bxh.html" class="active">Bảng xếp hạng</a></li>
+        <li><a href="ai-gioi-hon.html">Ai giỏi hơn?</a></li>
+        <li><a href="lich-su.html">Lịch sử làm bài</a></li>
+        <li><a href="admin.html">AdminOnly</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="box" style="margin-top:16px">
+      <h2>Bảng xếp hạng cộng đồng</h2>
+      <p>Vinh danh những thành viên tích cực đóng góp đề thi và đạt thành tích luyện tập cao nhất. Muốn so sánh trực tiếp 2 thành viên? Xem trang <a href="ai-gioi-hon.html">Ai giỏi hơn?</a>.</p>
+
+      <div id="tom-tat-bxh" class="tom-tat-bxh" style="display:none">
+        <div class="o-top1">
+          <div class="tieu-de">Top 1 đăng đề</div>
+          <span class="ten-top" id="top-dang-ten">-</span>
+          <span class="so-top" id="top-dang-so">-</span>
+        </div>
+        <div class="o-top1">
+          <div class="tieu-de">Top 1 làm đề</div>
+          <span class="ten-top" id="top-lam-ten">-</span>
+          <span class="so-top" id="top-lam-so">-</span>
+        </div>
+        <div class="o-top1">
+          <div class="tieu-de">Top 1 điểm trung bình</div>
+          <span class="ten-top" id="top-diem-ten">-</span>
+          <span class="so-top" id="top-diem-so">-</span>
+        </div>
+      </div>
+
+      <div class="tabs-bxh" role="tablist">
+        <button type="button" class="dang-chon" data-loai="dang">Đăng nhiều đề nhất</button>
+        <button type="button" data-loai="lam">Làm nhiều đề nhất</button>
+        <button type="button" data-loai="diem">Điểm trung bình cao nhất</button>
+      </div>
+
+      <div class="cong-cu-bxh">
+        <input type="text" id="tim-bxh" placeholder="Tìm theo tên thành viên...">
+        <span id="so-tv-bxh" class="small"></span>
+      </div>
+
+      <p id="tb-bxh" class="small" role="alert">Đang tải bảng xếp hạng...</p>
+
+      <div style="overflow-x:auto">
+        <table id="bang-bxh" style="display:none">
+          <thead>
+            <tr>
+              <th class="cot-hang">Hạng</th>
+              <th>Thành viên</th>
+              <th class="cot-so" id="cot-gia-tri">Số đề</th>
+            </tr>
+          </thead>
+          <tbody id="than-bxh"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer">
+    <div class="wrap">
+      <p>&copy; 2026 Công pháp cấp 3 - Sản phẩm bài tập môn Tin học</p>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="phien.js"></script>
+  <script src="bxh.js"></script>
+  <script>
+    function chayDongHo() {
+      var d = new Date();
+      document.getElementById("clock").textContent = d.toLocaleTimeString("vi-VN");
+    }
+    chayDongHo();
+    setInterval(chayDongHo, 1000);
+  </script>
+
+</body>
+</html>
