@@ -6,45 +6,126 @@
   <title>Ai giỏi hơn? - Công pháp cấp 3</title>
   <link rel="stylesheet" href="style.css">
   <style>
-    .so-sanh-form {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px 14px;
-      align-items: flex-end;
-      margin-bottom: 14px;
-    }
-    .so-sanh-form > div { flex: 1; min-width: 180px; }
-    .so-sanh-form label { margin: 0 0 3px; }
-    .so-sanh-form button { margin-top: 0; }
-    .kq-thang {
-      padding: 10px 12px;
-      background: #eef6ff;
-      border: 1px solid #9cc2ea;
-      margin-bottom: 12px;
-      font-weight: bold;
-      color: #1f4e79;
-    }
-    .o-thang { background: #e8f5e9 !important; color: #1b6e2d; font-weight: bold; }
-    .o-hoa { background: #fff8dc !important; color: #665200; font-weight: bold; }
-    .luoi-bxh {
+    .sanh-doi-khang {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-top: 8px;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 10px;
     }
-    .the-bxh {
+    .the-hanh-dong {
       border: 1px solid #d5dbe1;
       background: #f8fafb;
-      padding: 10px 12px;
+      padding: 14px;
     }
-    .the-bxh h3 {
+    .the-hanh-dong h3 {
       margin: 0 0 8px;
       padding-bottom: 4px;
       border-bottom: 1px solid #c9d1d9;
       color: #1f4e79;
     }
+    .ma-phong-to {
+      display: inline-block;
+      padding: 8px 18px;
+      font-family: "Courier New", monospace;
+      font-size: 28px;
+      font-weight: bold;
+      letter-spacing: 5px;
+      color: #1f4e79;
+      background: #fff8dc;
+      border: 2px dashed #c9a43d;
+      margin: 6px 0;
+    }
+    .ds-nguoi-choi {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 12px 0;
+    }
+    .the-nguoi-choi {
+      border: 1px solid #c9d1d9;
+      background: #ffffff;
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .the-nguoi-choi.san-sang {
+      border-color: #1b6e2d;
+      background: #eef9f0;
+    }
+    .thanh-tien-do {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #eef2f6;
+      border: 1px solid #d5dbe1;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .khung-cau-hoi {
+      border: 1px solid #c9d1d9;
+      background: #f8fafb;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .khung-cau-hoi .de-cau {
+      font-size: 16px;
+      font-weight: bold;
+      margin: 6px 0 12px;
+    }
+    .luoi-dap-an {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .nut-dap-an {
+      margin-top: 0;
+      padding: 12px;
+      text-align: left;
+      background: #ffffff;
+      color: #222222;
+      border: 2px solid #9db4c8;
+      font-weight: normal;
+      line-height: 1.4;
+    }
+    .nut-dap-an:hover {
+      background: #eef6ff;
+      border-color: #1f4e79;
+    }
+    .nut-dap-an.da-chon {
+      background: #1f4e79;
+      color: #ffffff;
+      border-color: #163a5b;
+      font-weight: bold;
+    }
+    .nut-dap-an strong {
+      margin-right: 4px;
+    }
+    .banner-kq {
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      border: 2px solid #1f4e79;
+      background: #eef6ff;
+      font-size: 16px;
+      font-weight: bold;
+      color: #1f4e79;
+      text-align: center;
+    }
+    .banner-kq.thang {
+      border-color: #1b6e2d;
+      background: #e8f5e9;
+      color: #1b6e2d;
+    }
+    .banner-kq.hoa {
+      border-color: #9e7b00;
+      background: #fff8dc;
+      color: #665200;
+    }
+    .o-dung { background: #e8f5e9 !important; color: #1b6e2d; font-weight: bold; }
+    .o-sai { background: #fdecea !important; color: #b00020; font-weight: bold; }
+    .o-thang { background: #e8f5e9 !important; color: #1b6e2d; font-weight: bold; }
     @media (max-width: 760px) {
-      .luoi-bxh { grid-template-columns: 1fr; }
+      .sanh-doi-khang, .ds-nguoi-choi, .luoi-dap-an { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -76,57 +157,128 @@
 
   <div class="wrap">
     <div class="box" style="margin-top:16px">
-      <h2>Ai giỏi hơn? — So sánh thành tích</h2>
-      <p>Chọn hai thành viên từ bảng xếp hạng cộng đồng để so sánh số đề đã đăng, số đề đã làm và điểm trung bình.</p>
+      <h2>Ai giỏi hơn? — Đấu đối kháng 1 vs 1</h2>
+      <p>Tạo phòng chọn đề, gửi mã phòng cho bạn cùng lớp vào thi trực tiếp và so sánh điểm, thời gian lẫn từng câu trả lời ngay khi hoàn thành.</p>
 
-      <p id="tb-so-sanh" class="small" role="alert">Đang tải dữ liệu bảng xếp hạng...</p>
+      <p id="tb-game" role="alert"></p>
 
-      <form id="form-so-sanh" class="so-sanh-form" style="display:none">
-        <div>
-          <label for="chon-a">Thành viên 1</label>
-          <select id="chon-a"></select>
-        </div>
-        <div>
-          <label for="chon-b">Thành viên 2</label>
-          <select id="chon-b"></select>
-        </div>
-        <button type="submit">So sánh ngay</button>
-      </form>
-
-      <div id="kq-tong" class="kq-thang" style="display:none"></div>
-
-      <div style="overflow-x:auto">
-        <table id="bang-so-sanh" style="display:none">
-          <thead>
-            <tr>
-              <th>Tiêu chí</th>
-              <th id="ten-cot-a">Thành viên 1</th>
-              <th id="ten-cot-b">Thành viên 2</th>
-              <th>Dẫn trước</th>
-            </tr>
-          </thead>
-          <tbody id="than-so-sanh"></tbody>
-        </table>
+      <div id="chua-dang-nhap" class="note" style="display:none">
+        Bạn cần <a href="dangnhap.html">đăng nhập</a> để tạo hoặc tham gia phòng đối kháng.
       </div>
-    </div>
 
-    <div class="box">
-      <h2>Bảng xếp hạng toàn cộng đồng</h2>
-      <p class="small">Dữ liệu lấy trực tiếp từ hàm thống kê <code>bxh</code> của hệ thống.</p>
-      <div class="luoi-bxh">
-        <div class="the-bxh">
-          <h3>Đăng nhiều đề nhất</h3>
-          <ol id="bxh-dang"></ol>
+      <!-- 1. SẢNH TẠO / VÀO PHÒNG -->
+      <div id="man-sanh" class="sanh-doi-khang" style="display:none">
+        <div class="the-hanh-dong">
+          <h3>Tạo phòng mới</h3>
+          <form id="form-tao-phong">
+            <label for="chon-de">Chọn đề thi đã duyệt</label>
+            <select id="chon-de">
+              <option value="">Đang tải danh sách đề...</option>
+            </select>
+            <button type="submit" id="nut-tao-phong">Tạo phòng</button>
+          </form>
         </div>
-        <div class="the-bxh">
-          <h3>Làm nhiều đề nhất</h3>
-          <ol id="bxh-lam"></ol>
-        </div>
-        <div class="the-bxh">
-          <h3>Điểm trung bình cao nhất</h3>
-          <ol id="bxh-diem"></ol>
+
+        <div class="the-hanh-dong">
+          <h3>Vào phòng bằng mã</h3>
+          <form id="form-vao-phong">
+            <label for="nhap-ma">Mã phòng (6 ký tự)</label>
+            <input type="text" id="nhap-ma" maxlength="8" placeholder="Ví dụ: AB12CD" style="text-transform:uppercase">
+            <button type="submit" id="nut-vao-phong">Vào phòng</button>
+          </form>
         </div>
       </div>
+
+      <!-- 2. PHÒNG CHỜ -->
+      <div id="man-cho" style="display:none">
+        <div style="text-align:center">
+          <div class="small">Gửi mã này cho đối thủ để vào phòng:</div>
+          <div class="ma-phong-to" id="hien-ma-phong">------</div><br>
+          <button type="button" class="phu" id="nut-sao-chep">Sao chép mã</button>
+          <p class="small" style="margin-top:8px">Đề thi: <strong id="cho-ten-de">-</strong> (<span id="cho-so-cau">0</span> câu)</p>
+        </div>
+
+        <div class="ds-nguoi-choi">
+          <div class="the-nguoi-choi san-sang">
+            <div class="small">Chủ phòng</div>
+            <strong id="cho-ten-host">-</strong>
+            <div class="small" style="color:#1b6e2d">Đã sẵn sàng</div>
+          </div>
+          <div class="the-nguoi-choi" id="o-khach">
+            <div class="small">Đối thủ</div>
+            <strong id="cho-ten-guest">Đang chờ vào...</strong>
+            <div class="small" id="tt-khach">Chưa có người tham gia</div>
+          </div>
+        </div>
+
+        <div style="text-align:center">
+          <button type="button" id="nut-bat-dau" style="display:none">Bắt đầu thi đấu</button>
+          <button type="button" class="phu" id="nut-roi-cho">Rời phòng</button>
+        </div>
+      </div>
+
+      <!-- 3. ĐANG THI ĐẤU -->
+      <div id="man-choi" style="display:none">
+        <div class="thanh-tien-do">
+          <span>Bạn: <strong id="td-toi">Câu 1/1</strong></span>
+          <span>Đối thủ (<span id="td-ten-dt">-</span>): <strong id="td-dt">Đang làm...</strong></span>
+          <span>Còn lại: <strong id="td-gio">--:--</strong></span>
+        </div>
+
+        <div class="khung-cau-hoi">
+          <div class="small" id="nhan-cau">Câu 1</div>
+          <div class="de-cau" id="noi-dung-cau">Đang tải câu hỏi...</div>
+          <div class="luoi-dap-an" id="ds-dap-an"></div>
+        </div>
+
+        <div>
+          <button type="button" class="phu" id="nut-cau-truoc">Câu trước</button>
+          <button type="button" id="nut-cau-sau">Câu tiếp</button>
+          <button type="button" id="nut-nop-phong" style="display:none">Nộp bài</button>
+        </div>
+      </div>
+
+      <!-- 4. CHỜ ĐỐI THỦ & BẢNG SO SÁNH -->
+      <div id="man-ket-qua" style="display:none">
+        <div id="banner-kq" class="banner-kq">Đang chờ đối thủ hoàn thành...</div>
+        <p id="ghi-chu-cho-dt" class="small" style="text-align:center"></p>
+
+        <div style="overflow-x:auto">
+          <table id="bang-tong-ket" style="display:none">
+            <thead>
+              <tr>
+                <th>Tiêu chí</th>
+                <th id="kq-cot-host">Chủ phòng</th>
+                <th id="kq-cot-guest">Đối thủ</th>
+                <th>Hơn</th>
+              </tr>
+            </thead>
+            <tbody id="than-tong-ket"></tbody>
+          </table>
+        </div>
+
+        <div id="khung-chi-tiet" style="display:none; margin-top:14px">
+          <h3>So sánh từng câu trả lời</h3>
+          <div style="overflow-x:auto">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:65px">Câu</th>
+                  <th style="width:110px">Đáp án đúng</th>
+                  <th id="ct-cot-host">Chủ phòng</th>
+                  <th id="ct-cot-guest">Đối thủ</th>
+                </tr>
+              </thead>
+              <tbody id="than-chi-tiet"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <p style="margin-top:12px">
+          <button type="button" id="nut-choi-moi">Chơi trận mới / Tạo phòng khác</button>
+        </p>
+      </div>
+
     </div>
   </div>
 
