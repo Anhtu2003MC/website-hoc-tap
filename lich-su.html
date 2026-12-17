@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lịch sử làm bài - Công pháp cấp 3</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .thong-ke {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 12px 0 14px;
+    }
+    .o-thong-ke {
+      border: 1px solid #d5dbe1;
+      background: #f8fafb;
+      padding: 10px;
+      text-align: center;
+    }
+    .o-thong-ke .so {
+      display: block;
+      font-size: 20px;
+      font-weight: bold;
+      color: #1f4e79;
+    }
+    .o-thong-ke .nhan {
+      font-size: 12px;
+      color: #555555;
+    }
+    .diem-cao { color: #1b6e2d; font-weight: bold; }
+    .diem-tb { color: #8a5a00; font-weight: bold; }
+    .diem-thap { color: #b00020; font-weight: bold; }
+    @media (max-width: 760px) {
+      .thong-ke { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="header">
+    <div class="wrap">
+      <h1><a href="index.html">Công pháp cấp 3</a></h1>
+      <p class="slogan">Kho đề cộng đồng dành cho học sinh THPT</p>
+      <div class="tai-khoan" id="tai-khoan"></div>
+      <div class="clock" id="clock">--:--:--</div>
+    </div>
+  </div>
+
+  <div id="menu">
+    <div class="wrap">
+      <ul>
+        <li id="menu-dang-nhap"><a href="dangnhap.html">Đăng nhập</a></li>
+        <li><a href="index.html">Trang chủ</a></li>
+        <li><a href="kho-de.html">Kho đề</a></li>
+        <li><a href="dang-de.html">Đăng đề</a></li>
+        <li><a href="index.html#bxh">Bảng xếp hạng</a></li>
+        <li><a href="ai-gioi-hon.html">Ai giỏi hơn?</a></li>
+        <li><a href="lich-su.html" class="active">Lịch sử làm bài</a></li>
+        <li><a href="admin.html">AdminOnly</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="box" style="margin-top:16px">
+      <h2>Lịch sử làm bài</h2>
+      <p>Xem lại các đề thi bạn đã làm, điểm số, số câu đúng và thời gian hoàn thành.</p>
+
+      <div id="chua-dang-nhap" class="note" style="display:none">
+        Bạn chưa đăng nhập. Hãy <a href="dangnhap.html">đăng nhập</a> để xem lịch sử làm bài của bạn.
+      </div>
+
+      <div id="khung-thong-ke" class="thong-ke" style="display:none">
+        <div class="o-thong-ke"><span class="so" id="tk-so-bai">0</span><span class="nhan">Bài đã làm</span></div>
+        <div class="o-thong-ke"><span class="so" id="tk-diem-tb">0</span><span class="nhan">Điểm trung bình</span></div>
+        <div class="o-thong-ke"><span class="so" id="tk-diem-cao">0</span><span class="nhan">Điểm cao nhất</span></div>
+        <div class="o-thong-ke"><span class="so" id="tk-ty-le">0%</span><span class="nhan">Tỷ lệ trả lời đúng</span></div>
+      </div>
+
+      <form id="form-loc-ls" class="loc-kho" style="display:none">
+        <div>
+          <label for="tim-ls">Tìm đề</label>
+          <input type="text" id="tim-ls" placeholder="Nhập tên đề...">
+        </div>
+        <div>
+          <label for="loc-mon-ls">Môn học</label>
+          <select id="loc-mon-ls">
+            <option value="">Tất cả môn</option>
+            <option>Toán</option>
+            <option>Vật lí</option>
+            <option>Hóa học</option>
+            <option>Sinh học</option>
+            <option>Ngữ văn</option>
+            <option>Tiếng Anh</option>
+            <option>Lịch sử</option>
+            <option>Địa lí</option>
+            <option>Tin học</option>
+            <option>Khác</option>
+          </select>
+        </div>
+        <div>
+          <label for="sap-xep-ls">Sắp xếp</label>
+          <select id="sap-xep-ls">
+            <option value="moi">Mới nhất</option>
+            <option value="cu">Cũ nhất</option>
+            <option value="cao">Điểm cao nhất</option>
+            <option value="thap">Điểm thấp nhất</option>
+          </select>
+        </div>
+        <button type="submit">Lọc</button>
+      </form>
+
+      <p id="tb-ls" role="alert"></p>
+      <p id="so-bai-ls" class="small"></p>
+
+      <div style="overflow-x:auto">
+        <table id="bang-ls" style="display:none">
+          <thead>
+            <tr>
+              <th>Tên đề</th>
+              <th>Môn / Lớp</th>
+              <th>Điểm</th>
+              <th>Đúng / Tổng</th>
+              <th>Ngày nộp</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="than-ls"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer">
+    <div class="wrap">
+      <p>&copy; 2026 Công pháp cấp 3 - Sản phẩm bài tập môn Tin học</p>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="phien.js"></script>
+  <script src="lich-su.js"></script>
+  <script>
+    function chayDongHo() {
+      var d = new Date();
+      document.getElementById("clock").textContent = d.toLocaleTimeString("vi-VN");
+    }
+    chayDongHo();
+    setInterval(chayDongHo, 1000);
+  </script>
+
+</body>
+</html>

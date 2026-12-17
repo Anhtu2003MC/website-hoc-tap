@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ai giỏi hơn? - Công pháp cấp 3</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .so-sanh-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      align-items: flex-end;
+      margin-bottom: 14px;
+    }
+    .so-sanh-form > div { flex: 1; min-width: 180px; }
+    .so-sanh-form label { margin: 0 0 3px; }
+    .so-sanh-form button { margin-top: 0; }
+    .kq-thang {
+      padding: 10px 12px;
+      background: #eef6ff;
+      border: 1px solid #9cc2ea;
+      margin-bottom: 12px;
+      font-weight: bold;
+      color: #1f4e79;
+    }
+    .o-thang { background: #e8f5e9 !important; color: #1b6e2d; font-weight: bold; }
+    .o-hoa { background: #fff8dc !important; color: #665200; font-weight: bold; }
+    .luoi-bxh {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .the-bxh {
+      border: 1px solid #d5dbe1;
+      background: #f8fafb;
+      padding: 10px 12px;
+    }
+    .the-bxh h3 {
+      margin: 0 0 8px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #c9d1d9;
+      color: #1f4e79;
+    }
+    @media (max-width: 760px) {
+      .luoi-bxh { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="header">
+    <div class="wrap">
+      <h1><a href="index.html">Công pháp cấp 3</a></h1>
+      <p class="slogan">Kho đề cộng đồng dành cho học sinh THPT</p>
+      <div class="tai-khoan" id="tai-khoan"></div>
+      <div class="clock" id="clock">--:--:--</div>
+    </div>
+  </div>
+
+  <div id="menu">
+    <div class="wrap">
+      <ul>
+        <li id="menu-dang-nhap"><a href="dangnhap.html">Đăng nhập</a></li>
+        <li><a href="index.html">Trang chủ</a></li>
+        <li><a href="kho-de.html">Kho đề</a></li>
+        <li><a href="dang-de.html">Đăng đề</a></li>
+        <li><a href="index.html#bxh">Bảng xếp hạng</a></li>
+        <li><a href="ai-gioi-hon.html" class="active">Ai giỏi hơn?</a></li>
+        <li><a href="lich-su.html">Lịch sử làm bài</a></li>
+        <li><a href="admin.html">AdminOnly</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="box" style="margin-top:16px">
+      <h2>Ai giỏi hơn? — So sánh thành tích</h2>
+      <p>Chọn hai thành viên từ bảng xếp hạng cộng đồng để so sánh số đề đã đăng, số đề đã làm và điểm trung bình.</p>
+
+      <p id="tb-so-sanh" class="small" role="alert">Đang tải dữ liệu bảng xếp hạng...</p>
+
+      <form id="form-so-sanh" class="so-sanh-form" style="display:none">
+        <div>
+          <label for="chon-a">Thành viên 1</label>
+          <select id="chon-a"></select>
+        </div>
+        <div>
+          <label for="chon-b">Thành viên 2</label>
+          <select id="chon-b"></select>
+        </div>
+        <button type="submit">So sánh ngay</button>
+      </form>
+
+      <div id="kq-tong" class="kq-thang" style="display:none"></div>
+
+      <div style="overflow-x:auto">
+        <table id="bang-so-sanh" style="display:none">
+          <thead>
+            <tr>
+              <th>Tiêu chí</th>
+              <th id="ten-cot-a">Thành viên 1</th>
+              <th id="ten-cot-b">Thành viên 2</th>
+              <th>Dẫn trước</th>
+            </tr>
+          </thead>
+          <tbody id="than-so-sanh"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="box">
+      <h2>Bảng xếp hạng toàn cộng đồng</h2>
+      <p class="small">Dữ liệu lấy trực tiếp từ hàm thống kê <code>bxh</code> của hệ thống.</p>
+      <div class="luoi-bxh">
+        <div class="the-bxh">
+          <h3>Đăng nhiều đề nhất</h3>
+          <ol id="bxh-dang"></ol>
+        </div>
+        <div class="the-bxh">
+          <h3>Làm nhiều đề nhất</h3>
+          <ol id="bxh-lam"></ol>
+        </div>
+        <div class="the-bxh">
+          <h3>Điểm trung bình cao nhất</h3>
+          <ol id="bxh-diem"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer">
+    <div class="wrap">
+      <p>&copy; 2026 Công pháp cấp 3 - Sản phẩm bài tập môn Tin học</p>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="phien.js"></script>
+  <script src="ai-gioi-hon.js"></script>
+  <script>
+    function chayDongHo() {
+      var d = new Date();
+      document.getElementById("clock").textContent = d.toLocaleTimeString("vi-VN");
+    }
+    chayDongHo();
+    setInterval(chayDongHo, 1000);
+  </script>
+
+</body>
+</html>
