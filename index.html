@@ -47,43 +47,10 @@
 
       <div class="box" id="de-moi">
         <h2>Đề mới đăng</h2>
-        <table>
-          <tr>
-            <th>Tên đề</th>
-            <th>Môn</th>
-            <th>Dạng câu hỏi</th>
-            <th>Người đăng</th>
-            <th>Lượt làm</th>
-          </tr>
-          <tr>
-            <td><a href="#">Đề kiểm tra giữa kì 1 - Hàm số</a></td>
-            <td>Toán 12</td>
-            <td>Trắc nghiệm, Đúng sai</td>
-            <td>minhkhoa</td>
-            <td>124</td>
-          </tr>
-          <tr>
-            <td><a href="#">Ôn tập Dao động cơ</a></td>
-            <td>Vật lí 12</td>
-            <td>Trắc nghiệm</td>
-            <td>thuhang</td>
-            <td>98</td>
-          </tr>
-          <tr>
-            <td><a href="#">Luyện tập Este - Lipit</a></td>
-            <td>Hóa 12</td>
-            <td>Trắc nghiệm, Trả lời ngắn</td>
-            <td>baolong</td>
-            <td>76</td>
-          </tr>
-          <tr>
-            <td><a href="#">Đề thi thử tốt nghiệp số 3</a></td>
-            <td>Tiếng Anh 12</td>
-            <td>Trắc nghiệm</td>
-            <td>ngocanh</td>
-            <td>61</td>
-          </tr>
-        </table>
+        <div style="overflow-x:auto"><table>
+          <thead><tr><th>Tên đề</th><th>Môn / Lớp</th><th>Dạng câu hỏi</th><th>Người đăng</th><th>Ngày đăng</th></tr></thead>
+          <tbody id="than-de-moi"><tr><td colspan="5">Đang tải...</td></tr></tbody>
+        </table></div>
         <p class="more"><a href="kho-de.html">Xem tất cả đề &raquo;</a></p>
       </div>
 
@@ -116,18 +83,12 @@
 
       <div class="box" id="bxh">
         <h2>Bảng xếp hạng</h2>
-        <h3>Điểm cao nhất</h3>
-        <ol>
-          <li><a href="#">thuhang</a> - 9.8 điểm</li>
-          <li><a href="#">minhkhoa</a> - 9.6 điểm</li>
-          <li><a href="#">baolong</a> - 9.4 điểm</li>
-        </ol>
+        <h3>Đăng nhiều đề nhất</h3>
+        <ol id="bxh-dang"></ol>
         <h3>Làm nhiều đề nhất</h3>
-        <ol>
-          <li><a href="#">ngocanh</a> - 87 đề</li>
-          <li><a href="#">minhkhoa</a> - 74 đề</li>
-          <li><a href="#">thuhang</a> - 69 đề</li>
-        </ol>
+        <ol id="bxh-lam"></ol>
+        <h3>Điểm trung bình cao nhất</h3>
+        <ol id="bxh-diem"></ol>
       </div>
 
       <div class="box" id="lich-su">
@@ -148,7 +109,6 @@
 <script src="config.js"></script>
 <script src="app.js"></script>
 <script src="phien.js"></script>
-<script src="dangde.js"></script>
 <script src="trangchu.js"></script>
   <script>
     // Đồng hồ: cập nhật mỗi giây
