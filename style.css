@@ -284,4 +284,10 @@ body { font-family: "Be Vietnam Pro", Arial, sans-serif; }
 #header h1 { font-family: "Noto Serif", "Times New Roman", serif; }
 
 /* Nền chuyển màu */
-body { background: linear-gradient(180deg, #dbe7f3, #f4f6f8) fixed; }
+body {
+  background-color: #dfe8f2;
+  background-image:
+    linear-gradient(#c3d3e6 1px, transparent 1px),
+    linear-gradient(90deg, #c3d3e6 1px, transparent 1px);
+  background-size: 24px 24px;
+}
