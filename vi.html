@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ví xu &amp; Điểm danh - Công pháp cấp 3</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .vi-luoi {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 12px 0 14px;
+    }
+    .o-vi {
+      border: 1px solid #d5dbe1;
+      background: #f8fafb;
+      padding: 12px 10px;
+      text-align: center;
+    }
+    .o-vi.so-du-chinh {
+      background: #fff8dc;
+      border-color: #c9a43d;
+    }
+    .o-vi .gia-tri {
+      display: block;
+      font-size: 20px;
+      font-weight: bold;
+      color: #1f4e79;
+    }
+    .o-vi.so-du-chinh .gia-tri {
+      color: #8a5a00;
+    }
+    .o-vi .nhan {
+      font-size: 12px;
+      color: #555555;
+    }
+    .khung-diem-danh {
+      border: 1px solid #9cc2ea;
+      background: #eef6ff;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .khung-diem-danh button {
+      margin-top: 0;
+    }
+    .tien-cong { color: #1b6e2d; font-weight: bold; }
+    .tien-tru { color: #b00020; font-weight: bold; }
+    @media (max-width: 760px) {
+      .vi-luoi { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="header">
+    <div class="wrap">
+      <h1><a href="index.html">Công pháp cấp 3</a></h1>
+      <p class="slogan">Kho đề cộng đồng dành cho học sinh THPT</p>
+      <div class="tai-khoan" id="tai-khoan"></div>
+      <div class="clock" id="clock">--:--:--</div>
+    </div>
+  </div>
+
+  <div id="menu">
+    <div class="wrap">
+      <ul>
+        <li id="menu-dang-nhap"><a href="dangnhap.html">Đăng nhập</a></li>
+        <li><a href="index.html">Trang chủ</a></li>
+        <li><a href="kho-de.html">Kho đề</a></li>
+        <li><a href="dang-de.html">Đăng đề</a></li>
+        <li><a href="bxh.html">Bảng xếp hạng</a></li>
+        <li><a href="ai-gioi-hon.html">Ai giỏi hơn?</a></li>
+        <li><a href="lich-su.html">Lịch sử làm bài</a></li>
+        <li><a href="vi.html" class="active">Ví xu</a></li>
+        <li><a href="admin.html">AdminOnly</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="box" style="margin-top:16px">
+      <h2>Ví xu dùng chung</h2>
+      <p>Số dư xu dùng chung cho tất cả mini-game đối kháng trên Công pháp cấp 3. Tài khoản mới nhận <strong>10.000 xu</strong> khởi tạo và nhận thêm <strong>5.000 xu</strong> mỗi 24 giờ.</p>
+
+      <div id="chua-dang-nhap" class="note" style="display:none">
+        Bạn chưa đăng nhập. Hãy <a href="dangnhap.html">đăng nhập</a> để xem số dư và nhận thưởng hằng ngày.
+      </div>
+
+      <p id="tb-vi" role="alert"></p>
+
+      <div id="noi-dung-vi" style="display:none">
+        <div class="vi-luoi">
+          <div class="o-vi so-du-chinh">
+            <span class="gia-tri" id="vi-so-du">0 xu</span>
+            <span class="nhan">Số dư hiện tại</span>
+          </div>
+          <div class="o-vi">
+            <span class="gia-tri" id="vi-thang">0</span>
+            <span class="nhan">Trận thắng</span>
+          </div>
+          <div class="o-vi">
+            <span class="gia-tri" id="vi-chuoi">0</span>
+            <span class="nhan">Chuỗi thắng hiện tại</span>
+          </div>
+          <div class="o-vi">
+            <span class="gia-tri" id="vi-chuoi-max">0</span>
+            <span class="nhan">Chuỗi thắng cao nhất</span>
+          </div>
+        </div>
+
+        <div class="khung-diem-danh">
+          <div>
+            <strong>Thưởng mỗi 24 giờ: +5.000 xu</strong>
+            <div class="small" id="tt-diem-danh">Đang kiểm tra trạng thái nhận thưởng...</div>
+          </div>
+          <button type="button" id="nut-nhan-thuong" disabled>Đang kiểm tra...</button>
+        </div>
+
+        <h3>Lịch sử giao dịch gần đây</h3>
+        <p id="tb-gd" class="small"></p>
+        <div style="overflow-x:auto">
+          <table id="bang-gd" style="display:none">
+            <thead>
+              <tr>
+                <th>Thời gian</th>
+                <th>Loại giao dịch</th>
+                <th>Game / Nguồn</th>
+                <th style="text-align:right">Biến động</th>
+                <th style="text-align:right">Số dư sau</th>
+              </tr>
+            </thead>
+            <tbody id="than-gd"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer">
+    <div class="wrap">
+      <p>&copy; 2026 Công pháp cấp 3 - Sản phẩm bài tập môn Tin học</p>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="phien.js"></script>
+  <script src="vi.js?v=1"></script>
+  <script>
+    function chayDongHo() {
+      var d = new Date();
+      document.getElementById("clock").textContent = d.toLocaleTimeString("vi-VN");
+    }
+    chayDongHo();
+    setInterval(chayDongHo, 1000);
+  </script>
+
+</body>
+</html>
