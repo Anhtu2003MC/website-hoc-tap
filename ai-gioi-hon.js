@@ -489,6 +489,5 @@ async function khoiDongGame() {
 }
 
 khoiDongGame();
-
-})();
 setInterval(function () { if (idToi && !maPhong) taiDsPhong(); }, 5000);
+})();
