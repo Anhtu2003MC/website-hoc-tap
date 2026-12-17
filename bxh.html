@@ -41,11 +41,11 @@
     .hang-3 td { background: #f9efe7 !important; font-weight: bold; }
     .dong-toi td { outline: 2px solid #2a6aa8; outline-offset: -2px; }
     .cot-hang { width: 70px; text-align: center; }
-    .cot-so { width: 150px; text-align: right; }
+    .cot-so { width: 170px; text-align: right; }
     .tom-tat-bxh {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
       margin-bottom: 14px;
     }
     .o-top1 {
@@ -55,10 +55,10 @@
       text-align: center;
     }
     .o-top1 .tieu-de { font-size: 12px; color: #555555; }
-    .o-top1 .ten-top { display: block; font-size: 16px; font-weight: bold; color: #1f4e79; margin: 4px 0 2px; }
+    .o-top1 .ten-top { display: block; font-size: 15px; font-weight: bold; color: #1f4e79; margin: 4px 0 2px; }
     .o-top1 .so-top { font-size: 13px; color: #1b6e2d; font-weight: bold; }
     @media (max-width: 760px) {
-      .tom-tat-bxh { grid-template-columns: 1fr; }
+      .tom-tat-bxh { grid-template-columns: repeat(2, 1fr); }
     }
   </style>
 </head>
@@ -92,9 +92,14 @@
   <div class="wrap">
     <div class="box" style="margin-top:16px">
       <h2>Bảng xếp hạng cộng đồng</h2>
-      <p>Vinh danh những thành viên tích cực đóng góp đề thi và đạt thành tích luyện tập cao nhất. Muốn so sánh trực tiếp 2 thành viên? Xem trang <a href="ai-gioi-hon.html">Ai giỏi hơn?</a>.</p>
+      <p>Vinh danh những thành viên giàu xu nhất, đóng góp đề thi tích cực và có thành tích đối kháng nổi bật. Thử thách ngay tại <a href="ai-gioi-hon.html">Ai giỏi hơn?</a>.</p>
 
       <div id="tom-tat-bxh" class="tom-tat-bxh" style="display:none">
+        <div class="o-top1">
+          <div class="tieu-de">Top 1 nhiều xu</div>
+          <span class="ten-top" id="top-xu-ten">-</span>
+          <span class="so-top" id="top-xu-so">-</span>
+        </div>
         <div class="o-top1">
           <div class="tieu-de">Top 1 đăng đề</div>
           <span class="ten-top" id="top-dang-ten">-</span>
@@ -106,16 +111,19 @@
           <span class="so-top" id="top-lam-so">-</span>
         </div>
         <div class="o-top1">
-          <div class="tieu-de">Top 1 điểm trung bình</div>
+          <div class="tieu-de">Top 1 điểm TB</div>
           <span class="ten-top" id="top-diem-ten">-</span>
           <span class="so-top" id="top-diem-so">-</span>
         </div>
       </div>
 
       <div class="tabs-bxh" role="tablist">
-        <button type="button" class="dang-chon" data-loai="dang">Đăng nhiều đề nhất</button>
-        <button type="button" data-loai="lam">Làm nhiều đề nhất</button>
-        <button type="button" data-loai="diem">Điểm trung bình cao nhất</button>
+        <button type="button" class="dang-chon" data-loai="xu">Top xu</button>
+        <button type="button" data-loai="thang">Top trận thắng</button>
+        <button type="button" data-loai="chuoi">Top chuỗi thắng</button>
+        <button type="button" data-loai="dang">Đăng nhiều đề</button>
+        <button type="button" data-loai="lam">Làm nhiều đề</button>
+        <button type="button" data-loai="diem">Điểm TB cao nhất</button>
       </div>
 
       <div class="cong-cu-bxh">
@@ -131,7 +139,7 @@
             <tr>
               <th class="cot-hang">Hạng</th>
               <th>Thành viên</th>
-              <th class="cot-so" id="cot-gia-tri">Số đề</th>
+              <th class="cot-so" id="cot-gia-tri">Số dư</th>
             </tr>
           </thead>
           <tbody id="than-bxh"></tbody>
@@ -149,7 +157,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <script src="phien.js"></script>
-  <script src="bxh.js"></script>
+  <script src="bxh.js?v=2"></script>
   <script>
     function chayDongHo() {
       var d = new Date();
