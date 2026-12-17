@@ -124,6 +124,7 @@
     .o-dung { background: #e8f5e9 !important; color: #1b6e2d; font-weight: bold; }
     .o-sai { background: #fdecea !important; color: #b00020; font-weight: bold; }
     .o-thang { background: #e8f5e9 !important; color: #1b6e2d; font-weight: bold; }
+    .thanh-xu { display: inline-block; padding: 5px 12px; background: #fff8dc; border: 1px solid #c9a43d; color: #8a5a00; font-weight: bold; margin-bottom: 10px; font-size: 13px; }
     @media (max-width: 760px) {
       .sanh-doi-khang, .ds-nguoi-choi, .luoi-dap-an { grid-template-columns: 1fr; }
     }
@@ -161,6 +162,8 @@
       <h2>Ai giỏi hơn? — Đấu đối kháng 1 vs 1</h2>
       <p>Chọn môn và cấp độ để Gemini ra đề, gửi mã phòng cho bạn cùng lớp vào thi trực tiếp và so sánh điểm, thời gian lẫn từng câu trả lời ngay khi hoàn thành.</p>
 
+      <div id="khung-so-du" class="thanh-xu" style="display:none">Số dư: <span id="hien-so-du">0 xu</span> — <a href="vi.html">Nhận thưởng / Lịch sử xu</a></div>
+
       <p id="tb-game" role="alert"></p>
 
       <div id="chua-dang-nhap" class="note" style="display:none">
@@ -180,6 +183,14 @@
             <select id="che-do">
               <option value="cong-khai">Công khai (hiện trong danh sách)</option>
               <option value="rieng-tu">Riêng tư (chỉ vào bằng mã)</option>
+            </select>
+            <label for="chon-cuoc">Mức cược mỗi người</label>
+            <select id="chon-cuoc">
+              <option value="0">0 xu (Giao hữu)</option>
+              <option value="500">500 xu</option>
+              <option value="1000" selected>1.000 xu</option>
+              <option value="2000">2.000 xu</option>
+              <option value="5000">5.000 xu</option>
             </select>
             <button type="submit" id="nut-tao-phong">Tạo phòng</button>
           </form>
@@ -205,7 +216,7 @@
           <div class="small">Gửi mã này cho đối thủ để vào phòng:</div>
           <div class="ma-phong-to" id="hien-ma-phong">------</div><br>
           <button type="button" class="phu" id="nut-sao-chep">Sao chép mã</button>
-          <p class="small" style="margin-top:8px">Đề thi: <strong id="cho-ten-de">-</strong> (<span id="cho-so-cau">0</span> câu)</p>
+          <p class="small" style="margin-top:8px">Đề thi: <strong id="cho-ten-de">-</strong> (<span id="cho-so-cau">0</span> câu) | Mức cược: <strong id="cho-cuoc">0 xu</strong></p>
         </div>
 
         <div class="ds-nguoi-choi">
@@ -301,7 +312,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <script src="phien.js"></script>
-  <script src="ai-gioi-hon.js?v=4"></script>
+  <script src="ai-gioi-hon.js?v=5"></script>
   <script src="chong-gian-lan.js"></script>
   <script>
     function chayDongHo() {

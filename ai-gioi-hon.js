@@ -32,6 +32,21 @@ let boLapPoll = null;
 let boDemTranDau = null;
 let chiTietDapAn = null;
 
+function dinhDangXu(so) {
+  return Number(so || 0).toLocaleString("vi-VN") + " xu";
+}
+
+async function taiSoDu() {
+  const { data, error } = await db.rpc("xem_vi");
+  if (error || !data) return;
+  const el = document.getElementById("hien-so-du");
+  const khung = document.getElementById("khung-so-du");
+  if (el && khung) {
+    el.textContent = dinhDangXu(data.so_du);
+    khung.style.display = "inline-block";
+  }
+}
+
 function bao(noiDung, loai) {
   tbGame.textContent = noiDung || "";
   tbGame.className = loai === "ok" ? "ok" : loai === "error" ? "error" : "small";
@@ -63,7 +78,7 @@ async function taiDsPhong() {
   if (!data.length) ds.appendChild(document.createElement("li")).textContent = "Chưa có phòng nào đang mở.";
   data.forEach(function (p) {
     const li = ds.appendChild(document.createElement("li"));
-    li.textContent = p.ten + " - " + p.mon + ", cấp " + p.cap + " ";
+    li.textContent = p.ten + " - " + p.mon + ", cấp " + p.cap + (Number(p.cuoc_xu) > 0 ? " (cược " + dinhDangXu(p.cuoc_xu) + ")" : "") + " ";
     const nut = li.appendChild(document.createElement("button"));
     nut.type = "button";
     nut.textContent = p.cua_toi ? "Vào lại" : "Tham gia";
@@ -90,6 +105,11 @@ async function taoPhong(e) {
     return bao("Không tạo được phòng: " + chu, "error");
   }
   maPhong = data.ma;
+  const cuocXu = Math.max(0, Number(document.getElementById("chon-cuoc").value) || 0);
+  if (cuocXu > 0) {
+    const { error: loiCuoc } = await db.rpc("g_dat_cuoc", { p_ma: maPhong, p_cuoc: cuocXu });
+    if (loiCuoc) bao("Chưa đặt được mức cược (đang chơi giao hữu 0 xu): " + loiCuoc.message, "error");
+  }
   // Phòng mới mặc định là riêng tư; chọn công khai thì mới đưa lên danh sách
   if (document.getElementById("che-do").value === "cong-khai") {
     const { error: loiCd } = await db.rpc("g_cong_khai", { p_ma: maPhong });
@@ -157,6 +177,8 @@ async function capNhatTrangThai() {
   // Cập nhật màn chờ
   document.getElementById("cho-ten-de").textContent = data.tieu_de || "(Đề thi)";
   document.getElementById("cho-so-cau").textContent = data.tong_cau || 0;
+  const oCuoc = document.getElementById("cho-cuoc");
+  if (oCuoc) oCuoc.textContent = dinhDangXu(data.cuoc_xu || 0);
   document.getElementById("cho-ten-host").textContent = data.host_ten || "Chủ phòng";
 
   const oKhach = document.getElementById("o-khach");
@@ -335,13 +357,20 @@ async function hienManKetQua(data) {
   if (hDiem > gDiem || (hDiem === gDiem && hTg < gTg)) nguoiThang = "host";
   else if (gDiem > hDiem || (gDiem === hDiem && gTg < hTg)) nguoiThang = "guest";
 
+  const cuocTran = Number(data.cuoc_xu) || 0;
+  taiSoDu();
   if (nguoiThang === "hoa") {
     banner.className = "banner-kq hoa";
-    banner.textContent = "Hòa nhau! Cả hai ngang tài ngang sức.";
+    banner.textContent = "Hòa nhau! Cả hai ngang tài ngang sức." + (cuocTran > 0 ? " (Hoàn " + dinhDangXu(cuocTran) + ")" : "");
   } else {
     const tenThang = nguoiThang === "host" ? tenHost : tenGuest;
     banner.className = "banner-kq thang";
     banner.textContent = "Chiến thắng: " + tenThang + "!";
+    if (cuocTran > 0) {
+      ghiChu.textContent = (nguoiThang === vaiTro)
+        ? "Bạn thắng +" + dinhDangXu(cuocTran) + " (tổng nhận " + dinhDangXu(cuocTran * 2) + ")."
+        : "Bạn thua -" + dinhDangXu(cuocTran) + ".";
+    }
   }
 
   document.getElementById("kq-cot-host").textContent = tenHost;
@@ -415,6 +444,7 @@ function veSanh() {
   bao("");
   hienMan("sanh");
   taiDsPhong();
+  taiSoDu();
 }
 
 // ----- Gắn sự kiện -----
@@ -450,6 +480,8 @@ async function khoiDongGame() {
   idToi = data.session.user.id;
   hienMan("sanh");
   taiDsPhong();
+  taiSoDu();
+  taiSoDu();
   } catch (err) {
     bao("Lỗi khởi động trang: " + (err && err.message ? err.message : err), "error");
     console.error(err);
