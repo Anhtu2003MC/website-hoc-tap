@@ -1,5 +1,6 @@
 /* ===== Công pháp cấp 3 - phong cách cổ điển 2010-2016 ===== */
 @import url("https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;700&family=Noto+Serif:wght@700&display=swap");
+@import url('https://fonts.googleapis.com/css2?family=Story+Script&display=swap');
 * { box-sizing: border-box; }
 
 body {
@@ -281,7 +282,7 @@ button.xoa:hover { background: #8c001a; }
 #bang-kho button { margin-top: 0; }
 /* Phông chữ */
 body { font-family: "Be Vietnam Pro", Arial, sans-serif; }
-#header h1 { font-family: "Noto Serif", "Times New Roman", serif; }
+#header h1 { font-family: "Story Script", "Story Script", serif; }
 
 /* Nền chuyển màu */
 body { background: #dfe8f2 url("nen-body.jpg") center / cover fixed no-repeat; }
