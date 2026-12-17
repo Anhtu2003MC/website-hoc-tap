@@ -291,3 +291,4 @@ body {
     linear-gradient(90deg, #c3d3e6 1px, transparent 1px);
   background-size: 24px 24px;
 }
+#footer { display: none; }
