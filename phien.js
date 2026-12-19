@@ -147,3 +147,56 @@ async function xoaDe(idDe, duongDan, tenDe) {
   if (loiFile) alert("Đã xóa đề nhưng chưa xóa được file: " + loiFile.message);
   return true;
 }
+
+// ----- Logo và nút menu 3 gạch (chạy trên mọi trang) -----
+const DUONG_LOGO = "logo.png";   // đổi tên file này nếu logo của bạn tên khác
+const MENU_GIU_LAI = ["index.html", "kho-de.html", "dang-de.html"];  // các trang còn nằm trên thanh menu
+
+(function veGiaoDien() {
+  // Logo: đặt ảnh trước chữ; không có file thì tự bỏ
+  const tieuDe = document.querySelector("#header h1 a");
+  if (tieuDe) {
+    const anh = document.createElement("img");
+    anh.src = DUONG_LOGO;
+    anh.alt = "";
+    anh.className = "logo-trang";
+    anh.onerror = function () { anh.remove(); };
+    tieuDe.prepend(anh);
+    const bieuTuong = document.createElement("link");
+    bieuTuong.rel = "icon";
+    bieuTuong.href = DUONG_LOGO;
+    document.head.appendChild(bieuTuong);
+  }
+
+  // Menu 3 gạch: chuyển các trang còn lại vào danh sách thả xuống
+  const khungMenu = document.querySelector("#menu .wrap");
+  const dsMenu = document.querySelector("#menu ul");
+  if (!khungMenu || !dsMenu) return;
+
+  const ngan = document.createElement("ul");
+  ngan.className = "hm-ngan";
+  ngan.hidden = true;
+  Array.from(dsMenu.children).forEach(function (muc) {
+    const lien = muc.querySelector("a");
+    if (!lien || muc.id === "menu-dang-nhap") return;
+    if (MENU_GIU_LAI.indexOf(lien.getAttribute("href")) === -1) ngan.appendChild(muc);
+  });
+
+  const nut = document.createElement("button");
+  nut.type = "button";
+  nut.className = "hm-nut";
+  nut.setAttribute("aria-label", "Mở menu");
+  nut.setAttribute("aria-expanded", "false");
+  nut.textContent = "☰";
+
+  function dong() { ngan.hidden = true; nut.setAttribute("aria-expanded", "false"); }
+  nut.addEventListener("click", function (e) {
+    e.stopPropagation();
+    ngan.hidden = !ngan.hidden;
+    nut.setAttribute("aria-expanded", String(!ngan.hidden));
+  });
+  document.addEventListener("click", dong);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") dong(); });
+
+  khungMenu.append(nut, ngan);
+})();

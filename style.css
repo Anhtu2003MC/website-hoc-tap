@@ -310,3 +310,26 @@ body { background: #dfe8f2 url("nen-body.jpg") center / cover fixed no-repeat; }
   color: #ffffff;
   font-weight: bold;
 }
+
+/* Logo */
+.logo-trang { height: 44px; width: auto; vertical-align: middle; margin-right: 10px; }
+
+/* Nút menu 3 gạch */
+#menu .wrap { position: relative; }
+.hm-nut {
+  position: absolute; right: 0; top: 0; height: 100%;
+  padding: 0 18px; margin: 0; border: 0; border-radius: 0;
+  background: transparent; color: #ffffff; font-size: 24px; cursor: pointer;
+}
+.hm-nut:hover { background: #163a5b; }
+#menu .hm-ngan {
+  display: block; position: absolute; right: 0; top: 100%; z-index: 50;
+  min-width: 210px; margin: 0; padding: 4px 0; list-style: none;
+  background: #ffffff; border-radius: 0 0 8px 8px;
+  box-shadow: 0 8px 20px rgba(20, 30, 70, 0.3);
+}
+#menu .hm-ngan[hidden] { display: none; }
+#menu .hm-ngan li { display: block; float: none; margin: 0; }
+#menu .hm-ngan a { display: block; padding: 10px 18px; color: #1f4e79; background: transparent; font-weight: bold; }
+#menu .hm-ngan a:hover, #menu .hm-ngan a.active { background: #eef2f6; text-decoration: none; }
+.dang-nhap-mxh { margin-top: 16px; padding-top: 10px; border-top: 1px solid #c9d1d9; }

@@ -52,3 +52,32 @@ async function dangNhap(e) {
 }
 
 document.getElementById("form-dang-nhap").addEventListener("submit", dangNhap);
+
+// ----- Đăng nhập bằng tài khoản mạng xã hội -----
+// Muốn thêm nhà cung cấp khác, thêm một dòng vào danh sách này (và bật nó trong Supabase)
+const NHA_CUNG_CAP = [
+  { id: "google", ten: "Google" }
+];
+
+(function themNutMangXaHoi() {
+  const form = document.getElementById("form-dang-nhap");
+  if (!form) return;
+  const khung = document.createElement("div");
+  khung.className = "dang-nhap-mxh";
+  khung.appendChild(document.createElement("p")).textContent = "Hoặc đăng nhập bằng:";
+  NHA_CUNG_CAP.forEach(function (ncc) {
+    const nut = document.createElement("button");
+    nut.type = "button";
+    nut.className = "phu";
+    nut.textContent = ncc.ten;
+    nut.addEventListener("click", async function () {
+      const { error } = await db.auth.signInWithOAuth({
+        provider: ncc.id,
+        options: { redirectTo: window.location.origin + "/index.html" }
+      });
+      if (error) baoLoi("Không đăng nhập được bằng " + ncc.ten + ": " + error.message);
+    });
+    khung.appendChild(nut);
+  });
+  form.after(khung);
+})();
