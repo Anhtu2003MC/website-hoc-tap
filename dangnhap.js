@@ -6,9 +6,10 @@ function baoLoi(noiDung) {
   thongBao.textContent = noiDung;
 }
 
-// Đã đăng nhập rồi thì về trang chủ
+// Đã đăng nhập (và chưa quá hạn phiên) thì về trang chủ
 db.auth.getSession().then(function (kq) {
-  if (kq.data.session) {
+  const hetHan = typeof daQuaHan === "function" && daQuaHan();
+  if (kq.data.session && !hetHan) {
     window.location.href = "index.html";
   }
 });

@@ -1,13 +1,13 @@
 /* ===== Công pháp cấp 3 - phong cách cổ điển 2010-2016 ===== */
-@import url("https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;700&family=Noto+Serif:wght@700&display=swap");
-@import url('https://fonts.googleapis.com/css2?family=Story+Script&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Story+Script&display=swap");
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
-  background: #e9edf1;
+  background: #dfe8f2 url("nen-body.jpg") center / cover fixed no-repeat;
   color: #222222;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: "Be Vietnam Pro", Arial, Helvetica, sans-serif;
   font-size: 14px;
   line-height: 1.6;
 }
@@ -24,14 +24,19 @@ a:hover { text-decoration: underline; }
 
 /* ----- Đầu trang ----- */
 #header {
-  background: #ffffff;
+  background-color: #dfe8f2;
+  background-image:
+    linear-gradient(#c3d3e6 1px, transparent 1px),
+    linear-gradient(90deg, #c3d3e6 1px, transparent 1px);
+  background-size: 24px 24px;
   border-bottom: 1px solid #c9d1d9;
   padding: 14px 0;
 }
 #header .wrap { position: relative; }
 #header h1 {
   margin: 0;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: "Story Script", Georgia, "Times New Roman", serif;
+  font-weight: 400;
   font-size: 30px;
 }
 #header h1 a { color: #1f4e79; }
@@ -59,7 +64,7 @@ a:hover { text-decoration: underline; }
 #menu ul {
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 0 54px 0 0;
   display: flex;
   flex-wrap: wrap;
 }
@@ -280,22 +285,6 @@ button.xoa:hover { background: #8c001a; }
 .loc-kho select { width: 170px; }
 .loc-kho button { margin-top: 0; }
 #bang-kho button { margin-top: 0; }
-/* Phông chữ */
-body { font-family: "Be Vietnam Pro", Arial, sans-serif; }
-#header h1 { 
-  font-family: "Story Script", "Story Script", serif;
-  font-weight: 400;
-}
-
-/* Nền chuyển màu */
-body { background: #dfe8f2 url("nen-body.jpg") center / cover fixed no-repeat; }
-#header {
-  background-color: #dfe8f2;
-  background-image:
-    linear-gradient(#c3d3e6 1px, transparent 1px),
-    linear-gradient(90deg, #c3d3e6 1px, transparent 1px);
-  background-size: 24px 24px;
-}
 #footer { display: none; }
 /* Khung có bóng */
 .box {
@@ -333,8 +322,3 @@ body { background: #dfe8f2 url("nen-body.jpg") center / cover fixed no-repeat; }
 #menu .hm-ngan a { display: block; padding: 10px 18px; color: #1f4e79; background: transparent; font-weight: bold; }
 #menu .hm-ngan a:hover, #menu .hm-ngan a.active { background: #eef2f6; text-decoration: none; }
 .dang-nhap-mxh { margin-top: 16px; padding-top: 10px; border-top: 1px solid #c9d1d9; }
-
-/* Ảnh đại diện */
-.anh-dai-dien { width: 40px; height: 40px; border-radius: 50%; object-fit: cover;
-  vertical-align: middle; border: 2px solid #ffffff; box-shadow: 0 1px 4px rgba(0,0,0,0.3); background: #c9d1d9; }
-.anh-lon { width: 128px; height: 128px; border-radius: 50%; object-fit: cover; border: 2px solid #c9d1d9; background: #c9d1d9; }

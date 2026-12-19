@@ -454,10 +454,15 @@ nutBatDau.addEventListener("click", batDauThi);
 document.getElementById("nut-roi-cho").addEventListener("click", veSanh);
 document.getElementById("nut-choi-moi").addEventListener("click", veSanh);
 document.getElementById("nut-sao-chep").addEventListener("click", function () {
-  if (navigator.clipboard && maPhong) {
+  if (!maPhong) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(maPhong).then(function () {
       bao("Đã sao chép mã phòng: " + maPhong, "ok");
+    }).catch(function () {
+      bao("Không tự sao chép được. Mã phòng của bạn là: " + maPhong, "error");
     });
+  } else {
+    bao("Trình duyệt không hỗ trợ sao chép nhanh. Mã phòng: " + maPhong, "ok");
   }
 });
 

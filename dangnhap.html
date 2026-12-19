@@ -39,10 +39,10 @@
 
       <form id="form-dang-nhap" action="#" method="post">
         <label for="email">Email</label>
-        <input type="email" id="email" name="email" autocomplete="email">
+        <input type="email" id="email" name="email" autocomplete="email" required>
 
         <label for="mk">Mật khẩu</label>
-        <input type="password" id="mk" name="mk" autocomplete="current-password">
+        <input type="password" id="mk" name="mk" autocomplete="current-password" required>
 
         <p id="thong-bao" class="error" role="alert"></p>
 
@@ -63,7 +63,10 @@
   <script src="phien.js"></script>
   <script src="dangnhap.js"></script>
   <script>
-    function chayDongHo() { document.getElementById("clock").textContent = new Date().toLocaleTimeString("vi-VN"); }
+    function chayDongHo() {
+      var el = document.getElementById("clock");
+      if (el) el.textContent = new Date().toLocaleTimeString("vi-VN");
+    }
     chayDongHo();
     setInterval(chayDongHo, 1000);
   </script>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Trang chủ-Công pháp cấp 3</title>
+  <title>Trang chủ - Công pháp cấp 3</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -41,7 +41,7 @@
         <h2>Đạo hữu xin dừng bước. Hãy dành chút thời gian tham quan nơi đây!</h2>
         <p>Đây là nơi học sinh chia sẻ và luyện tập đề thi miễn phí. Bạn có thể đăng đề dạng Word hoặc PDF, làm bài trực tuyến có tính giờ và so điểm với bạn bè.</p>
         <form class="search" action="kho-de.html" method="get">
-          <input type="text" name="q" placeholder="Tìm đề theo môn, lớp hoặc tên đề...">
+          <input type="text" name="q" placeholder="Tìm theo môn, lớp hoặc tên đề...">
           <button type="submit">Tìm đề</button>
         </form>
       </div>
@@ -68,14 +68,14 @@
         </div>
         <form id="form-dang-ky" action="#" method="post">
           <label for="ten">Tên hiển thị</label>
-          <input type="text" id="ten" name="ten">
+          <input type="text" id="ten" name="ten" minlength="3" maxlength="20" required>
           <label for="email">Email</label>
-          <input type="email" id="email" name="email">
+          <input type="email" id="email" name="email" required>
           <label for="mk">Mật khẩu</label>
-          <input type="password" id="mk" name="mk">
+          <input type="password" id="mk" name="mk" minlength="8" required>
 
           <label for="ns">Ngày sinh</label>
-          <input type="date" id="ns" name="ns">
+          <input type="date" id="ns" name="ns" required>
 
           <button type="submit">Đăng ký</button>
           <p class="small">Đã có tài khoản? <a href="dangnhap.html">Đăng nhập</a></p>

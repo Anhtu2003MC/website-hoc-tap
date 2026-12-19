@@ -38,11 +38,14 @@ async function nopBai() {
 }
 
 async function khoiDongLamBai() {
+  if (!idDe) {
+    tb.textContent = "Thiếu mã đề thi để làm bài.";
+    return;
+  }
   const { data: phien } = await db.auth.getSession();
   if (!phien.session) { tb.textContent = "Hãy đăng nhập để làm bài."; return; }
-  if (!idDe) { tb.textContent = "Thiếu mã đề. Hãy vào làm bài từ trang Kho đề."; return; }
   const { data: ds, error } = await db.rpc("lay_de", { p_exam: idDe });
-  if (error || !ds || !ds.length) {
+  if (error || !Array.isArray(ds) || !ds.length) {
     tb.textContent = error ? "Không tải được đề: " + error.message : "Đề này chưa có câu hỏi để làm trực tuyến.";
     return;
   }
@@ -51,13 +54,22 @@ async function khoiDongLamBai() {
     khung.id = "cau-" + c.id;
     them(khung, "legend", "Câu " + (i + 1));
     them(khung, "p", c.noi_dung);
-    ["A", "B", "C", "D"].forEach(function (k) {
-      if (!c.lua_chon || c.lua_chon[k] === undefined) return;
-      const nhan = them(khung, "label");
-      const o = them(nhan, "input");
-      o.type = "radio"; o.name = c.id; o.value = k;
-      nhan.append(" " + k + ". " + c.lua_chon[k]);
+    const coLuaChon = c.lua_chon && ["A", "B", "C", "D"].some(function (k) {
+      return c.lua_chon[k] !== undefined && c.lua_chon[k] !== null;
     });
+    if (coLuaChon) {
+      ["A", "B", "C", "D"].forEach(function (k) {
+        if (c.lua_chon[k] === undefined || c.lua_chon[k] === null) return;
+        const nhan = them(khung, "label");
+        const o = them(nhan, "input");
+        o.type = "radio"; o.name = c.id; o.value = k;
+        nhan.append(" " + k + ". " + c.lua_chon[k]);
+      });
+    } else {
+      const nhan = them(khung, "label", "Câu trả lời:");
+      const o = them(nhan, "input");
+      o.type = "text"; o.name = c.id; o.placeholder = "Nhập đáp án của bạn...";
+    }
   });
   form.appendChild(nutNop).style.display = "";
   // Mỗi câu 90 giây, hết giờ tự nộp

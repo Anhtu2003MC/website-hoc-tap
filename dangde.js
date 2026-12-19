@@ -156,8 +156,32 @@ async function khoiDongDangDe() {
   if (!formDangDe) return;
   formDangDe.addEventListener("submit", dangDe);
 
+  const nutMau = document.getElementById("nut-file-mau");
+  const khungMau = document.getElementById("khung-file-mau");
+  if (nutMau && khungMau) {
+    nutMau.addEventListener("click", function () {
+      const dangAn = khungMau.style.display === "none";
+      khungMau.style.display = dangAn ? "block" : "none";
+    });
+  }
+  const nutTaiMau = document.getElementById("nut-tai-mau");
+  if (nutTaiMau) {
+    nutTaiMau.addEventListener("click", function () {
+      const noiDungMau = "Câu 1. Thủ đô của Việt Nam là thành phố nào?\nA. Thành phố Hồ Chí Minh\nB. Hà Nội\nC. Đà Nẵng\nD. Hải Phòng\nĐáp án: B\n";
+      const blob = new Blob([noiDungMau], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "de-mau-cong-phap-cap-3.txt";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  }
+
+  const khungCuaToi = document.getElementById("khung-de-cua-toi");
   const { data } = await db.auth.getSession();
   if (data.session) {
+    if (khungCuaToi) khungCuaToi.style.display = "block";
     taiDeCuaToi(data.session.user.id);
   } else {
     hienThongBao("Hãy đăng nhập để đăng đề.", false);

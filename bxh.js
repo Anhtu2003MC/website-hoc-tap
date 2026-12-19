@@ -140,6 +140,10 @@
 
       capNhatTop1();
       veBang();
+      if (kqBxh.error || kqXu.error) {
+        tbBxh.className = "error";
+        tbBxh.textContent = "Một phần dữ liệu BXH chưa tải được: " + (kqBxh.error ? kqBxh.error.message : kqXu.error.message);
+      }
     } catch (err) {
       tbBxh.className = "error";
       tbBxh.textContent = "Lỗi tải bảng xếp hạng: " + (err && err.message ? err.message : err);
