@@ -40,22 +40,10 @@ function boDau(chu) {
     .toLowerCase();
 }
 
-// Mở file qua đường dẫn tạm, hết hạn sau 5 phút
-async function xemDe(duongDan) {
-  const cua = window.open("", "_blank");
-  const { data, error } = await db.storage
-    .from("de-thi")
-    .createSignedUrl(duongDan, 300);
-  if (error) {
-    if (cua) cua.close();
-    baoLoi("Không mở được file: " + error.message);
-    return;
-  }
-  if (cua) {
-    cua.location = data.signedUrl;
-  } else {
-    window.location.href = data.signedUrl;
-  }
+// Mở đề ở một trang xem riêng (thẻ mới)
+function xemDe(idDe) {
+  const cua = window.open("xem-de.html?id=" + encodeURIComponent(idDe), "_blank");
+  if (!cua) window.location.href = "xem-de.html?id=" + encodeURIComponent(idDe);
 }
 
 function hienDanhSach(dsDe) {
@@ -91,7 +79,7 @@ function hienDanhSach(dsDe) {
     const oThaoTac = taoPhanTu("td");
     const nut = taoPhanTu("button", "Xem đề", "phu");
     nut.type = "button";
-    nut.addEventListener("click", function () { xemDe(de.duong_dan_file); });
+    nut.addEventListener("click", function () { xemDe(de.id); });
     oThaoTac.appendChild(nut);
     if (!bietDeLamDuoc || deLamDuoc.has(String(de.id))) {
       const linkLam = taoPhanTu("a", "Làm bài", "nut");
