@@ -36,6 +36,14 @@ async function dangXuat(tuDong) {
   window.location.href = "index.html";
 }
 
+// ----- Mục "Duyệt đề" trong menu: chỉ admin mới thấy (quyền thật do RLS kiểm tra) -----
+function capNhatMucAdmin(laAdmin) {
+  document.querySelectorAll('#menu a[href="admin.html"]').forEach(function (a) {
+    const muc = a.closest("li");
+    if (muc) muc.style.display = laAdmin ? "" : "none";
+  });
+}
+
 // ----- Hiển thị theo trạng thái đăng nhập -----
 function anDangNhapVaDangKy() {
   if (mucDangNhap) mucDangNhap.style.display = "none";
@@ -67,36 +75,69 @@ function taoAnhDaiDien(url, ten) {
   return anh;
 }
 
-// Nút Đăng xuất nằm trong menu 3 gạch (menu này được dựng ở cuối file)
-function themNutDangXuat() {
+// Mục "Tài khoản" và "Đăng xuất" nằm trong menu thả xuống (menu này được dựng ở cuối file)
+function themMucTaiKhoan() {
   const ngan = document.querySelector("#menu .hm-ngan");
-  if (!ngan || document.getElementById("menu-dang-xuat")) return !!ngan;
-  const muc = document.createElement("li");
-  muc.id = "menu-dang-xuat";
-  muc.style.borderTop = "1px solid #c9d1d9";
-  const lien = muc.appendChild(document.createElement("a"));
-  lien.href = "#";
-  lien.textContent = "Đăng xuất";
-  lien.addEventListener("click", function (e) { e.preventDefault(); dangXuat(false); });
-  ngan.appendChild(muc);
+  if (!ngan) return false;
+  if (document.getElementById("menu-tai-khoan")) return true;
+
+  const mucTk = document.createElement("li");
+  mucTk.id = "menu-tai-khoan";
+  mucTk.style.borderTop = "1px solid #c9d1d9";
+  const lienTk = mucTk.appendChild(document.createElement("a"));
+  lienTk.href = "thong-tin.html";
+  lienTk.textContent = "Tài khoản";
+  ngan.appendChild(mucTk);
+
+  const mucDx = document.createElement("li");
+  mucDx.id = "menu-dang-xuat";
+  const lienDx = mucDx.appendChild(document.createElement("a"));
+  lienDx.href = "#";
+  lienDx.textContent = "Đăng xuất";
+  lienDx.addEventListener("click", function (e) { e.preventDefault(); dangXuat(false); });
+  ngan.appendChild(mucDx);
   return true;
 }
-function goNutDangXuat() {
-  const muc = document.getElementById("menu-dang-xuat");
-  if (muc) muc.remove();
+function goMucTaiKhoan() {
+  ["menu-tai-khoan", "menu-dang-xuat"].forEach(function (id) {
+    const muc = document.getElementById(id);
+    if (muc) muc.remove();
+  });
+}
+
+// Nút menu hiện: [ảnh] Chào, tên! ☰ khi đã đăng nhập; chỉ còn ☰ khi chưa đăng nhập
+function datNutMenu(ten, urlAnh) {
+  const nut = document.querySelector("#menu .hm-nut");
+  if (!nut) return false;
+  nut.textContent = "";
+  if (ten) {
+    const anh = taoAnhDaiDien(urlAnh, ten);
+    anh.classList.add("anh-menu");
+    const chao = document.createElement("span");
+    chao.className = "hm-chao";
+    chao.textContent = "Chào, " + ten + "!";
+    nut.append(anh, chao);
+    nut.title = "Menu của " + ten;
+  } else {
+    nut.removeAttribute("title");
+  }
+  const gach = document.createElement("span");
+  gach.className = "hm-gach";
+  gach.textContent = "☰";
+  nut.appendChild(gach);
+  return true;
 }
 
 function hienDaDangNhap(ten, urlAnh) {
-  if (oTaiKhoan) {
+  const coMenu = themMucTaiKhoan() && datNutMenu(ten, urlAnh);
+  // Trang nào không có menu thì để ảnh và nút Đăng xuất ở đầu trang
+  if (!coMenu && oTaiKhoan) {
     oTaiKhoan.textContent = "";
     const lienKet = document.createElement("a");
     lienKet.href = "thong-tin.html";
     lienKet.title = ten + " - xem tài khoản";
     lienKet.appendChild(taoAnhDaiDien(urlAnh, ten));
     oTaiKhoan.appendChild(lienKet);
-  }
-  // Trang nào không có menu 3 gạch thì để nút Đăng xuất ở đầu trang
-  if (!themNutDangXuat() && oTaiKhoan) {
     const nut = document.createElement("button");
     nut.type = "button";
     nut.textContent = "Đăng xuất";
@@ -106,7 +147,8 @@ function hienDaDangNhap(ten, urlAnh) {
   anDangNhapVaDangKy();
 }
 function hienChuaDangNhap() {
-  goNutDangXuat();
+  goMucTaiKhoan();
+  datNutMenu(null);
   if (oTaiKhoan) oTaiKhoan.textContent = "";
   if (mucDangNhap) mucDangNhap.style.display = "";
   if (khungDangKy) khungDangKy.style.display = "";
@@ -245,7 +287,10 @@ const MENU_GIU_LAI = ["index.html", "kho-de.html", "dang-de.html"];  // các tra
   nut.className = "hm-nut";
   nut.setAttribute("aria-label", "Mở menu");
   nut.setAttribute("aria-expanded", "false");
-  nut.textContent = "☰";
+  const gachBanDau = document.createElement("span");
+  gachBanDau.className = "hm-gach";
+  gachBanDau.textContent = "☰";
+  nut.appendChild(gachBanDau);
 
   function dong() { ngan.hidden = true; nut.setAttribute("aria-expanded", "false"); }
   nut.addEventListener("click", function (e) {

@@ -5,7 +5,7 @@
 
 body {
   margin: 0;
-  background: #dfe8f2 url("nen-body.jpg") center / cover fixed no-repeat;
+  background: #dfe8f2 url("nen-body.gif") center / cover fixed no-repeat;
   color: #222222;
   font-family: "Be Vietnam Pro", Arial, Helvetica, sans-serif;
   font-size: 14px;
@@ -64,7 +64,7 @@ a:hover { text-decoration: underline; }
 #menu ul {
   list-style: none;
   margin: 0;
-  padding: 0 54px 0 0;
+  padding: 0;
   display: flex;
   flex-wrap: wrap;
 }
@@ -157,6 +157,7 @@ button {
   margin-top: 10px;
   padding: 8px 18px;
   border: 1px solid #163a5b;
+  border-radius: 8px;
   background: #2a6aa8;
   color: #ffffff;
   font-size: 14px;
@@ -187,22 +188,15 @@ button:hover { background: #1f4e79; }
 ol { margin: 0 0 6px; padding-left: 22px; }
 li { margin-bottom: 2px; }
 
-/* ----- Chân trang ----- */
-#footer {
-  background: #1f4e79;
-  color: #dbe6f1;
-  padding: 14px 0;
-  text-align: center;
-  font-size: 13px;
-}
-#footer p { margin: 0; }
-
 /* ----- Điện thoại ----- */
 @media (max-width: 760px) {
   #main { flex-direction: column; }
   #sidebar { width: 100%; }
   .clock { position: static; display: inline-block; margin-top: 8px; }
   table { font-size: 12px; }
+}
+@media (max-width: 480px) {
+  .hm-chao { display: none; }
 }
 
 /* ----- Trang đăng nhập ----- */
@@ -285,13 +279,13 @@ button.xoa:hover { background: #8c001a; }
 .loc-kho select { width: 170px; }
 .loc-kho button { margin-top: 0; }
 #bang-kho button { margin-top: 0; }
-#footer { display: none; }
 /* Khung có bóng */
 .box {
   border-radius: 8px;
   box-shadow: 0 6px 18px rgba(20, 30, 70, 0.3);
 }
 #bang-kho a {
+  border-radius: 8px;
   display: inline-block;
   margin: 6px 6px 0 0;
   padding: 6px 14px;
@@ -303,14 +297,19 @@ button.xoa:hover { background: #8c001a; }
 /* Logo */
 .logo-trang { height: 44px; width: auto; vertical-align: middle; margin-right: 10px; }
 
-/* Nút menu 3 gạch */
-#menu .wrap { position: relative; }
+/* Nút menu: [ảnh] Chào, tên! ☰ (nút trên menu giữ góc vuông) */
+#menu .wrap { position: relative; display: flex; align-items: stretch; }
+#menu ul:not(.hm-ngan) { flex: 1; min-width: 0; }
 .hm-nut {
-  position: absolute; right: 0; top: 0; height: 100%;
-  padding: 0 18px; margin: 0; border: 0; border-radius: 0;
-  background: transparent; color: #ffffff; font-size: 24px; cursor: pointer;
+  display: flex; align-items: center; gap: 8px;
+  flex-shrink: 0; margin: 0 0 0 auto; padding: 0 14px; border: 0; border-radius: 0;
+  background: transparent; color: #ffffff; font-size: 14px; cursor: pointer;
+  max-width: 60%;
 }
 .hm-nut:hover { background: #163a5b; }
+.hm-nut .anh-menu { width: 30px; height: 30px; flex-shrink: 0; border-width: 1px; }
+.hm-chao { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: bold; }
+.hm-gach { font-size: 24px; line-height: 1; }
 #menu .hm-ngan {
   display: block; position: absolute; right: 0; top: 100%; z-index: 50;
   min-width: 210px; margin: 0; padding: 4px 0; list-style: none;
