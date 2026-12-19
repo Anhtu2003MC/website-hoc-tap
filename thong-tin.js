@@ -4,47 +4,52 @@ const bao = (id, chu, loi) => { $(id).textContent = chu || ""; $(id).className =
 const NHAN_NCC = { email: "Email và mật khẩu", google: "Google" };
 const NHAN_VT = { admin: "Quản trị viên", user: "Thành viên" };
 
-let idNguoiDung = "";
+let nguoiDung = null, duongAnhHienTai = null;
+const veAnh = () => { $("xem-anh").referrerPolicy = "no-referrer"; $("xem-anh").src = urlAnhDaiDien(nguoiDung, duongAnhHienTai); };
 
-function capNhatAvatarHienThi(url) {
-  const anhLon = $("tt-avatar");
-  if (anhLon) {
-    anhLon.onerror = () => { anhLon.onerror = null; anhLon.src = AVATAR_MAC_DINH; };
-    anhLon.src = url || AVATAR_MAC_DINH;
-  }
-  const anhDau = document.querySelector("#tai-khoan .tai-khoan-avatar");
-  if (anhDau) anhDau.src = url || AVATAR_MAC_DINH;
+// Cắt vuông ở giữa, thu về 256x256, lưu JPEG nhẹ (khoảng vài chục KB)
+async function thuNho(tep) {
+  const anh = await createImageBitmap(tep);
+  const canh = Math.min(anh.width, anh.height);
+  const bang = document.createElement("canvas");
+  bang.width = bang.height = 256;
+  bang.getContext("2d").drawImage(anh, (anh.width - canh) / 2, (anh.height - canh) / 2, canh, canh, 0, 0, 256, 256);
+  return new Promise((xong) => bang.toBlob(xong, "image/jpeg", 0.85));
 }
 
-function nenAnhAvatar(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error("Không đọc được file ảnh."));
-    reader.onload = () => {
-      const img = new Image();
-      img.onerror = () => reject(new Error("File không phải là ảnh hợp lệ."));
-      img.onload = () => {
-        const kichThuoc = 128;
-        const canvas = document.createElement("canvas");
-        canvas.width = kichThuoc;
-        canvas.height = kichThuoc;
-        const ctx = canvas.getContext("2d");
-        const canh = Math.min(img.width, img.height);
-        const sx = (img.width - canh) / 2;
-        const sy = (img.height - canh) / 2;
-        ctx.drawImage(img, sx, sy, canh, canh, 0, 0, kichThuoc, kichThuoc);
+async function xoaAnhCu(idNguoi, giuLai) {
+  const { data } = await db.storage.from("avatars").list(idNguoi);
+  const cu = (data || []).map((f) => idNguoi + "/" + f.name).filter((p) => p !== giuLai);
+  if (cu.length) await db.storage.from("avatars").remove(cu);
+}
 
-        const dataUrl = canvas.toDataURL("image/webp", 0.75);
-        canvas.toBlob(
-          (blob) => resolve({ blob, dataUrl }),
-          "image/webp",
-          0.75
-        );
-      };
-      img.src = reader.result;
-    };
-    reader.readAsDataURL(file);
-  });
+async function taiAnhLen() {
+  const tep = $("chon-anh").files[0];
+  if (!tep || !tep.type.startsWith("image/")) return bao("tb-anh", "Hãy chọn một file ảnh.", true);
+  if (tep.size > 10 * 1024 * 1024) return bao("tb-anh", "Ảnh quá lớn (tối đa 10 MB).", true);
+  bao("tb-anh", "Đang tải lên...");
+  try {
+    const duong = nguoiDung.id + "/" + Date.now() + ".jpg";
+    const { error } = await db.storage.from("avatars").upload(duong, await thuNho(tep), { contentType: "image/jpeg" });
+    if (error) throw error;
+    const { error: loiDoi } = await db.rpc("doi_anh", { p_path: duong });
+    if (loiDoi) throw loiDoi;
+    duongAnhHienTai = duong;
+    veAnh();
+    await xoaAnhCu(nguoiDung.id, duong);
+    bao("tb-anh", "Đã đổi ảnh đại diện. Tải lại trang để thấy ảnh mới ở đầu trang.");
+  } catch (e) {
+    bao("tb-anh", "Không tải được ảnh: " + e.message, true);
+  }
+}
+
+async function boAnh() {
+  const { error } = await db.rpc("doi_anh", { p_path: null });
+  if (error) return bao("tb-anh", error.message, true);
+  duongAnhHienTai = null;
+  veAnh();
+  await xoaAnhCu(nguoiDung.id, null);
+  bao("tb-anh", "Đã quay về ảnh Google hoặc ảnh mặc định.");
 }
 
 async function tai() {
@@ -52,8 +57,6 @@ async function tai() {
   if (!data.session) { $("chua-dn").style.display = ""; return; }
   $("noi-dung").style.display = "";
   const u = data.session.user;
-  idNguoiDung = u.id;
-  capNhatAvatarHienThi(layAvatarNguoiDung(u));
   $("tt-email").textContent = u.email;
   $("tt-ncc").textContent = (u.app_metadata.providers || ["email"])
     .map((p) => NHAN_NCC[p] || p).join(", ");
@@ -64,66 +67,10 @@ async function tai() {
   $("tt-ns").textContent = ho.ngay_sinh ? ho.ngay_sinh.split("-").reverse().join("/") : "(chưa có)";
   $("tt-vt").textContent = NHAN_VT[ho.role] || ho.role || "Thành viên";
   $("ten-moi").value = ho.ten || "";
+  nguoiDung = u;
+  duongAnhHienTai = ho.avatar_path;
+  veAnh();
 }
-
-$("form-avatar").onsubmit = async (e) => {
-  e.preventDefault();
-  const file = $("file-avatar").files[0];
-  if (!file) return bao("tb-avatar", "Hãy chọn một file ảnh.", true);
-  if (file.size > 5 * 1024 * 1024) return bao("tb-avatar", "Ảnh tối đa 5 MB.", true);
-
-  const nut = $("nut-avatar");
-  nut.disabled = true;
-  nut.textContent = "Đang lưu...";
-  bao("tb-avatar", "");
-
-  try {
-    const { blob, dataUrl } = await nenAnhAvatar(file);
-    let urlMoi = "";
-
-    if (blob && idNguoiDung) {
-      const duongDan = idNguoiDung + "/avatar.webp";
-      const { error: loiTai } = await db.storage
-        .from("avatars")
-        .upload(duongDan, blob, { upsert: true, contentType: "image/webp" });
-      if (!loiTai) {
-        const { data: pub } = db.storage.from("avatars").getPublicUrl(duongDan);
-        if (pub && pub.publicUrl) urlMoi = pub.publicUrl + "?t=" + Date.now();
-      }
-    }
-
-    if (!urlMoi) {
-      if (dataUrl.length > 16000) {
-        throw new Error("Ảnh quá phức tạp để lưu trực tiếp và bucket 'avatars' chưa được bật.");
-      }
-      urlMoi = dataUrl;
-    }
-
-    const { error } = await db.auth.updateUser({
-      data: { avatar_url: urlMoi, avatar_custom: "upload" }
-    });
-    if (error) throw error;
-
-    capNhatAvatarHienThi(urlMoi);
-    $("file-avatar").value = "";
-    bao("tb-avatar", "Đã cập nhật logo cá nhân.");
-  } catch (err) {
-    bao("tb-avatar", "Không lưu được logo: " + (err && err.message ? err.message : err), true);
-  } finally {
-    nut.disabled = false;
-    nut.textContent = "Lưu logo";
-  }
-};
-
-$("nut-avatar-goc").onclick = async () => {
-  bao("tb-avatar", "");
-  const { error } = await db.auth.updateUser({
-    data: { avatar_url: "", avatar_custom: "default" }
-  });
-  if (error) return bao("tb-avatar", "Không khôi phục được: " + error.message, true);
-  capNhatAvatarHienThi(AVATAR_MAC_DINH);
-  bao("tb-avatar", "Đã đặt lại ảnh gốc mặc định.");
-};
 
 $("form-ten").onsubmit = async (e) => {
   e.preventDefault();
@@ -157,5 +104,8 @@ $("nut-moi-noi").onclick = async () => {
   xoaHoatDong();
   location.href = "index.html";
 };
+
+$("nut-tai-anh").onclick = taiAnhLen;
+$("nut-bo-anh").onclick = boAnh;
 
 tai();

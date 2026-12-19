@@ -13,6 +13,7 @@
       <h1><a href="index.html">Công pháp cấp 3</a></h1>
       <p class="slogan">Kho đề cộng đồng dành cho học sinh THPT</p>
       <div class="tai-khoan" id="tai-khoan"></div>
+      <div class="clock" id="clock">--:--:--</div>
     </div>
   </div>
 
@@ -27,7 +28,7 @@
         <li><a href="ai-gioi-hon.html">Ai giỏi hơn?</a></li>
         <li><a href="lich-su.html">Lịch sử làm bài</a></li>
         <li><a href="vi.html">Ví xu</a></li>
-        <li><a href="admin.html">Duyệt đề</a></li>
+        <li><a href="admin.html">AdminOnly</a></li>
       </ul>
     </div>
   </div>
@@ -37,20 +38,6 @@
     <div id="noi-dung" style="display:none">
       <div class="box" style="margin-top:16px">
         <h2>Thông tin cá nhân</h2>
-        <div class="khung-avatar">
-          <img id="tt-avatar" class="avatar-lon" alt="Ảnh đại diện">
-          <div>
-            <strong>Logo / Ảnh đại diện</strong>
-            <p class="small" style="margin:2px 0 0">Tự động lấy từ Google khi đăng nhập bằng Google, hoặc tải ảnh riêng lên.</p>
-          </div>
-        </div>
-        <form id="form-avatar" style="margin-bottom:14px">
-          <label for="file-avatar">Tải lên logo mới (PNG, JPG, WebP)</label>
-          <input type="file" id="file-avatar" accept="image/png,image/jpeg,image/webp,image/gif">
-          <p id="tb-avatar" role="alert"></p>
-          <button type="submit" id="nut-avatar">Lưu logo</button>
-          <button type="button" class="phu" id="nut-avatar-goc">Dùng ảnh gốc</button>
-        </form>
         <table>
           <tr><th>Tên tài khoản</th><td id="tt-ten"></td></tr>
           <tr><th>Email</th><td id="tt-email"></td></tr>
@@ -66,6 +53,16 @@
           <button type="submit">Lưu tên</button>
           <p class="small">Mỗi tên chỉ đổi được 1 lần trong 7 ngày.</p>
         </form>
+      </div>
+
+      <div class="box" style="margin-top:16px">
+        <h2>Ảnh đại diện</h2>
+        <p><img id="xem-anh" class="anh-lon" alt="Ảnh đại diện"></p>
+        <label for="chon-anh">Chọn ảnh mới (tự cắt vuông và thu nhỏ)</label>
+        <input type="file" id="chon-anh" accept="image/*">
+        <p id="tb-anh" role="alert"></p>
+        <button type="button" id="nut-tai-anh">Tải ảnh lên</button>
+        <button type="button" class="phu" id="nut-bo-anh">Dùng ảnh Google / mặc định</button>
       </div>
 
       <div class="box" style="margin-top:16px">
@@ -98,6 +95,14 @@
   <script src="config.js"></script>
   <script src="phien.js"></script>
   <script src="thong-tin.js"></script>
+  <script>
+    function chayDongHo() {
+      var d = new Date();
+      document.getElementById("clock").textContent = d.toLocaleTimeString("vi-VN");
+    }
+    chayDongHo();
+    setInterval(chayDongHo, 1000);
+  </script>
 
 </body>
 </html>

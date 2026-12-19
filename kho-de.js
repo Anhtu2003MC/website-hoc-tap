@@ -13,6 +13,8 @@ const bangKho = document.getElementById("bang-kho");
 const thanKho = document.getElementById("than-kho");
 
 let tatCaDe = [];
+let deLamDuoc = new Set();
+let bietDeLamDuoc = false;   // false khi hàm trên database chưa có: lúc đó hiện nút cho mọi đề
 let idToi = null;
 let laAdmin = false;
 
@@ -91,9 +93,11 @@ function hienDanhSach(dsDe) {
     nut.type = "button";
     nut.addEventListener("click", function () { xemDe(de.duong_dan_file); });
     oThaoTac.appendChild(nut);
-    const linkLam = taoPhanTu("a", " Làm bài ");
-    linkLam.href = "lam-bai.html?id=" + encodeURIComponent(de.id);
-    oThaoTac.appendChild(linkLam);
+    if (!bietDeLamDuoc || deLamDuoc.has(String(de.id))) {
+      const linkLam = taoPhanTu("a", " Làm bài ");
+      linkLam.href = "lam-bai.html?id=" + encodeURIComponent(de.id);
+      oThaoTac.appendChild(linkLam);
+    }
     if (idToi && (laAdmin || de.user_id === idToi)) {
       const nutXoa = taoPhanTu("button", "Xóa đề", "xoa");
       nutXoa.type = "button";
@@ -131,6 +135,10 @@ function locDe() {
 }
 
 async function taiKhoDe() {
+  // Danh sách đề đã có câu hỏi và đáp án để làm trực tuyến (hàm này không lộ đáp án)
+  const { data: dsLam, error: loiLam } = await db.rpc("ds_de_lam_duoc");
+  bietDeLamDuoc = !loiLam;
+  deLamDuoc = new Set((dsLam || []).map(String));
   const { data: phien } = await db.auth.getSession();
   if (phien.session) {
     idToi = phien.session.user.id;
