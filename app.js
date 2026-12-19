@@ -12,7 +12,7 @@ async function dangKy(e) {
     return;
   }
   if (!email) { alert("Hãy nhập email"); return; }
-  if (mk.length < 6) { alert("Mật khẩu cần ít nhất 6 ký tự"); return; }
+  if (mk.length < 8) { alert("Mật khẩu cần ít nhất 8 ký tự"); return; }
   if (!ns) { alert("Hãy chọn ngày sinh"); return; }
 
   const { data, error } = await db.auth.signUp({

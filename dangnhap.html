@@ -13,6 +13,7 @@
       <h1><a href="index.html">Công pháp cấp 3</a></h1>
       <p class="slogan">Kho đề cộng đồng dành cho học sinh THPT</p>
       <div class="tai-khoan" id="tai-khoan"></div>
+      <div class="clock" id="clock">--:--:--</div>
     </div>
   </div>
 
@@ -25,6 +26,8 @@
         <li><a href="dang-de.html">Đăng đề</a></li>
         <li><a href="bxh.html">Bảng xếp hạng</a></li>
         <li><a href="ai-gioi-hon.html">Ai giỏi hơn?</a></li>
+        <li><a href="lich-su.html">Lịch sử làm bài</a></li>
+        <li><a href="vi.html">Ví xu</a></li>
         <li><a href="admin.html">AdminOnly</a></li>
       </ul>
     </div>
@@ -57,7 +60,13 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
+  <script src="phien.js"></script>
   <script src="dangnhap.js"></script>
+  <script>
+    function chayDongHo() { document.getElementById("clock").textContent = new Date().toLocaleTimeString("vi-VN"); }
+    chayDongHo();
+    setInterval(chayDongHo, 1000);
+  </script>
 
 </body>
 </html>

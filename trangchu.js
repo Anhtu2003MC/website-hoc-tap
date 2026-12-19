@@ -37,7 +37,8 @@ async function taiTrangChu() {
     .from("exams")
     .select("tieu_de, mon, lop, dang_cau_hoi, user_id, ngay_tao")
     .eq("trang_thai", "approved")
-    .order("ngay_tao", { ascending: false });
+    .order("ngay_tao", { ascending: false })
+    .limit(5);
 
   if (error) {
     hangThongBao("Không tải được đề: " + error.message);

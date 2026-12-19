@@ -40,8 +40,9 @@ async function nopBai() {
 async function khoiDongLamBai() {
   const { data: phien } = await db.auth.getSession();
   if (!phien.session) { tb.textContent = "Hãy đăng nhập để làm bài."; return; }
+  if (!idDe) { tb.textContent = "Thiếu mã đề. Hãy vào làm bài từ trang Kho đề."; return; }
   const { data: ds, error } = await db.rpc("lay_de", { p_exam: idDe });
-  if (error || !ds) {
+  if (error || !ds || !ds.length) {
     tb.textContent = error ? "Không tải được đề: " + error.message : "Đề này chưa có câu hỏi để làm trực tuyến.";
     return;
   }
@@ -51,6 +52,7 @@ async function khoiDongLamBai() {
     them(khung, "legend", "Câu " + (i + 1));
     them(khung, "p", c.noi_dung);
     ["A", "B", "C", "D"].forEach(function (k) {
+      if (!c.lua_chon || c.lua_chon[k] === undefined) return;
       const nhan = them(khung, "label");
       const o = them(nhan, "input");
       o.type = "radio"; o.name = c.id; o.value = k;
