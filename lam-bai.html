@@ -13,7 +13,6 @@
       <h1><a href="index.html">Công pháp cấp 3</a></h1>
       <p class="slogan">Kho đề cộng đồng dành cho học sinh THPT</p>
       <div class="tai-khoan" id="tai-khoan"></div>
-      <div class="clock" id="clock">--:--:--</div>
     </div>
   </div>
 
@@ -28,7 +27,7 @@
         <li><a href="ai-gioi-hon.html">Ai giỏi hơn?</a></li>
         <li><a href="lich-su.html">Lịch sử làm bài</a></li>
         <li><a href="vi.html">Ví xu</a></li>
-        <li><a href="admin.html">AdminOnly</a></li>
+        <li><a href="admin.html">Duyệt đề</a></li>
       </ul>
     </div>
   </div>
@@ -52,14 +51,6 @@
   <script src="config.js"></script>
   <script src="phien.js"></script>
   <script src="lam-bai.js"></script>
-  <script>
-    function chayDongHo() {
-      var d = new Date();
-      document.getElementById("clock").textContent = d.toLocaleTimeString("vi-VN");
-    }
-    chayDongHo();
-    setInterval(chayDongHo, 1000);
-  </script>
 
 </body>
 </html>

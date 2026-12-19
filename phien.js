@@ -56,6 +56,11 @@ function anDangNhapVaDangKy() {
   if (khungDangKy) khungDangKy.style.display = "none";
 }
 
+function capNhatNutDangXuat(daDangNhap) {
+  const mucDangXuat = document.getElementById("menu-dang-xuat");
+  if (mucDangXuat) mucDangXuat.style.display = daDangNhap ? "" : "none";
+}
+
 function hienDaDangNhap(ten, avatarUrl) {
   if (oTaiKhoan) {
     oTaiKhoan.textContent = "";
@@ -74,13 +79,9 @@ function hienDaDangNhap(ten, avatarUrl) {
       anh.src = AVATAR_MAC_DINH;
     };
     lienKet.appendChild(anh);
-
-    const nut = document.createElement("button");
-    nut.type = "button";
-    nut.textContent = "Đăng xuất";
-    nut.addEventListener("click", function () { dangXuat(false); });
-    oTaiKhoan.append(lienKet, nut);
+    oTaiKhoan.appendChild(lienKet);
   }
+  capNhatNutDangXuat(true);
   anDangNhapVaDangKy();
 }
 
@@ -95,6 +96,7 @@ function hienChuaDangNhap() {
   if (oTaiKhoan) oTaiKhoan.textContent = "";
   if (mucDangNhap) mucDangNhap.style.display = "";
   if (khungDangKy) khungDangKy.style.display = "";
+  capNhatNutDangXuat(false);
   capNhatMucAdmin(false);
 }
 
@@ -222,6 +224,20 @@ const MENU_GIU_LAI = ["index.html", "kho-de.html", "dang-de.html"];  // các tra
     if (!lien || muc.id === "menu-dang-nhap") return;
     if (MENU_GIU_LAI.indexOf(lien.getAttribute("href")) === -1) ngan.appendChild(muc);
   });
+
+  const mucDangXuat = document.createElement("li");
+  mucDangXuat.id = "menu-dang-xuat";
+  mucDangXuat.style.display = "none";
+  const nutDangXuat = document.createElement("button");
+  nutDangXuat.type = "button";
+  nutDangXuat.className = "hm-dang-xuat";
+  nutDangXuat.textContent = "Đăng xuất";
+  nutDangXuat.addEventListener("click", function () {
+    dong();
+    dangXuat(false);
+  });
+  mucDangXuat.appendChild(nutDangXuat);
+  ngan.appendChild(mucDangXuat);
 
   const nut = document.createElement("button");
   nut.type = "button";

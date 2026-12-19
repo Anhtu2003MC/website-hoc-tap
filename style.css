@@ -43,19 +43,6 @@ a:hover { text-decoration: underline; }
 #header h1 a:hover { text-decoration: none; }
 .slogan { margin: 0; color: #666666; font-size: 13px; }
 
-.clock {
-  position: absolute;
-  right: 10px;
-  top: 4px;
-  padding: 4px 10px;
-  border: 1px solid #c9d1d9;
-  background: #f5f7f9;
-  font-family: "Courier New", monospace;
-  font-size: 18px;
-  font-weight: bold;
-  color: #1f4e79;
-}
-
 /* ----- Thanh menu ----- */
 #menu {
   background: #1f4e79;
@@ -162,8 +149,16 @@ button {
   font-size: 14px;
   font-weight: bold;
   cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
-button:hover { background: #1f4e79; }
+button:hover:not(:disabled):not(.hm-nut):not(.hm-dang-xuat) {
+  background: #1f4e79;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(20, 30, 70, 0.22);
+}
+button:active:not(:disabled):not(.hm-nut):not(.hm-dang-xuat) {
+  transform: translateY(0);
+}
 
 .search { display: flex; gap: 6px; }
 .search input { flex: 1; }
@@ -201,7 +196,6 @@ li { margin-bottom: 2px; }
 @media (max-width: 760px) {
   #main { flex-direction: column; }
   #sidebar { width: 100%; }
-  .clock { position: static; display: inline-block; margin-top: 8px; }
   table { font-size: 12px; }
 }
 
@@ -223,6 +217,9 @@ button:disabled {
 }
 
 /* ----- Thanh tài khoản trên đầu trang ----- */
+@keyframes vien-xoay {
+  to { transform: rotate(360deg); }
+}
 .tai-khoan {
   position: absolute;
   right: 10px;
@@ -233,21 +230,37 @@ button:disabled {
   gap: 8px;
 }
 .tai-khoan-link {
+  position: relative;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  padding: 3px;
   border-radius: 50%;
+  overflow: hidden;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+.tai-khoan-link::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  background: conic-gradient(#1f4e79, #38bdf8, #fbbf24, #1f4e79);
+  animation: vien-xoay 3.5s linear infinite;
+  z-index: 0;
+}
+.tai-khoan-link:hover {
+  transform: translateY(-3px) scale(1.08);
+  box-shadow: 0 6px 16px rgba(42, 106, 168, 0.4);
 }
 .tai-khoan-avatar {
-  width: 34px;
-  height: 34px;
+  position: relative;
+  z-index: 1;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   object-fit: cover;
-  border: 2px solid #1f4e79;
+  border: 2px solid #ffffff;
   background: #ffffff;
   display: block;
-}
-.tai-khoan-link:hover .tai-khoan-avatar {
-  border-color: #2a6aa8;
 }
 .tai-khoan button {
   margin: 0;
@@ -321,10 +334,15 @@ button.xoa:hover { background: #8c001a; }
 .loc-kho button { margin-top: 0; }
 #bang-kho button { margin-top: 0; }
 #footer { display: none; }
-/* Khung có bóng */
+/* Khung có bóng & hiệu ứng nổi khi rê chuột */
 .box {
   border-radius: 8px;
   box-shadow: 0 6px 18px rgba(20, 30, 70, 0.3);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+.box:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(20, 30, 70, 0.34);
 }
 #bang-kho a {
   display: inline-block;
@@ -333,17 +351,41 @@ button.xoa:hover { background: #8c001a; }
   background: #2a6aa8;
   color: #ffffff;
   font-weight: bold;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+#bang-kho a:hover {
+  background: #1f4e79;
+  text-decoration: none;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(20, 30, 70, 0.22);
 }
 
 /* Logo */
-.logo-trang { height: 44px; width: auto; vertical-align: middle; margin-right: 10px; }
+.logo-trang {
+  height: 44px;
+  width: auto;
+  vertical-align: middle;
+  margin-right: 10px;
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+#header h1 a:hover .logo-trang {
+  transform: translateY(-2px) scale(1.08) rotate(-3deg);
+  filter: drop-shadow(0 4px 8px rgba(31, 78, 121, 0.35));
+}
 
 /* Nút menu 3 gạch */
 #menu .wrap { position: relative; }
+#menu > .wrap > ul a {
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+#menu > .wrap > ul a:hover {
+  transform: translateY(-2px);
+}
 .hm-nut {
   position: absolute; right: 0; top: 0; height: 100%;
   padding: 0 18px; margin: 0; border: 0; border-radius: 0;
   background: transparent; color: #ffffff; font-size: 24px; cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
 }
 .hm-nut:hover { background: #163a5b; }
 #menu .hm-ngan {
@@ -354,6 +396,22 @@ button.xoa:hover { background: #8c001a; }
 }
 #menu .hm-ngan[hidden] { display: none; }
 #menu .hm-ngan li { display: block; float: none; margin: 0; }
-#menu .hm-ngan a { display: block; padding: 10px 18px; color: #1f4e79; background: transparent; font-weight: bold; }
-#menu .hm-ngan a:hover, #menu .hm-ngan a.active { background: #eef2f6; text-decoration: none; }
+#menu .hm-ngan a,
+#menu .hm-ngan .hm-dang-xuat {
+  display: block; width: 100%; text-align: left;
+  padding: 10px 18px; margin: 0; border: 0; border-radius: 0;
+  color: #1f4e79; background: transparent; font-weight: bold; font-size: 14px;
+  transition: transform 0.18s ease, background-color 0.18s ease;
+}
+#menu .hm-ngan .hm-dang-xuat {
+  border-top: 1px solid #e2e8f0;
+  color: #b00020;
+}
+#menu .hm-ngan a:hover,
+#menu .hm-ngan a.active,
+#menu .hm-ngan .hm-dang-xuat:hover {
+  background: #eef2f6;
+  text-decoration: none;
+  transform: translateX(4px);
+}
 .dang-nhap-mxh { margin-top: 16px; padding-top: 10px; border-top: 1px solid #c9d1d9; }
