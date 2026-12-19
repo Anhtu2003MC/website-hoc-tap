@@ -154,7 +154,7 @@ async function taiDanhSach() {
     hang.appendChild(oTen);
 
     hang.appendChild(taoPhanTu("td", de.mon + " " + de.lop));
-    hang.appendChild(taoPhanTu("td", de.dang_cau_hoi.map(function (d) {
+    hang.appendChild(taoPhanTu("td", (de.dang_cau_hoi || []).map(function (d) {
       return TEN_DANG[d] || d;
     }).join(", ")));
     hang.appendChild(taoPhanTu("td", tenTheoId[de.user_id] || "(không rõ)"));

@@ -36,7 +36,7 @@
   nutVao.textContent = "Vào toàn màn hình để tiếp tục";
   nutVao.style.cssText =
     "padding:10px 22px;font-size:15px;font-weight:bold;background:#2a6aa8;color:#fff;" +
-    "border:1px solid #8ab8e6;cursor:pointer;";
+    "border:1px solid #8ab8e6;border-radius:8px;cursor:pointer;";
 
   lop.appendChild(tieuDeLop);
   lop.appendChild(chuLop);
