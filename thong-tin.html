@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tài khoản - Công pháp cấp 3</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="header">
+    <div class="wrap">
+      <h1><a href="index.html">Công pháp cấp 3</a></h1>
+      <p class="slogan">Kho đề cộng đồng dành cho học sinh THPT</p>
+      <div class="tai-khoan" id="tai-khoan"></div>
+      <div class="clock" id="clock">--:--:--</div>
+    </div>
+  </div>
+
+  <div id="menu">
+    <div class="wrap">
+      <ul>
+        <li id="menu-dang-nhap"><a href="dangnhap.html">Đăng nhập</a></li>
+        <li><a href="index.html">Trang chủ</a></li>
+        <li><a href="kho-de.html">Kho đề</a></li>
+        <li><a href="dang-de.html">Đăng đề</a></li>
+        <li><a href="bxh.html">Bảng xếp hạng</a></li>
+        <li><a href="ai-gioi-hon.html">Ai giỏi hơn?</a></li>
+        <li><a href="lich-su.html">Lịch sử làm bài</a></li>
+        <li><a href="vi.html">Ví xu</a></li>
+        <li><a href="admin.html">AdminOnly</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <p id="chua-dn" class="note" style="display:none;margin-top:16px">Bạn cần <a href="dangnhap.html">đăng nhập</a> để xem trang này.</p>
+    <div id="noi-dung" style="display:none">
+      <div class="box" style="margin-top:16px">
+        <h2>Thông tin cá nhân</h2>
+        <table>
+          <tr><th>Tên tài khoản</th><td id="tt-ten"></td></tr>
+          <tr><th>Email</th><td id="tt-email"></td></tr>
+          <tr><th>Ngày sinh</th><td id="tt-ns"></td></tr>
+          <tr><th>Vai trò</th><td id="tt-vt"></td></tr>
+          <tr><th>Cách đăng nhập</th><td id="tt-ncc"></td></tr>
+        </table>
+        <h3>Đổi tên tài khoản</h3>
+        <form id="form-ten">
+          <label for="ten-moi">Tên mới (3-20 ký tự: chữ thường, số, dấu gạch dưới)</label>
+          <input type="text" id="ten-moi" maxlength="20" autocomplete="off">
+          <p id="tb-ten" role="alert"></p>
+          <button type="submit">Lưu tên</button>
+          <p class="small">Mỗi tên chỉ đổi được 1 lần trong 7 ngày.</p>
+        </form>
+      </div>
+
+      <div class="box" style="margin-top:16px">
+        <h2>Bảo mật</h2>
+        <h3>Đổi mật khẩu</h3>
+        <form id="form-mk">
+          <label for="mk-moi">Mật khẩu mới (ít nhất 8 ký tự)</label>
+          <input type="password" id="mk-moi" autocomplete="new-password">
+          <label for="mk-lai">Nhập lại mật khẩu mới</label>
+          <input type="password" id="mk-lai" autocomplete="new-password">
+          <p id="tb-mk" role="alert"></p>
+          <button type="submit">Đổi mật khẩu</button>
+        </form>
+        <h3>Phiên đăng nhập</h3>
+        <p class="small">Nếu nghi ngờ có người dùng tài khoản của bạn, hãy đăng xuất khỏi các thiết bị khác. Web cũng tự đăng xuất sau 30 phút không thao tác.</p>
+        <button type="button" class="phu" id="nut-thiet-bi-khac">Đăng xuất thiết bị khác</button>
+        <button type="button" class="phu" id="nut-moi-noi">Đăng xuất mọi thiết bị</button>
+        <p id="tb-phien" role="alert"></p>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer">
+    <div class="wrap">
+      <p>&copy; 2026 Công pháp cấp 3 - Sản phẩm bài tập môn Tin học</p>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="phien.js"></script>
+  <script src="thong-tin.js"></script>
+  <script>
+    function chayDongHo() {
+      var d = new Date();
+      document.getElementById("clock").textContent = d.toLocaleTimeString("vi-VN");
+    }
+    chayDongHo();
+    setInterval(chayDongHo, 1000);
+  </script>
+
+</body>
+</html>

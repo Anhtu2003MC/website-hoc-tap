@@ -44,7 +44,11 @@ function anDangNhapVaDangKy() {
 
 function hienDaDangNhap(ten) {
   if (oTaiKhoan) {
-    oTaiKhoan.textContent = "Chào, " + ten + "! ";
+    oTaiKhoan.textContent = "Chào, ";
+    const lienKet = document.createElement("a");
+    lienKet.href = "thong-tin.html";
+    lienKet.textContent = ten;
+    oTaiKhoan.append(lienKet, "! ");
     const nut = document.createElement("button");
     nut.type = "button";
     nut.textContent = "Đăng xuất";
