@@ -333,3 +333,8 @@ body { background: #dfe8f2 url("nen-body.jpg") center / cover fixed no-repeat; }
 #menu .hm-ngan a { display: block; padding: 10px 18px; color: #1f4e79; background: transparent; font-weight: bold; }
 #menu .hm-ngan a:hover, #menu .hm-ngan a.active { background: #eef2f6; text-decoration: none; }
 .dang-nhap-mxh { margin-top: 16px; padding-top: 10px; border-top: 1px solid #c9d1d9; }
+
+/* Ảnh đại diện */
+.anh-dai-dien { width: 40px; height: 40px; border-radius: 50%; object-fit: cover;
+  vertical-align: middle; border: 2px solid #ffffff; box-shadow: 0 1px 4px rgba(0,0,0,0.3); background: #c9d1d9; }
+.anh-lon { width: 128px; height: 128px; border-radius: 50%; object-fit: cover; border: 2px solid #c9d1d9; background: #c9d1d9; }

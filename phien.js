@@ -42,23 +42,71 @@ function anDangNhapVaDangKy() {
   if (khungDangKy) khungDangKy.style.display = "none";
 }
 
-function hienDaDangNhap(ten) {
+// Ảnh mặc định: đổi thành đường dẫn ảnh của bạn (ví dụ "mac-dinh.png"); không có file thì dùng hình người xám
+const ANH_MAC_DINH = "mac-dinh.png";
+const ANH_DU_PHONG = "data:image/svg+xml;utf8," + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#c9d1d9"/>' +
+  '<circle cx="32" cy="24" r="12" fill="#8896a5"/><path d="M8 64c2-16 14-22 24-22s22 6 24 22z" fill="#8896a5"/></svg>');
+
+// Thứ tự ưu tiên: ảnh tải lên, ảnh Google, ảnh mặc định
+function urlAnhDaiDien(nguoiDung, duongAnh) {
+  if (duongAnh) {
+    return db.storage.from("avatars").getPublicUrl(duongAnh).data.publicUrl;
+  }
+  const meta = (nguoiDung && nguoiDung.user_metadata) || {};
+  return meta.avatar_url || meta.picture || ANH_MAC_DINH;
+}
+
+function taoAnhDaiDien(url, ten) {
+  const anh = document.createElement("img");
+  anh.className = "anh-dai-dien";
+  anh.alt = "Ảnh đại diện của " + ten;
+  anh.referrerPolicy = "no-referrer";   // ảnh Google cần có dòng này mới hiện
+  anh.onerror = function () { anh.onerror = null; anh.src = ANH_DU_PHONG; };
+  anh.src = url;
+  return anh;
+}
+
+// Nút Đăng xuất nằm trong menu 3 gạch (menu này được dựng ở cuối file)
+function themNutDangXuat() {
+  const ngan = document.querySelector("#menu .hm-ngan");
+  if (!ngan || document.getElementById("menu-dang-xuat")) return !!ngan;
+  const muc = document.createElement("li");
+  muc.id = "menu-dang-xuat";
+  muc.style.borderTop = "1px solid #c9d1d9";
+  const lien = muc.appendChild(document.createElement("a"));
+  lien.href = "#";
+  lien.textContent = "Đăng xuất";
+  lien.addEventListener("click", function (e) { e.preventDefault(); dangXuat(false); });
+  ngan.appendChild(muc);
+  return true;
+}
+function goNutDangXuat() {
+  const muc = document.getElementById("menu-dang-xuat");
+  if (muc) muc.remove();
+}
+
+function hienDaDangNhap(ten, urlAnh) {
   if (oTaiKhoan) {
-    oTaiKhoan.textContent = "Chào, ";
+    oTaiKhoan.textContent = "";
     const lienKet = document.createElement("a");
     lienKet.href = "thong-tin.html";
-    lienKet.textContent = ten;
-    oTaiKhoan.append(lienKet, "! ");
+    lienKet.title = ten + " - xem tài khoản";
+    lienKet.appendChild(taoAnhDaiDien(urlAnh, ten));
+    oTaiKhoan.appendChild(lienKet);
+  }
+  // Trang nào không có menu 3 gạch thì để nút Đăng xuất ở đầu trang
+  if (!themNutDangXuat() && oTaiKhoan) {
     const nut = document.createElement("button");
     nut.type = "button";
     nut.textContent = "Đăng xuất";
     nut.addEventListener("click", function () { dangXuat(false); });
-    oTaiKhoan.appendChild(nut);
+    oTaiKhoan.append(" ", nut);
   }
   anDangNhapVaDangKy();
 }
-
 function hienChuaDangNhap() {
+  goNutDangXuat();
   if (oTaiKhoan) oTaiKhoan.textContent = "";
   if (mucDangNhap) mucDangNhap.style.display = "";
   if (khungDangKy) khungDangKy.style.display = "";
@@ -111,18 +159,16 @@ async function khoiDong() {
   anDangNhapVaDangKy();
 
   let ten = phien.user.email;
+  let duongAnh = null;
   try {
-    const { data: hoSo } = await db
-      .from("profiles")
-      .select("ten")
-      .eq("id", phien.user.id)
-      .single();
+    const { data: hoSo } = await db.rpc("toi_la_ai");
     if (hoSo && hoSo.ten) ten = hoSo.ten;
+    if (hoSo) duongAnh = hoSo.avatar_path;
   } catch (loi) {
     console.error("Không lấy được tên:", loi);
   }
 
-  hienDaDangNhap(ten);
+  hienDaDangNhap(ten, urlAnhDaiDien(phien.user, duongAnh));
   batDauDemGio();
 }
 
