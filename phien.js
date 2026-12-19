@@ -149,7 +149,7 @@ async function xoaDe(idDe, duongDan, tenDe) {
 }
 
 // ----- Logo và nút menu 3 gạch (chạy trên mọi trang) -----
-const DUONG_LOGO = "logo.png";   // đổi tên file này nếu logo của bạn tên khác
+const DUONG_LOGO = "web-icon.png";   // đổi tên file này nếu logo của bạn tên khác
 const MENU_GIU_LAI = ["index.html", "kho-de.html", "dang-de.html"];  // các trang còn nằm trên thanh menu
 
 (function veGiaoDien() {
