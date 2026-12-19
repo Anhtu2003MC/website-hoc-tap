@@ -33,22 +33,10 @@ function taoNut(nhan, lop, hamBam) {
   return nut;
 }
 
-// ----- Xem file qua đường dẫn tạm (hết hạn sau 5 phút) -----
-async function xemFile(duongDan) {
-  const cua = window.open("", "_blank");
-  const { data, error } = await db.storage
-    .from("de-thi")
-    .createSignedUrl(duongDan, 300);
-  if (error) {
-    if (cua) cua.close();
-    baoLoi("Không mở được file: " + error.message);
-    return;
-  }
-  if (cua) {
-    cua.location = data.signedUrl;
-  } else {
-    window.location.href = data.signedUrl;
-  }
+// ----- Xem file ở trang xem riêng (thẻ mới) -----
+function xemFile(idDe) {
+  const cua = window.open("xem-de.html?id=" + encodeURIComponent(idDe), "_blank");
+  if (!cua) window.location.href = "xem-de.html?id=" + encodeURIComponent(idDe);
 }
 
 // ----- Tách câu hỏi bằng AI (gọi Edge Function) -----
@@ -162,7 +150,7 @@ async function taiDanhSach() {
 
     const oThaoTac = taoPhanTu("td");
     oThaoTac.appendChild(taoNut("Xem file", "phu", function () {
-      xemFile(de.duong_dan_file);
+      xemFile(de.id);
     }));
 
     if (de.duong_dan_file.endsWith(".docx")) {

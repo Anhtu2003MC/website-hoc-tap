@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="script-src 'self' https://cdn.jsdelivr.net; base-uri 'self'">
+  <title>Xem đề - Công pháp cấp 3</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="menu">
+    <div class="wrap">
+      <ul>
+        <li id="menu-dang-nhap"><a href="dangnhap.html">Đăng nhập</a></li>
+        <li><a href="index.html">Trang chủ</a></li>
+        <li><a href="kho-de.html" class="active">Kho đề</a></li>
+        <li><a href="dang-de.html">Đăng đề</a></li>
+        <li><a href="bxh.html">Bảng xếp hạng</a></li>
+        <li><a href="ai-gioi-hon.html">Ai giỏi hơn?</a></li>
+        <li><a href="lich-su.html">Lịch sử làm bài</a></li>
+        <li><a href="vi.html">Ví xu</a></li>
+        <li><a href="admin.html">Duyệt đề</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="box" style="margin-top:16px">
+      <h2 id="tieu-de-xem">Xem đề</h2>
+      <p id="thong-tin-xem" class="small"></p>
+
+      <div class="thanh-cong-cu-xem" id="thanh-cong-cu" style="display:none">
+        <a class="nut phu" href="kho-de.html">&larr; Kho đề</a>
+        <a class="nut" id="nut-lam-bai" href="kho-de.html">Làm bài</a>
+        <a class="nut phu" id="nut-tai-ve" href="#">Tải về</a>
+        <a class="nut phu" id="nut-toan-man-hinh" href="#" target="_blank" rel="noopener" style="display:none">Mở toàn màn hình</a>
+      </div>
+
+      <p id="tb-xem" class="small" role="alert">Đang tải đề...</p>
+      <div id="khung-xem"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="phien.js"></script>
+  <script src="thu-vien/jszip.min.js"></script>
+  <script src="thu-vien/docx-preview.min.js"></script>
+  <script src="xem-de.js"></script>
+
+</body>
+</html>

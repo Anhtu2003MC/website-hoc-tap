@@ -346,3 +346,35 @@ button.xoa:active { box-shadow: 0 1px 0 #6b0014, 0 2px 4px rgba(20, 30, 70, 0.25
 .anh-dai-dien { width: 40px; height: 40px; border-radius: 50%; object-fit: cover;
   vertical-align: middle; border: 2px solid #ffffff; box-shadow: 0 1px 4px rgba(0,0,0,0.3); background: #c9d1d9; }
 .anh-lon { width: 128px; height: 128px; border-radius: 50%; object-fit: cover; border: 2px solid #c9d1d9; background: #c9d1d9; }
+
+/* ----- Trang xem đề ----- */
+a.nut.phu {
+  background: linear-gradient(#ffffff, #e8eef5);
+  color: #1f4e79;
+  box-shadow: 0 4px 0 #aebccb, 0 6px 10px rgba(20, 30, 70, 0.18);
+}
+a.nut.phu:active { box-shadow: 0 1px 0 #aebccb, 0 2px 4px rgba(20, 30, 70, 0.2); }
+.thanh-cong-cu-xem {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin: 4px 0 16px;
+}
+.khung-pdf {
+  display: block;
+  width: 100%;
+  height: 82vh;
+  min-height: 520px;
+  border: 1px solid #c4c9cf;
+  border-radius: 8px;
+  background: #2b2a2f;
+}
+.khung-docx {
+  max-height: 85vh;
+  overflow: auto;
+  border: 1px solid #c4c9cf;
+  border-radius: 8px;
+  background: #e9edf1;
+}
+.khung-docx .docx-wrapper { background: transparent; padding: 16px 12px 0; }
