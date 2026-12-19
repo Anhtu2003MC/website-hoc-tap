@@ -228,11 +228,46 @@ button:disabled {
   right: 10px;
   bottom: 0;
   font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tai-khoan-link {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 50%;
+}
+.tai-khoan-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #1f4e79;
+  background: #ffffff;
+  display: block;
+}
+.tai-khoan-link:hover .tai-khoan-avatar {
+  border-color: #2a6aa8;
 }
 .tai-khoan button {
-  margin: 0 0 0 6px;
-  padding: 3px 10px;
+  margin: 0;
+  padding: 4px 10px;
   font-size: 12px;
+}
+.khung-avatar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+.avatar-lon {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #1f4e79;
+  background: #ffffff;
+  flex-shrink: 0;
 }
 
 /* ----- Thông báo thành công ----- */

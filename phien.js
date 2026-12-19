@@ -3,6 +3,20 @@
 
 const GIOI_HAN_PHUT = 30;          // quá số phút không thao tác thì đăng xuất
 const KHOA_HOAT_DONG = "cp3_lan_cuoi_hoat_dong";
+// Hình nền / ảnh đại diện gốc đặt trực tiếp trong code (dùng khi chưa có ảnh Google hoặc chưa tải ảnh lên)
+const AVATAR_MAC_DINH =
+  "data:image/svg+xml;utf8," +
+  "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>" +
+  "<rect width='64' height='64' fill='%23dfe8f2'/>" +
+  "<circle cx='32' cy='24' r='12' fill='%231f4e79'/>" +
+  "<path d='M12 56c0-11 9-18 20-18s20 7 20 18' fill='%231f4e79'/>" +
+  "</svg>";
+
+function layAvatarNguoiDung(user) {
+  const meta = (user && user.user_metadata) || {};
+  if (meta.avatar_custom === "default") return AVATAR_MAC_DINH;
+  return meta.avatar_url || meta.picture || AVATAR_MAC_DINH;
+}
 
 const oTaiKhoan = document.getElementById("tai-khoan");
 const mucDangNhap = document.getElementById("menu-dang-nhap");
@@ -42,18 +56,30 @@ function anDangNhapVaDangKy() {
   if (khungDangKy) khungDangKy.style.display = "none";
 }
 
-function hienDaDangNhap(ten) {
+function hienDaDangNhap(ten, avatarUrl) {
   if (oTaiKhoan) {
-    oTaiKhoan.textContent = "Chào, ";
+    oTaiKhoan.textContent = "";
     const lienKet = document.createElement("a");
     lienKet.href = "thong-tin.html";
-    lienKet.textContent = ten;
-    oTaiKhoan.append(lienKet, "! ");
+    lienKet.className = "tai-khoan-link";
+    lienKet.title = "Tài khoản: " + ten;
+    lienKet.setAttribute("aria-label", "Tài khoản: " + ten);
+
+    const anh = document.createElement("img");
+    anh.src = avatarUrl || AVATAR_MAC_DINH;
+    anh.alt = ten;
+    anh.className = "tai-khoan-avatar";
+    anh.onerror = function () {
+      anh.onerror = null;
+      anh.src = AVATAR_MAC_DINH;
+    };
+    lienKet.appendChild(anh);
+
     const nut = document.createElement("button");
     nut.type = "button";
     nut.textContent = "Đăng xuất";
     nut.addEventListener("click", function () { dangXuat(false); });
-    oTaiKhoan.appendChild(nut);
+    oTaiKhoan.append(lienKet, nut);
   }
   anDangNhapVaDangKy();
 }
@@ -133,7 +159,7 @@ async function khoiDong() {
   }
 
   capNhatMucAdmin(laAdmin);
-  hienDaDangNhap(ten);
+  hienDaDangNhap(ten, layAvatarNguoiDung(phien.user));
   batDauDemGio();
 }
 

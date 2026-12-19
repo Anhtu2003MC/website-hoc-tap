@@ -38,6 +38,20 @@
     <div id="noi-dung" style="display:none">
       <div class="box" style="margin-top:16px">
         <h2>Thông tin cá nhân</h2>
+        <div class="khung-avatar">
+          <img id="tt-avatar" class="avatar-lon" alt="Ảnh đại diện">
+          <div>
+            <strong>Logo / Ảnh đại diện</strong>
+            <p class="small" style="margin:2px 0 0">Tự động lấy từ Google khi đăng nhập bằng Google, hoặc tải ảnh riêng lên.</p>
+          </div>
+        </div>
+        <form id="form-avatar" style="margin-bottom:14px">
+          <label for="file-avatar">Tải lên logo mới (PNG, JPG, WebP)</label>
+          <input type="file" id="file-avatar" accept="image/png,image/jpeg,image/webp,image/gif">
+          <p id="tb-avatar" role="alert"></p>
+          <button type="submit" id="nut-avatar">Lưu logo</button>
+          <button type="button" class="phu" id="nut-avatar-goc">Dùng ảnh gốc</button>
+        </form>
         <table>
           <tr><th>Tên tài khoản</th><td id="tt-ten"></td></tr>
           <tr><th>Email</th><td id="tt-email"></td></tr>
