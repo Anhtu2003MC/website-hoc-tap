@@ -248,25 +248,24 @@ async function xoaDe(idDe, duongDan, tenDe) {
   return true;
 }
 
-// ----- Logo và nút menu 3 gạch (chạy trên mọi trang) -----
-const DUONG_LOGO = "web-icon.png";   // đổi tên file này nếu logo của bạn tên khác
+// Xếp các nút trong ô "Thao tác" thành một cột thẳng hàng, rộng bằng nhau
+function boCucThaoTac(oThaoTac) {
+  const khung = document.createElement("div");
+  khung.className = "thao-tac";
+  while (oThaoTac.firstChild) khung.appendChild(oThaoTac.firstChild);
+  oThaoTac.appendChild(khung);
+}
+
+// ----- Biểu tượng tab và nút menu 3 gạch (chạy trên mọi trang) -----
+const DUONG_LOGO = "web-icon.png";   // biểu tượng hiện trên thẻ trình duyệt
 const MENU_GIU_LAI = ["index.html", "kho-de.html", "dang-de.html"];  // các trang còn nằm trên thanh menu
 
 (function veGiaoDien() {
-  // Logo: đặt ảnh trước chữ; không có file thì tự bỏ
-  const tieuDe = document.querySelector("#header h1 a");
-  if (tieuDe) {
-    const anh = document.createElement("img");
-    anh.src = DUONG_LOGO;
-    anh.alt = "";
-    anh.className = "logo-trang";
-    anh.onerror = function () { anh.remove(); };
-    tieuDe.prepend(anh);
-    const bieuTuong = document.createElement("link");
-    bieuTuong.rel = "icon";
-    bieuTuong.href = DUONG_LOGO;
-    document.head.appendChild(bieuTuong);
-  }
+  // Biểu tượng hiện trên thẻ trình duyệt
+  const bieuTuong = document.createElement("link");
+  bieuTuong.rel = "icon";
+  bieuTuong.href = DUONG_LOGO;
+  document.head.appendChild(bieuTuong);
 
   // Menu 3 gạch: chuyển các trang còn lại vào danh sách thả xuống
   const khungMenu = document.querySelector("#menu .wrap");

@@ -94,7 +94,7 @@ function hienDanhSach(dsDe) {
     nut.addEventListener("click", function () { xemDe(de.duong_dan_file); });
     oThaoTac.appendChild(nut);
     if (!bietDeLamDuoc || deLamDuoc.has(String(de.id))) {
-      const linkLam = taoPhanTu("a", " Làm bài ");
+      const linkLam = taoPhanTu("a", "Làm bài", "nut");
       linkLam.href = "lam-bai.html?id=" + encodeURIComponent(de.id);
       oThaoTac.appendChild(linkLam);
     }
@@ -109,6 +109,7 @@ function hienDanhSach(dsDe) {
       });
       oThaoTac.appendChild(nutXoa);
     }
+    boCucThaoTac(oThaoTac);
     hang.appendChild(oThaoTac);
 
     thanKho.appendChild(hang);

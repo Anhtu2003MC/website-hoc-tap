@@ -9,21 +9,16 @@
     .tabs-bxh {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 2px;
       margin: 10px 0 12px;
     }
-    .tabs-bxh button {
-      margin-top: 0;
-      background: #ffffff;
+    .tabs-bxh button { margin: 0 4px 6px 0; padding: 8px 16px; }
+    .tabs-bxh button:not(.dang-chon) {
+      background: linear-gradient(#ffffff, #e8eef5);
       color: #1f4e79;
-      border: 1px solid #aab4be;
-      padding: 7px 14px;
+      box-shadow: 0 4px 0 #aebccb, 0 6px 10px rgba(20, 30, 70, 0.2);
     }
-    .tabs-bxh button.dang-chon {
-      background: #1f4e79;
-      color: #ffffff;
-      border-color: #163a5b;
-    }
+    .tabs-bxh button.dang-chon { transform: translateY(2px); box-shadow: 0 2px 0 #163a5b, 0 3px 6px rgba(20, 30, 70, 0.25); }
     .cong-cu-bxh {
       display: flex;
       flex-wrap: wrap;
@@ -36,6 +31,45 @@
       width: 240px;
       max-width: 100%;
     }
+    .bang-vinh-danh {
+      position: relative;
+      container-type: inline-size;
+      max-width: 880px;
+      aspect-ratio: 1100 / 693;
+      margin: 6px auto 18px;
+    }
+    .bang-vinh-danh > img.nen-bang { display: block; width: 100%; height: 100%; }
+    .bv-anh {
+      position: absolute;
+      left: var(--x); top: var(--y);
+      width: var(--d); aspect-ratio: 1;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      overflow: hidden;
+    }
+    .bv-anh img.anh-dai-dien {
+      display: block; width: 100%; height: 100%;
+      border: 0; box-shadow: none; border-radius: 50%;
+    }
+    .bv-ten {
+      position: absolute;
+      left: var(--x); top: var(--y);
+      transform: translate(-50%, -50%);
+      max-width: 26%;
+      padding: 0.15em 0.9em;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(20, 30, 70, 0.25);
+      color: #1f4e79;
+      font-weight: bold;
+      font-size: 13px;
+      font-size: clamp(10px, 1.75cqw, 17px);
+      line-height: 1.5;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bv-ten:empty { display: none; }
     .hang-1 td { background: #fff8dc !important; font-weight: bold; }
     .hang-2 td { background: #f2f5f8 !important; font-weight: bold; }
     .hang-3 td { background: #f9efe7 !important; font-weight: bold; }
@@ -64,13 +98,6 @@
 </head>
 <body>
 
-  <div id="header">
-    <div class="wrap">
-      <h1><a href="index.html" aria-label="Trang chủ"></a></h1>
-      <div class="tai-khoan" id="tai-khoan"></div>
-    </div>
-  </div>
-
   <div id="menu">
     <div class="wrap">
       <ul>
@@ -91,6 +118,16 @@
     <div class="box" style="margin-top:16px">
       <h2>Bảng xếp hạng cộng đồng</h2>
       <p>Vinh danh những thành viên giàu xu nhất, đóng góp đề thi tích cực và có thành tích đối kháng nổi bật. Thử thách ngay tại <a href="ai-gioi-hon.html">Ai giỏi hơn?</a>.</p>
+
+      <div class="bang-vinh-danh" aria-label="Ba thành viên đứng đầu">
+        <img class="nen-bang" src="bang-xep-hang.webp" alt="Bục vinh danh top 1, 2, 3">
+        <div class="bv-anh" id="bv-anh-2" style="--x:17.148%;--y:51.146%;--d:14.4%"></div>
+        <div class="bv-ten" id="bv-ten-2" style="--x:17.148%;--y:66.9%"></div>
+        <div class="bv-anh" id="bv-anh-1" style="--x:47.473%;--y:42.264%;--d:15.65%"></div>
+        <div class="bv-ten" id="bv-ten-1" style="--x:47.473%;--y:59%"></div>
+        <div class="bv-anh" id="bv-anh-3" style="--x:77.798%;--y:55.516%;--d:14.4%"></div>
+        <div class="bv-ten" id="bv-ten-3" style="--x:77.798%;--y:71.3%"></div>
+      </div>
 
       <div id="tom-tat-bxh" class="tom-tat-bxh" style="display:none">
         <div class="o-top1">
@@ -149,7 +186,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <script src="phien.js"></script>
-  <script src="bxh.js?v=2"></script>
+  <script src="bxh.js?v=3"></script>
 
 </body>
 </html>
