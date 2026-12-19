@@ -166,7 +166,7 @@ async function taiDanhSach() {
     }));
 
     if (de.duong_dan_file.endsWith(".docx")) {
-      const nutTach = taoNut("Tách câu hỏi", "phu", function () {
+      const nutTach = taoNut("Scan File", "phu", function () {
         tachCauHoi(de.id, nutTach, oTen);
       });
       oThaoTac.appendChild(nutTach);
