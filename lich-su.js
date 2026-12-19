@@ -98,12 +98,13 @@ function hienDanhSach(ds) {
 
     const oThaoTac = taoPhanTu("td");
     if (bai.exam_id) {
-      const nutLamLai = taoPhanTu("a", "Làm lại");
+      const nutLamLai = taoPhanTu("a", "Làm lại", "nut");
       nutLamLai.href = "lam-bai.html?id=" + encodeURIComponent(bai.exam_id);
       oThaoTac.appendChild(nutLamLai);
     } else {
       oThaoTac.textContent = "-";
     }
+    if (bai.exam_id) boCucThaoTac(oThaoTac);
     hang.appendChild(oThaoTac);
 
     thanLs.appendChild(hang);

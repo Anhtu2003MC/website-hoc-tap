@@ -48,6 +48,26 @@
     tomTatBxh.style.display = "grid";
   }
 
+  // Ba người đứng đầu của bảng đang chọn: ảnh đại diện nằm trong vòng tròn, tên ngay bên dưới
+  function veBucVinhDanh(top3, cfg) {
+    [1, 2, 3].forEach(function (hang) {
+      const oAnh = document.getElementById("bv-anh-" + hang);
+      const oTen = document.getElementById("bv-ten-" + hang);
+      if (!oAnh || !oTen) return;
+      oAnh.textContent = "";
+      oTen.textContent = "";
+      oTen.removeAttribute("title");
+      const h = top3[hang - 1];
+      if (!h) return;
+      const url = h.anh
+        ? db.storage.from("avatars").getPublicUrl(h.anh).data.publicUrl
+        : ANH_DU_PHONG;
+      oAnh.appendChild(taoAnhDaiDien(url, h.ten));
+      oTen.textContent = h.ten;
+      oTen.title = h.ten + " - " + dinhDang(h.so, cfg);
+    });
+  }
+
   function veBang() {
     const cfg = CAU_HINH[loaiHienTai];
     const danhSach = duLieuBxh[loaiHienTai] || [];
@@ -57,8 +77,9 @@
     thanBxh.innerHTML = "";
 
     const daGanHang = danhSach.map(function (h, i) {
-      return { hang: i + 1, ten: h.ten || "(không rõ)", so: h.so };
+      return { hang: i + 1, ten: h.ten || "(không rõ)", so: h.so, anh: h.avatar_path || "" };
     });
+    veBucVinhDanh(daGanHang.slice(0, 3), cfg);
 
     const hienThi = tuKhoa
       ? daGanHang.filter(function (h) { return boDau(h.ten).indexOf(tuKhoa) !== -1; })

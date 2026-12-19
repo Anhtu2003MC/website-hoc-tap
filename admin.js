@@ -201,6 +201,7 @@ async function taiDanhSach() {
     oThaoTac.appendChild(taoNut("Xóa đề", "xoa", async function () {
       if (await xoaDe(de.id, de.duong_dan_file, de.tieu_de)) taiDanhSach();
     }));
+    boCucThaoTac(oThaoTac);
     hang.appendChild(oThaoTac);
     thanBang.appendChild(hang);
   });
