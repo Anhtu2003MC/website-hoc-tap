@@ -167,6 +167,12 @@ function vaoManCho() {
 async function capNhatTrangThai() {
   if (!maPhong) return;
   const { data, error } = await db.rpc("g_trang_thai", { p_ma: maPhong });
+  // Phòng đã bị chủ phòng đóng, hoặc mình không còn trong phòng
+  if (error && /Không tìm thấy phòng/.test(error.message) && manChoi.style.display === "none") {
+    veSanh();
+    bao("Phòng đã đóng hoặc bạn không còn trong phòng.", "error");
+    return;
+  }
   if (error || !data) {
     bao("Không tải được trạng thái phòng: " + (error ? error.message : "Phòng không tồn tại."), "error");
     return;
@@ -230,6 +236,9 @@ async function batDauThi() {
 
 async function batDauManChoi(data) {
   bao("");
+  // Mốc hết giờ tính từ số giây còn lại do máy chủ trả về, tránh lệch giờ giữa 2 máy
+  const conLaiMayChu = Number(data && data.con_lai);
+  const mocBatDau = Date.now();
   if (!dsCauHoi.length) {
     const { data: cau, error } = await db.rpc("g_lay_de", { p_ma: maPhong });
     if (error || !cau || !cau.length) {
@@ -245,7 +254,7 @@ async function batDauManChoi(data) {
   veCauHoi();
 
   // Mỗi câu 45 giây cho chế độ đối kháng nhanh
-  const han = Date.now() + dsCauHoi.length * 45000;
+  const han = mocBatDau + (Number.isFinite(conLaiMayChu) ? conLaiMayChu : dsCauHoi.length * 45) * 1000;
   if (boDemTranDau) clearInterval(boDemTranDau);
   boDemTranDau = setInterval(function () {
     const con = Math.max(0, Math.round((han - Date.now()) / 1000));
@@ -451,7 +460,11 @@ function veSanh() {
 document.getElementById("form-tao-phong").addEventListener("submit", taoPhong);
 document.getElementById("form-vao-phong").addEventListener("submit", vaoPhong);
 nutBatDau.addEventListener("click", batDauThi);
-document.getElementById("nut-roi-cho").addEventListener("click", veSanh);
+// Rời phòng chờ: báo cho máy chủ để đối thủ thấy ngay (chủ phòng rời thì đóng phòng)
+document.getElementById("nut-roi-cho").addEventListener("click", async function () {
+  if (maPhong) await db.rpc("g_roi_phong", { p_ma: maPhong });
+  veSanh();
+});
 document.getElementById("nut-choi-moi").addEventListener("click", veSanh);
 document.getElementById("nut-sao-chep").addEventListener("click", function () {
   if (!maPhong) return;
