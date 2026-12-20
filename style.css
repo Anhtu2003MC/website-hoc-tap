@@ -529,6 +529,6 @@ input[type="file"]::file-selector-button:hover {
   box-shadow: 0 2px 0 #cbd5e1 !important;
 }
 /* Ẩn nút Đăng nhập trên thanh menu */
-#menu a[href*="dang-nhap"] {
+#menu a[href*="dangnhap"] {
   display: none !important;
 }
