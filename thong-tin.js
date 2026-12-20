@@ -26,14 +26,26 @@ async function xoaAnhCu(idNguoi, giuLai) {
 async function taiAnhLen() {
   const tep = $("chon-anh").files[0];
   if (!tep || !tep.type.startsWith("image/")) return bao("tb-anh", "Hãy chọn một file ảnh.", true);
-  if (tep.size > 10 * 1024 * 1024) return bao("tb-anh", "Ảnh quá lớn (tối đa 10 MB).", true);
+
+  const laGif = tep.type === "image/gif";
+  const gioiHan = laGif ? 3 * 1024 * 1024 : 10 * 1024 * 1024;
+  if (tep.size > gioiHan) {
+    return bao("tb-anh", laGif ? "Ảnh GIF quá lớn (tối đa 3 MB)." : "Ảnh quá lớn (tối đa 10 MB).", true);
+  }
+
   bao("tb-anh", "Đang tải lên...");
   try {
-    const duong = nguoiDung.id + "/" + Date.now() + ".jpg";
-    const { error } = await db.storage.from("avatars").upload(duong, await thuNho(tep), { contentType: "image/jpeg" });
+    const duoi = laGif ? ".gif" : ".jpg";
+    const loaiNoiDung = laGif ? "image/gif" : "image/jpeg";
+    const duLieu = laGif ? tep : await thuNho(tep);
+
+    const duong = nguoiDung.id + "/" + Date.now() + duoi;
+    const { error } = await db.storage.from("avatars").upload(duong, duLieu, { contentType: loaiNoiDung });
     if (error) throw error;
+
     const { error: loiDoi } = await db.rpc("doi_anh", { p_path: duong });
     if (loiDoi) throw loiDoi;
+
     duongAnhHienTai = duong;
     veAnh();
     await xoaAnhCu(nguoiDung.id, duong);
