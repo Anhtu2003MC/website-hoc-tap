@@ -472,3 +472,46 @@ input[type="file"]::file-selector-button:hover {
   background: #dbeafe !important;
   border-color: #3b82f6 !important;
 }
+/* =========================================
+   MÀU RIÊNG CHO CÁC NÚT TRONG CỘT THAO TÁC
+   ========================================= */
+
+/* 1. Xem file / Xem đề: Xanh dương nhạt */
+.thao-tac :is(button, a.nut):first-of-type {
+  background: #e0f2fe !important;
+  color: #0369a1 !important;
+  border-color: #7dd3fc !important;
+  box-shadow: 0 2px 0 #7dd3fc !important;
+}
+.thao-tac :is(button, a.nut):first-of-type:hover {
+  background: #bae6fd !important;
+  border-color: #38bdf8 !important;
+}
+
+/* 2. Duyệt: Xanh chuối */
+.thao-tac :is(button, a.nut):nth-of-type(2) {
+  background: #d9f99d !important;
+  color: #3f6212 !important;
+  border-color: #a3e635 !important;
+  box-shadow: 0 2px 0 #a3e635 !important;
+}
+.thao-tac :is(button, a.nut):nth-of-type(2):hover {
+  background: #bef264 !important;
+  border-color: #84cc16 !important;
+}
+
+/* 3. Từ chối & 4. Xóa đề: Đỏ */
+.thao-tac :is(button, a.nut):nth-of-type(3),
+.thao-tac :is(button, a.nut):last-of-type,
+.thao-tac button.xoa {
+  background: #fee2e2 !important;
+  color: #b91c1c !important;
+  border-color: #fca5a5 !important;
+  box-shadow: 0 2px 0 #fca5a5 !important;
+}
+.thao-tac :is(button, a.nut):nth-of-type(3):hover,
+.thao-tac :is(button, a.nut):last-of-type:hover,
+.thao-tac button.xoa:hover {
+  background: #fecaca !important;
+  border-color: #f87171 !important;
+}
