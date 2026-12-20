@@ -52,5 +52,7 @@ async function xacNhanMa() {
   window.location.href = "index.html";
 }
 
-document.getElementById("form-dang-ky").addEventListener("submit", dangKy);
-document.getElementById("nut-xac-nhan").addEventListener("click", xacNhanMa);
+const formDk = document.getElementById("form-dang-ky");
+if (formDk) formDk.addEventListener("submit", dangKy);
+const nutXn = document.getElementById("nut-xac-nhan");
+if (nutXn) nutXn.addEventListener("click", xacNhanMa);

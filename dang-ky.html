@@ -2,44 +2,60 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Đăng ký tài khoản - Công pháp cấp 3</title>
-  <link rel="stylesheet" href="style_2.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng ký - Công pháp cấp 3</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <nav id="menu">
+
+  <div id="menu">
     <div class="wrap">
       <ul>
         <li><a href="index.html">Trang chủ</a></li>
         <li><a href="kho-de.html">Kho đề</a></li>
         <li><a href="dang-de.html">Đăng đề</a></li>
+        <li><a href="bxh.html">Bảng xếp hạng</a></li>
+        <li><a href="ai-gioi-hon.html">Ai giỏi hơn?</a></li>
+        <li><a href="lich-su.html">Lịch sử làm bài</a></li>
+        <li><a href="vi.html">Ví xu</a></li>
+        <li><a href="admin.html">Duyệt đề</a></li>
       </ul>
     </div>
-  </nav>
+  </div>
 
-  <main class="wrap">
+  <div class="wrap">
     <div class="box login-box">
       <h2>Đăng ký tài khoản</h2>
-      <form id="form-dang-ky">
-        <label for="dk-ten">Tên hiển thị</label>
-        <input type="text" id="dk-ten" name="ten" placeholder="Nhập tên hiển thị..." required>
 
-        <label for="dk-email">Email</label>
-        <input type="email" id="dk-email" name="email" placeholder="Nhập email..." required>
+      <form id="form-dang-ky" action="#" method="post">
+        <label for="ten">Tên hiển thị (3-20 ký tự: chữ thường không dấu, số hoặc _)</label>
+        <input type="text" id="ten" name="ten" autocomplete="username" required>
 
-        <label for="dk-matkhau">Mật khẩu</label>
-        <input type="password" id="dk-matkhau" name="password" placeholder="Nhập mật khẩu..." required>
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" autocomplete="email" required>
 
-        <label for="dk-ngaysinh">Ngày sinh</label>
-        <input type="date" id="dk-ngaysinh" name="ngaysinh" required>
+        <label for="mk">Mật khẩu (tối thiểu 8 ký tự)</label>
+        <input type="password" id="mk" name="mk" autocomplete="new-password" required>
+
+        <label for="ns">Ngày sinh</label>
+        <input type="date" id="ns" name="ns" required>
 
         <button type="submit">Đăng ký</button>
-        <p id="dk-thongbao" class="error"></p>
+        <p class="small">Đã có tài khoản? <a href="index.html#dang-nhap">Đăng nhập</a></p>
       </form>
-      <p class="small">Đã có tài khoản? <a href="index.html#khung-dang-nhap-nhanh">Đăng nhập</a></p>
-    </div>
-  </main>
 
+      <div id="khung-ma" style="display:none; margin-top: 14px; padding-top: 12px; border-top: 1px solid #c9d1d9;">
+        <label for="ma">Nhập mã xác nhận đã gửi về email</label>
+        <input type="text" id="ma" name="ma" placeholder="Nhập mã OTP...">
+        <button type="button" id="nut-xac-nhan">Xác nhận mã</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
   <script src="phien.js"></script>
+
 </body>
 </html>
