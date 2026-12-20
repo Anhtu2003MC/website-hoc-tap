@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive 3D Botanical Flower</title>
+    <!-- Tailwind CSS for clean, responsive UI styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Three.js and OrbitControls via CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            overflow: hidden;
+            user-select: none;
+        }
+        canvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+            outline: none;
+        }
+        /* Custom range slider styling */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 14px;
+            width: 14px;
+            border-radius: 50%;
+            background: #ffffff;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            margin-top: -5px;
+            transition: transform 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 999px;
+        }
+        .light-mode input[type=range]::-webkit-slider-runnable-track {
+            background: rgba(15, 23, 42, 0.15);
+        }
+        .light-mode input[type=range]::-webkit-slider-thumb {
+            background: #0f172a;
+        }
+
+        /* =========================================================
+           EXPERIMENTAL CSS FEATURES SHOWCASE (CodePen Challenge)
+           1. @property (CSS Houdini Typed Custom Properties)
+           2. color-mix() in perceptual oklch() color space
+           3. linear() custom spring-physics easing curves
+           4. @starting-style + transition-behavior: allow-discrete
+           5. @supports progressive enhancement badge
+           ========================================================= */
+
+        @property --botanical-hue {
+            syntax: '<angle>';
+            inherits: true;
+            initial-value: 340deg;
+        }
+
+        @property --glass-glow {
+            syntax: '<percentage>';
+            inherits: false;
+            initial-value: 14%;
+        }
+
+        :root {
+            --accent-oklch: oklch(68% 0.21 var(--botanical-hue));
+            --accent-soft: color-mix(in oklch, var(--accent-oklch) 26%, transparent);
+            --accent-border: color-mix(in oklch, var(--accent-oklch) 45%, rgba(255, 255, 255, 0.2));
+            /* Spring physics curve using CSS linear() */
+            --spring-ease: linear(
+                0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%,
+                1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%,
+                1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%,
+                0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1
+            );
+            transition: --botanical-hue 0.8s ease;
+        }
+
+        /* Animated radial glow using typed @property + color-mix() */
+        #control-panel {
+            background-image: radial-gradient(
+                circle at 85% 12%,
+                color-mix(in oklch, var(--accent-oklch) var(--glass-glow), transparent),
+                transparent 65%
+            );
+            border-color: var(--accent-border) !important;
+            transition:
+                opacity 0.45s ease,
+                transform 0.65s var(--spring-ease),
+                display 0.45s allow-discrete,
+                --glass-glow 0.4s ease;
+        }
+
+        #control-panel:hover {
+            --glass-glow: 24%;
+        }
+
+        /* @starting-style entry animation when panel opens */
+        @starting-style {
+            #control-panel.panel-open {
+                opacity: 0;
+                transform: translateY(22px) scale(0.96);
+            }
+        }
+
+        #control-panel.panel-hidden {
+            display: none;
+            opacity: 0;
+            transform: translateY(18px) scale(0.96);
+        }
+
+        /* Springy interactive buttons using linear() */
+        .species-btn, .mood-btn, .swatch-btn, #toggle-controls-btn {
+            transition:
+                transform 0.55s var(--spring-ease),
+                background-color 0.25s ease,
+                border-color 0.25s ease;
+        }
+
+        .species-btn:active, .mood-btn:active, .swatch-btn:active {
+            transform: scale(0.92);
+        }
+
+        /* Dynamic OKLCH color-mix active states */
+        .active-chip {
+            background-color: var(--accent-soft) !important;
+            border-color: var(--accent-border) !important;
+            box-shadow: 0 0 18px -4px var(--accent-soft);
+        }
+
+        #badge-pill {
+            border-color: var(--accent-border);
+            background-color: color-mix(in oklch, var(--accent-oklch) 14%, rgba(255, 255, 255, 0.06));
+        }
+
+        #badge-dot {
+            background-color: var(--accent-oklch);
+            box-shadow: 0 0 10px var(--accent-oklch);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 transition-colors duration-500">
+
+    <!-- WebGL Container -->
+    <div id="canvas-container" class="fixed inset-0 w-full h-full"></div>
+
+    <!-- Header Title & Instructions -->
+    <div id="header-ui" class="fixed top-5 left-5 sm:top-7 sm:left-7 pointer-events-none z-10 max-w-xs sm:max-w-sm">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium tracking-wider uppercase backdrop-blur-md border mb-2 transition-colors" id="badge-pill">
+            <span id="badge-dot" class="w-2 h-2 rounded-full animate-pulse"></span>
+            Botanical 3D &bull; CSS @property + OKLCH
+        </div>
+        <h1 id="flower-title" class="text-xl sm:text-2xl font-semibold tracking-tight drop-shadow-sm">Stargazer Lily</h1>
+        <p class="text-xs sm:text-sm opacity-75 mt-1 leading-relaxed">
+            Drag to rotate &bull; Scroll to zoom &bull; Right-click or two-finger drag to pan
+        </p>
+    </div>
+
+    <!-- Toggle Panel Button (Mobile & Compact View) -->
+    <button id="toggle-controls-btn" aria-label="Toggle Controls"
+        class="fixed top-5 right-5 sm:top-7 sm:right-7 z-20 p-3 rounded-2xl backdrop-blur-xl bg-white/10 hover:bg-white/20 border border-white/15 shadow-lg">
+        <svg id="icon-sliders" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75" />
+        </svg>
+    </button>
+
+    <!-- Floating Glassmorphic Control Panel -->
+    <aside id="control-panel"
+        class="panel-open fixed bottom-5 left-5 right-5 sm:left-auto sm:right-7 sm:bottom-7 sm:w-80 z-10 rounded-3xl backdrop-blur-2xl bg-slate-900/70 border border-white/15 p-5 shadow-2xl">
+        
+        <div class="flex items-center justify-between pb-3 mb-4 border-b border-white/10" id="panel-header">
+            <span class="text-xs font-semibold uppercase tracking-wider opacity-80">Specimen Controls</span>
+            <button id="reset-camera-btn" class="text-xs font-medium px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 transition">
+                Reset View
+            </button>
+        </div>
+
+        <div class="space-y-4">
+            <!-- Flower Species Selection -->
+            <div>
+                <label class="block text-xs font-medium opacity-85 mb-2">Flower Species</label>
+                <div class="grid grid-cols-3 gap-2" id="species-buttons">
+                    <button data-species="lily" class="species-btn active-chip py-1.5 px-2 rounded-xl text-xs font-medium bg-white/10 border border-transparent">
+                        Lily
+                    </button>
+                    <button data-species="hibiscus" class="species-btn py-1.5 px-2 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/15 border border-transparent">
+                        Hibiscus
+                    </button>
+                    <button data-species="camellia" class="species-btn py-1.5 px-2 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/15 border border-transparent">
+                        Camellia
+                    </button>
+                </div>
+            </div>
+
+            <!-- Petal Palette Selection -->
+            <div>
+                <div class="flex justify-between items-center mb-2">
+                    <label class="text-xs font-medium opacity-85">Petal Palette</label>
+                    <span id="palette-name" class="text-xs opacity-65">Stargazer Blush</span>
+                </div>
+                <div class="grid grid-cols-5 gap-2" id="color-swatches">
+                    <button data-palette="stargazer" class="swatch-btn h-8 rounded-xl border-2 border-white shadow-sm transition transform hover:scale-105"
+                        style="background: linear-gradient(135deg, #9d174d, #fdf2f8);" title="Stargazer Blush"></button>
+                    <button data-palette="rose" class="swatch-btn h-8 rounded-xl border border-transparent opacity-80 hover:opacity-100 shadow-sm transition transform hover:scale-105"
+                        style="background: linear-gradient(135deg, #fb7185, #ffe4e6);" title="Tropical Coral Pink"></button>
+                    <button data-palette="hibiscus_plum" class="swatch-btn h-8 rounded-xl border border-transparent opacity-80 hover:opacity-100 shadow-sm transition transform hover:scale-105"
+                        style="background: linear-gradient(135deg, #581c87, #db2777);" title="Velvet Plum"></button>
+                    <button data-palette="ivory" class="swatch-btn h-8 rounded-xl border border-transparent opacity-80 hover:opacity-100 shadow-sm transition transform hover:scale-105"
+                        style="background: linear-gradient(135deg, #d97706, #fffbeb);" title="Sandy Cream"></button>
+                    <button data-palette="violet" class="swatch-btn h-8 rounded-xl border border-transparent opacity-80 hover:opacity-100 shadow-sm transition transform hover:scale-105"
+                        style="background: linear-gradient(135deg, #9333ea, #f3e8ff);" title="Royal Orchid"></button>
+                </div>
+            </div>
+
+            <!-- Bloom Openness Slider -->
+            <div>
+                <div class="flex justify-between items-center mb-1.5">
+                    <label for="bloom-slider" class="text-xs font-medium opacity-85">Bloom Openness</label>
+                    <span id="bloom-value" class="text-xs font-mono opacity-70">78%</span>
+                </div>
+                <input id="bloom-slider" type="range" min="0.15" max="1.15" step="0.01" value="0.78" class="w-full">
+            </div>
+
+            <!-- Auto-Rotate Toggle & Speed -->
+            <div>
+                <div class="flex justify-between items-center mb-1.5">
+                    <div class="flex items-center gap-2">
+                        <label for="rotate-slider" class="text-xs font-medium opacity-85">Turntable Spin</label>
+                        <button id="autorotate-toggle" class="px-2 py-0.5 text-[11px] font-medium rounded-md bg-rose-500/80 text-white transition">
+                            ON
+                        </button>
+                    </div>
+                    <span id="rotate-value" class="text-xs font-mono opacity-70">1.2x</span>
+                </div>
+                <input id="rotate-slider" type="range" min="0" max="5" step="0.1" value="1.2" class="w-full">
+            </div>
+
+            <!-- Lighting & Studio Mood -->
+            <div>
+                <label class="block text-xs font-medium opacity-85 mb-2">Studio Atmosphere</label>
+                <div class="grid grid-cols-3 gap-2" id="mood-buttons">
+                    <button data-mood="twilight" class="mood-btn active-chip py-1.5 px-2 rounded-xl text-xs font-medium bg-white/10 border border-transparent">
+                        Twilight
+                    </button>
+                    <button data-mood="daylight" class="mood-btn py-1.5 px-2 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/15 border border-transparent">
+                        Daylight
+                    </button>
+                    <button data-mood="golden" class="mood-btn py-1.5 px-2 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/15 border border-transparent">
+                        Golden
+                    </button>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <script>
+        /**
+         * Interactive 3D Botanical Flower Application
+         * Features multiple flower species (Stargazer Lily, Tropical Hibiscus, Camellia Japonica)
+         * with custom sculpted BufferGeometries, procedural speckles/veins, and smooth OrbitControls.
+         */
+
+        // --- Configuration & State ---
+        const SPECIES_META = {
+            lily: { title: 'Stargazer Lily', defaultPalette: 'stargazer' },
+            hibiscus: { title: 'Tropical Hibiscus', defaultPalette: 'rose' },
+            camellia: { title: 'Camellia Japonica', defaultPalette: 'rose' }
+        };
+
+        const PALETTES = {
+            stargazer: {
+                name: 'Stargazer Blush',
+                hue: '342deg',
+                base: new THREE.Color('#831843'),     // Deep magenta-crimson throat
+                mid: new THREE.Color('#ec4899'),      // Vibrant pink central stripe
+                tip: new THREE.Color('#fff1f2'),      // Creamy blush-white outer petal
+                spotColor: new THREE.Color('#4c0519') // Dark burgundy speckles
+            },
+            rose: {
+                name: 'Tropical Coral Pink',
+                hue: '355deg',
+                base: new THREE.Color('#9f1239'),
+                mid: new THREE.Color('#f43f5e'),
+                tip: new THREE.Color('#ffe4e6'),
+                spotColor: new THREE.Color('#881337')
+            },
+            hibiscus_plum: {
+                name: 'Velvet Plum',
+                hue: '312deg',
+                base: new THREE.Color('#3b0764'),
+                mid: new THREE.Color('#9d174d'),
+                tip: new THREE.Color('#f472b6'),
+                spotColor: new THREE.Color('#2e1065')
+            },
+            ivory: {
+                name: 'Sandy Cream',
+                hue: '75deg',
+                base: new THREE.Color('#b45309'),
+                mid: new THREE.Color('#fef3c7'),
+                tip: new THREE.Color('#ffffff'),
+                spotColor: new THREE.Color('#92400e')
+            },
+            violet: {
+                name: 'Royal Orchid',
+                hue: '288deg',
+                base: new THREE.Color('#4c1d95'),
+                mid: new THREE.Color('#9333ea'),
+                tip: new THREE.Color('#f3e8ff'),
+                spotColor: new THREE.Color('#3b0764')
+            }
+        };
+
+        const MOODS = {
+            twilight: {
+                bgHex: 0x090d16,
+                bodyClass: 'bg-slate-950 text-slate-100',
+                panelClass: 'bg-slate-900/70 border-white/15',
+                isLight: false,
+                ambientColor: 0x334155,
+                ambientIntensity: 0.85,
+                keyColor: 0xfff1f2,
+                keyIntensity: 1.45,
+                rimColor: 0x38bdf8,
+                rimIntensity: 0.9
+            },
+            daylight: {
+                bgHex: 0xf1f5f9,
+                bodyClass: 'bg-slate-100 text-slate-900 light-mode',
+                panelClass: 'bg-white/75 border-slate-900/10',
+                isLight: true,
+                ambientColor: 0xffffff,
+                ambientIntensity: 1.05,
+                keyColor: 0xffffff,
+                keyIntensity: 1.35,
+                rimColor: 0xbae6fd,
+                rimIntensity: 0.65
+            },
+            golden: {
+                bgHex: 0x1c120c,
+                bodyClass: 'bg-stone-950 text-amber-50',
+                panelClass: 'bg-stone-900/75 border-amber-200/15',
+                isLight: false,
+                ambientColor: 0x451a03,
+                ambientIntensity: 0.8,
+                keyColor: 0xfde68a,
+                keyIntensity: 1.65,
+                rimColor: 0xf97316,
+                rimIntensity: 1.05
+            }
+        };
+
+        const state = {
+            currentSpecies: 'lily',
+            currentPalette: 'stargazer',
+            bloomTarget: 0.78,
+            bloomCurrent: 0.78,
+            autoRotate: true,
+            rotateSpeed: 1.2,
+            currentMood: 'twilight'
+        };
+
+        // --- Global Three.js References ---
+        let scene, camera, renderer, controls;
+        let flowerGroup, bloomHeadGroup, stemGroup;
+        let petalObjects = [];
+        let stamenFilaments = [];
+        let leafObjects = [];
+        let ambientLight, keyLight, fillLight, rimLight, shadowPlane;
+        let clock = new THREE.Clock();
+
+        // Shared Materials
+        let petalMaterial, stemMaterial, leafMaterial, sepalMaterial;
+
+        /**
+         * Initializes the WebGL scene, lights, flower geometry, and event listeners.
+         */
+        function init() {
+            try {
+                const container = document.getElementById('canvas-container');
+
+                // 1. Scene & Atmospheric Fog
+                scene = new THREE.Scene();
+                scene.background = new THREE.Color(MOODS.twilight.bgHex);
+                scene.fog = new THREE.FogExp2(MOODS.twilight.bgHex, 0.045);
+
+                // 2. Perspective Camera
+                camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+                camera.position.set(0, 2.4, 6.2);
+
+                // 3. Antialiased WebGL Renderer with Soft Shadows
+                renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                renderer.shadowMap.enabled = true;
+                renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+                renderer.toneMapping = THREE.ACESFilmicToneMapping;
+                renderer.toneMappingExposure = 1.08;
+                container.appendChild(renderer.domElement);
+
+                // 4. Smooth Damped OrbitControls for Mouse & Touch Rotation
+                controls = new THREE.OrbitControls(camera, renderer.domElement);
+                controls.enableDamping = true;
+                controls.dampingFactor = 0.06;
+                controls.rotateSpeed = 0.75;
+                controls.zoomSpeed = 0.85;
+                controls.panSpeed = 0.75;
+                controls.minDistance = 2.4;
+                controls.maxDistance = 14;
+                controls.target.set(0, 0.95, 0);
+                controls.autoRotate = state.autoRotate;
+                controls.autoRotateSpeed = state.rotateSpeed;
+                controls.update();
+
+                // 5. Studio Lighting Rig
+                setupLighting();
+
+                // 6. Build Procedural 3D Botanical Flower
+                buildFlower(state.currentSpecies);
+
+                // 7. Apply Initial Visual Palette & Mood
+                updatePetalColors(state.currentPalette);
+                applyMood(state.currentMood);
+
+                // 8. Setup UI & Window Resize Listeners
+                setupUI();
+                window.addEventListener('resize', onWindowResize, false);
+
+                // Start 60fps Animation Loop
+                animate();
+            } catch (err) {
+                console.error('Failed to initialize 3D Flower scene:', err);
+            }
+        }
+
+        /**
+         * Configures three-point lighting plus soft shadow receiving ground plane.
+         */
+        function setupLighting() {
+            ambientLight = new THREE.AmbientLight(0x334155, 0.85);
+            scene.add(ambientLight);
+
+            keyLight = new THREE.DirectionalLight(0xfff1f2, 1.45);
+            keyLight.position.set(4.5, 7.5, 5.0);
+            keyLight.castShadow = true;
+            keyLight.shadow.mapSize.width = 1024;
+            keyLight.shadow.mapSize.height = 1024;
+            keyLight.shadow.camera.near = 1;
+            keyLight.shadow.camera.far = 20;
+            const d = 4.5;
+            keyLight.shadow.camera.left = -d;
+            keyLight.shadow.camera.right = d;
+            keyLight.shadow.camera.top = d;
+            keyLight.shadow.camera.bottom = -d;
+            keyLight.shadow.bias = -0.0005;
+            scene.add(keyLight);
+
+            fillLight = new THREE.DirectionalLight(0xfce7f3, 0.55);
+            fillLight.position.set(-5.0, 3.0, 3.5);
+            scene.add(fillLight);
+
+            rimLight = new THREE.DirectionalLight(0x38bdf8, 0.9);
+            rimLight.position.set(0.0, 4.5, -6.0);
+            scene.add(rimLight);
+
+            const planeGeo = new THREE.PlaneGeometry(30, 30);
+            const planeMat = new THREE.ShadowMaterial({ opacity: 0.28 });
+            shadowPlane = new THREE.Mesh(planeGeo, planeMat);
+            shadowPlane.rotation.x = -Math.PI / 2;
+            shadowPlane.position.y = -2.6;
+            shadowPlane.receiveShadow = true;
+            scene.add(shadowPlane);
+        }
+
+        /**
+         * Generates a custom sculpted petal BufferGeometry supporting Camellia,
+         * Stargazer Lily (lanceolate, recurved, raised midrib, speckled), and Hibiscus (wide ruffled fan).
+         */
+        function createSculptedPetalGeometry(width, length, cupDepth, archStrength, ruffleAmount, species = 'camellia') {
+            const segU = 26;
+            const segV = 34;
+            const geo = new THREE.PlaneGeometry(width, length, segU, segV);
+
+            const pos = geo.attributes.position;
+            const colors = new Float32Array(pos.count * 3);
+            const gradientWeights = new Float32Array(pos.count);
+            const centerStripeWeights = new Float32Array(pos.count);
+            const speckleWeights = new Float32Array(pos.count);
+
+            for (let i = 0; i < pos.count; i++) {
+                const rawX = pos.getX(i);
+                const rawY = pos.getY(i);
+
+                // Clamp normalized coordinates to prevent floating-point NaN errors
+                const u = Math.max(-1, Math.min(1, rawX / (width * 0.5)));
+                const v = Math.max(0, Math.min(1, (rawY + length * 0.5) / length));
+
+                let widthProfile, tipShape, cupZ, archZ, ruffleZ;
+
+                if (species === 'lily') {
+                    // Pointed elliptical / lanceolate Lily tepal
+                    widthProfile = Math.sin(Math.pow(v, 0.78) * Math.PI) * (0.95 + 0.12 * Math.sin(v * Math.PI));
+                    tipShape = 1.0;
+
+                    // Raised central nectar groove + gentle outward recurve at tip
+                    const midribCrease = Math.exp(-Math.pow(u * 4.2, 2)) * 0.08 * Math.sin(v * Math.PI);
+                    cupZ = (1.0 - u * u) * -cupDepth * Math.sin(v * Math.PI) + midribCrease;
+                    archZ = Math.sin(v * Math.PI * 0.75) * archStrength - Math.pow(v, 2.2) * (archStrength * 1.35);
+
+                    // Wavy ruffled lily margin
+                    const edgeProx = Math.pow(Math.abs(u), 1.6) * Math.sin(v * Math.PI);
+                    ruffleZ = Math.sin(v * Math.PI * 7.0 + u * 2.0) * ruffleAmount * edgeProx;
+                } else if (species === 'hibiscus') {
+                    // Broad, overlapping fan-shaped Hibiscus petal
+                    widthProfile = Math.pow(Math.sin(Math.pow(v, 0.62) * Math.PI * 0.92), 0.72);
+                    tipShape = 1.0 + 0.025 * Math.sin(u * Math.PI * 5.0) * Math.pow(v, 3);
+
+                    cupZ = (1.0 - u * u) * -cupDepth * Math.sin(v * Math.PI * 0.85);
+                    archZ = Math.sin(v * Math.PI * 0.8) * archStrength - Math.pow(v, 2.4) * (archStrength * 1.15);
+
+                    const veinGrooves = Math.cos(u * Math.PI * 9.0) * 0.022 * Math.pow(v, 1.2);
+                    const rimRuffle = Math.sin(u * Math.PI * 6.0 + v * 3.0) * ruffleAmount * Math.pow(v, 2.2);
+                    ruffleZ = veinGrooves + rimRuffle;
+                } else {
+                    // Classic rounded Camellia petal
+                    widthProfile = Math.sin(Math.pow(v, 0.72) * Math.PI) * (0.85 + 0.22 * Math.sin(v * Math.PI * 0.5));
+                    tipShape = 1.0 - 0.06 * Math.exp(-Math.pow(u * 4.5, 2)) * Math.pow(v, 5);
+
+                    const cupFactor = Math.sin(v * Math.PI) * (1.0 - 0.35 * v);
+                    cupZ = (1.0 - u * u) * -cupDepth * cupFactor;
+                    archZ = Math.sin(v * Math.PI * 0.85) * archStrength - Math.pow(v, 2.6) * (archStrength * 0.95);
+
+                    const edgeProximity = Math.pow(Math.abs(u), 1.8) * Math.pow(v, 1.5);
+                    ruffleZ = Math.sin(u * Math.PI * 3.0 + v * 4.0) * ruffleAmount * edgeProximity;
+                }
+
+                const x = rawX * widthProfile;
+                const y = v * length * tipShape;
+                const z = cupZ + archZ + ruffleZ;
+
+                pos.setXYZ(i, x, y, z);
+
+                // Gradient weights for coloring
+                gradientWeights[i] = Math.min(1.0, Math.max(0.0, Math.pow(v, 0.85) * 0.88 + Math.abs(u) * 0.12));
+
+                // Central blush stripe strongest along the midrib
+                centerStripeWeights[i] = Math.exp(-Math.pow(u * 2.6, 2)) * Math.sin(Math.min(1, v * 1.15) * Math.PI);
+
+                // Procedural crimson freckles concentrated in the lower-to-mid throat
+                const hash = Math.sin(u * 127.1 + v * 311.7) * 43758.5453;
+                const rand = hash - Math.floor(hash);
+                const zoneMask = Math.sin(Math.max(0, Math.min(1, (v - 0.08) / 0.65)) * Math.PI) * (1.0 - Math.pow(Math.abs(u), 2.4));
+                speckleWeights[i] = (rand > 0.80 && zoneMask > 0.25) ? Math.min(1.0, zoneMask * 1.35) : 0.0;
+            }
+
+            geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+            geo.userData.gradientWeights = gradientWeights;
+            geo.userData.centerStripeWeights = centerStripeWeights;
+            geo.userData.speckleWeights = speckleWeights;
+            geo.userData.species = species;
+            geo.computeVertexNormals();
+            return geo;
+        }
+
+        /**
+         * Creates a realistic pointed botanical leaf geometry with central midrib crease.
+         */
+        function createLeafGeometry(width, length) {
+            const segU = 16;
+            const segV = 24;
+            const geo = new THREE.PlaneGeometry(width, length, segU, segV);
+            const pos = geo.attributes.position;
+
+            for (let i = 0; i < pos.count; i++) {
+                const rawX = pos.getX(i);
+                const rawY = pos.getY(i);
+
+                const u = Math.max(-1, Math.min(1, rawX / (width * 0.5)));
+                const v = Math.max(0, Math.min(1, (rawY + length * 0.5) / length));
+
+                const widthEnv = Math.sin(Math.pow(v, 0.78) * Math.PI);
+                const x = rawX * widthEnv;
+                const y = v * length;
+
+                const midribV = Math.abs(u) * 0.14 * Math.sin(v * Math.PI);
+                const droopZ = -Math.pow(v, 1.9) * 0.55;
+                const z = midribV + droopZ;
+
+                pos.setXYZ(i, x, y, z);
+            }
+
+            geo.computeVertexNormals();
+            return geo;
+        }
+
+        /**
+         * Assembles the complete flower hierarchy for the chosen species:
+         * 'lily' (6-tepaled Stargazer Lily), 'hibiscus' (5-petaled Tropical Hibiscus),
+         * or 'camellia' (multi-layered Camellia Japonica).
+         */
+        function buildFlower(species = 'lily') {
+            if (flowerGroup) {
+                scene.remove(flowerGroup);
+            }
+            petalObjects = [];
+            stamenFilaments = [];
+            leafObjects = [];
+
+            flowerGroup = new THREE.Group();
+            scene.add(flowerGroup);
+
+            // --- 1. Curved Botanical Stem ---
+            stemGroup = new THREE.Group();
+            flowerGroup.add(stemGroup);
+
+            const stemCurve = new THREE.CatmullRomCurve3([
+                new THREE.Vector3(0.08, -2.6, -0.05),
+                new THREE.Vector3(-0.14, -1.3, 0.08),
+                new THREE.Vector3(0.06, 0.15, -0.04),
+                new THREE.Vector3(0.0, 1.45, 0.0)
+            ]);
+
+            const stemGeo = new THREE.TubeGeometry(stemCurve, 44, 0.085, 16, false);
+            const stemPos = stemGeo.attributes.position;
+            for (let i = 0; i < stemPos.count; i++) {
+                const y = stemPos.getY(i);
+                const t = (y + 2.6) / 4.05;
+                const scale = 1.15 - 0.25 * Math.max(0, Math.min(1, t));
+                const center = stemCurve.getPoint(Math.max(0, Math.min(1, t)));
+                stemPos.setX(i, center.x + (stemPos.getX(i) - center.x) * scale);
+                stemPos.setZ(i, center.z + (stemPos.getZ(i) - center.z) * scale);
+            }
+            stemGeo.computeVertexNormals();
+
+            stemMaterial = new THREE.MeshStandardMaterial({
+                color: 0x2d5a27,
+                roughness: 0.58,
+                metalness: 0.04
+            });
+
+            const stemMesh = new THREE.Mesh(stemGeo, stemMaterial);
+            stemMesh.castShadow = true;
+            stemMesh.receiveShadow = true;
+            stemGroup.add(stemMesh);
+
+            // --- 2. Stem Leaves ---
+            leafMaterial = new THREE.MeshStandardMaterial({
+                color: 0x234d20,
+                roughness: 0.36,
+                metalness: 0.06,
+                side: THREE.DoubleSide
+            });
+
+            const leafConfigs = species === 'lily'
+                ? [
+                    { t: 0.28, rotY: 0.3, scaleX: 0.72, scaleY: 1.15 },
+                    { t: 0.46, rotY: 2.4, scaleX: 0.68, scaleY: 1.10 },
+                    { t: 0.64, rotY: 4.5, scaleX: 0.64, scaleY: 1.00 },
+                    { t: 0.80, rotY: 1.2, scaleX: 0.55, scaleY: 0.85 }
+                ]
+                : [
+                    { t: 0.34, rotY: 0.4, scaleX: 1.05, scaleY: 1.05 },
+                    { t: 0.58, rotY: 3.45, scaleX: 0.92, scaleY: 0.92 },
+                    { t: 0.76, rotY: 1.85, scaleX: 0.72, scaleY: 0.72 }
+                ];
+
+            leafConfigs.forEach((cfg) => {
+                const pointOnStem = stemCurve.getPoint(cfg.t);
+                const leafPivot = new THREE.Group();
+                leafPivot.position.copy(pointOnStem);
+                leafPivot.rotation.y = cfg.rotY;
+
+                const leafGeo = createLeafGeometry(1.15 * cfg.scaleX, 2.25 * cfg.scaleY);
+                const leafMesh = new THREE.Mesh(leafGeo, leafMaterial);
+                leafMesh.rotation.x = Math.PI * 0.42;
+                leafMesh.rotation.z = 0.08;
+                leafMesh.castShadow = true;
+                leafMesh.receiveShadow = true;
+
+                leafPivot.add(leafMesh);
+                stemGroup.add(leafPivot);
+                leafObjects.push({ pivot: leafPivot, baseRotX: leafMesh.rotation.x, mesh: leafMesh });
+            });
+
+            // --- 3. Bloom Head Container ---
+            bloomHeadGroup = new THREE.Group();
+            bloomHeadGroup.position.set(0, 1.48, 0);
+            bloomHeadGroup.rotation.x = species === 'camellia' ? 0.24 : 0.38;
+            flowerGroup.add(bloomHeadGroup);
+
+            // Swollen Green Receptacle Base
+            const receptacleGeo = new THREE.SphereGeometry(0.24, 24, 16);
+            receptacleGeo.scale(1.05, 0.75, 1.05);
+            const receptacle = new THREE.Mesh(receptacleGeo, stemMaterial);
+            receptacle.position.y = -0.05;
+            receptacle.castShadow = true;
+            bloomHeadGroup.add(receptacle);
+
+            // Calyx Sepals
+            sepalMaterial = new THREE.MeshStandardMaterial({
+                color: 0x36682c,
+                roughness: 0.5,
+                side: THREE.DoubleSide
+            });
+            const sepalCount = species === 'lily' ? 3 : 5;
+            const sepalGeo = createLeafGeometry(0.38, 0.88);
+            for (let i = 0; i < sepalCount; i++) {
+                const angle = (i / sepalCount) * Math.PI * 2 + 0.3;
+                const sepalPivot = new THREE.Group();
+                sepalPivot.rotation.y = angle;
+                const sepalMesh = new THREE.Mesh(sepalGeo, sepalMaterial);
+                sepalMesh.rotation.x = 1.32;
+                sepalMesh.position.set(0, -0.04, 0.14);
+                sepalMesh.castShadow = true;
+                sepalPivot.add(sepalMesh);
+                bloomHeadGroup.add(sepalPivot);
+            }
+
+            // --- 4. Species-Specific Petal Rings ---
+            petalMaterial = new THREE.MeshStandardMaterial({
+                vertexColors: true,
+                roughness: species === 'hibiscus' ? 0.48 : 0.38,
+                metalness: 0.03,
+                side: THREE.DoubleSide
+            });
+
+            let ringSpecs = [];
+            let phaseStep = 2.39996323;
+
+            if (species === 'lily') {
+                // 2 alternating rings of 3 large tepals (6 total, characteristic of Lilium)
+                ringSpecs = [
+                    { count: 3, width: 1.25, length: 2.65, cup: 0.16, arch: 0.55, ruffle: 0.075, radius: 0.12, yOff: 0.04, minTilt: 0.25, maxTilt: 1.25 },
+                    { count: 3, width: 1.12, length: 2.55, cup: 0.14, arch: 0.62, ruffle: 0.065, radius: 0.14, yOff: 0.00, minTilt: 0.35, maxTilt: 1.38 }
+                ];
+                phaseStep = Math.PI / 3;
+            } else if (species === 'hibiscus') {
+                // Single overlapping whorl of 5 broad ruffled petals
+                ringSpecs = [
+                    { count: 5, width: 2.05, length: 2.35, cup: 0.22, arch: 0.42, ruffle: 0.085, radius: 0.12, yOff: 0.02, minTilt: 0.32, maxTilt: 1.35 }
+                ];
+                phaseStep = 0.4;
+            } else {
+                // 5 concentric rings for full Camellia bloom
+                ringSpecs = [
+                    { count: 5,  width: 0.75, length: 1.15, cup: 0.22, arch: 0.18, ruffle: 0.03, radius: 0.14, yOff: 0.09, minTilt: 0.12, maxTilt: 0.45 },
+                    { count: 7,  width: 1.05, length: 1.55, cup: 0.26, arch: 0.24, ruffle: 0.045, radius: 0.18, yOff: 0.06, minTilt: 0.22, maxTilt: 0.72 },
+                    { count: 8,  width: 1.35, length: 1.92, cup: 0.28, arch: 0.30, ruffle: 0.06, radius: 0.22, yOff: 0.03, minTilt: 0.32, maxTilt: 0.98 },
+                    { count: 9,  width: 1.58, length: 2.18, cup: 0.26, arch: 0.36, ruffle: 0.075, radius: 0.25, yOff: 0.00, minTilt: 0.42, maxTilt: 1.22 },
+                    { count: 10, width: 1.72, length: 2.32, cup: 0.22, arch: 0.42, ruffle: 0.085, radius: 0.27, yOff: -0.03, minTilt: 0.52, maxTilt: 1.42 }
+                ];
+            }
+
+            const totalRings = ringSpecs.length;
+            ringSpecs.forEach((ring, ringIdx) => {
+                const sharedRingGeo = createSculptedPetalGeometry(
+                    ring.width,
+                    ring.length,
+                    ring.cup,
+                    ring.arch,
+                    ring.ruffle,
+                    species
+                );
+
+                for (let i = 0; i < ring.count; i++) {
+                    const azimuth = (i / ring.count) * Math.PI * 2 + ringIdx * phaseStep;
+
+                    const radialHolder = new THREE.Group();
+                    radialHolder.rotation.y = azimuth;
+
+                    const hingePivot = new THREE.Group();
+                    hingePivot.position.set(0, ring.yOff, ring.radius);
+
+                    const petalMesh = new THREE.Mesh(sharedRingGeo, petalMaterial);
+                    petalMesh.castShadow = true;
+                    petalMesh.receiveShadow = true;
+                    const scaleVar = 0.97 + Math.sin(i * 3.1 + ringIdx) * 0.04;
+                    petalMesh.scale.set(scaleVar, scaleVar, 1);
+                    petalMesh.rotation.z = species === 'hibiscus' ? 0.14 : Math.sin(i * 2.7 + ringIdx) * 0.04;
+
+                    hingePivot.add(petalMesh);
+                    radialHolder.add(hingePivot);
+                    bloomHeadGroup.add(radialHolder);
+
+                    petalObjects.push({
+                        pivot: hingePivot,
+                        minTilt: ring.minTilt,
+                        maxTilt: ring.maxTilt,
+                        ringIdx: ringIdx,
+                        totalRings: totalRings,
+                        phase: i * 0.9 + ringIdx * 1.3
+                    });
+                }
+            });
+
+            // --- 5. Species-Specific Stamen & Pistil Center ---
+            buildStamenCluster(species);
+        }
+
+        /**
+         * Builds the botanical reproductive center tailored to each species.
+         */
+        function buildStamenCluster(species = 'lily') {
+            const centerGroup = new THREE.Group();
+            centerGroup.position.set(0, 0.06, 0);
+            bloomHeadGroup.add(centerGroup);
+
+            if (species === 'lily') {
+                // Tall, gently curved pale-green Pistil & 3-lobed Stigma
+                const pistilCurve = new THREE.QuadraticBezierCurve3(
+                    new THREE.Vector3(0, 0, 0),
+                    new THREE.Vector3(0.06, 0.75, 0.12),
+                    new THREE.Vector3(0.14, 1.48, 0.28)
+                );
+                const pistilMat = new THREE.MeshStandardMaterial({ color: 0xecfccb, roughness: 0.4 });
+                const pistilMesh = new THREE.Mesh(new THREE.TubeGeometry(pistilCurve, 18, 0.028, 10, false), pistilMat);
+                pistilMesh.castShadow = true;
+                centerGroup.add(pistilMesh);
+
+                const stigmaMat = new THREE.MeshStandardMaterial({ color: 0xa3e635, roughness: 0.35 });
+                const tip = pistilCurve.getPoint(1);
+                for (let s = 0; s < 3; s++) {
+                    const lobe = new THREE.Mesh(new THREE.SphereGeometry(0.048, 12, 10), stigmaMat);
+                    const a = (s / 3) * Math.PI * 2;
+                    lobe.position.set(tip.x + Math.cos(a) * 0.035, tip.y, tip.z + Math.sin(a) * 0.035);
+                    centerGroup.add(lobe);
+                }
+
+                // 6 Dramatic Lily Stamens with large oblong dark-amber pollen anthers
+                const filMat = new THREE.MeshStandardMaterial({ color: 0xfef9c3, roughness: 0.45 });
+                const antherMat = new THREE.MeshStandardMaterial({
+                    color: 0x7c2d12,
+                    emissive: 0x451a03,
+                    emissiveIntensity: 0.2,
+                    roughness: 0.7
+                });
+                const antherGeo = new THREE.CylinderGeometry(0.038, 0.038, 0.28, 12);
+
+                for (let i = 0; i < 6; i++) {
+                    const angle = (i / 6) * Math.PI * 2 + 0.25;
+                    const curve = new THREE.QuadraticBezierCurve3(
+                        new THREE.Vector3(Math.cos(angle) * 0.05, 0, Math.sin(angle) * 0.05),
+                        new THREE.Vector3(Math.cos(angle) * 0.24, 0.72, Math.sin(angle) * 0.24),
+                        new THREE.Vector3(Math.cos(angle) * 0.52, 1.32, Math.sin(angle) * 0.52)
+                    );
+                    const filMesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 14, 0.016, 8, false), filMat);
+                    filMesh.castShadow = true;
+
+                    const antherPos = curve.getPoint(1);
+                    const anther = new THREE.Mesh(antherGeo, antherMat);
+                    anther.position.copy(antherPos);
+                    anther.rotation.z = Math.PI * 0.42;
+                    anther.rotation.y = angle + 0.4;
+                    anther.castShadow = true;
+
+                    const unit = new THREE.Group();
+                    unit.add(filMesh);
+                    unit.add(anther);
+                    centerGroup.add(unit);
+                    stamenFilaments.push({ mesh: unit, phase: i * 1.1 });
+                }
+            } else if (species === 'hibiscus') {
+                // Iconic elongated Hibiscus Staminal Column curving gracefully outward
+                const colCurve = new THREE.CatmullRomCurve3([
+                    new THREE.Vector3(0, 0, 0),
+                    new THREE.Vector3(0.04, 0.55, 0.08),
+                    new THREE.Vector3(0.14, 1.15, 0.24),
+                    new THREE.Vector3(0.26, 1.65, 0.42)
+                ]);
+                const colMat = new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.42 });
+                const colMesh = new THREE.Mesh(new THREE.TubeGeometry(colCurve, 24, 0.036, 12, false), colMat);
+                colMesh.castShadow = true;
+                centerGroup.add(colMesh);
+
+                // 5 velvety crimson-pink Stigma pads at the very tip
+                const padMat = new THREE.MeshStandardMaterial({ color: 0x881337, roughness: 0.6 });
+                const colTip = colCurve.getPoint(1);
+                for (let s = 0; s < 5; s++) {
+                    const pad = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 10), padMat);
+                    const a = (s / 5) * Math.PI * 2;
+                    pad.position.set(colTip.x + Math.cos(a) * 0.048, colTip.y + 0.02, colTip.z + Math.sin(a) * 0.048);
+                    centerGroup.add(pad);
+                }
+
+                // Golden pollen-dusted anthers bursting along the upper third of the column
+                const miniFilMat = new THREE.MeshStandardMaterial({ color: 0xfda4af, roughness: 0.5 });
+                const pollenMat = new THREE.MeshStandardMaterial({
+                    color: 0xfacc15,
+                    emissive: 0xca8a04,
+                    emissiveIntensity: 0.25,
+                    roughness: 0.55
+                });
+                const pollenGeo = new THREE.SphereGeometry(0.028, 8, 8);
+
+                for (let i = 0; i < 28; i++) {
+                    const t = 0.56 + (i / 28) * 0.38;
+                    const origin = colCurve.getPoint(t);
+                    const angle = i * 2.39996323;
+                    const reach = 0.11 + Math.sin(i * 2.1) * 0.03;
+                    const end = new THREE.Vector3(
+                        origin.x + Math.cos(angle) * reach,
+                        origin.y + 0.04,
+                        origin.z + Math.sin(angle) * reach
+                    );
+                    const filLine = new THREE.LineCurve3(origin, end);
+                    const miniFil = new THREE.Mesh(new THREE.TubeGeometry(filLine, 4, 0.007, 5, false), miniFilMat);
+                    const pollen = new THREE.Mesh(pollenGeo, pollenMat);
+                    pollen.position.copy(end);
+                    pollen.castShadow = true;
+
+                    centerGroup.add(miniFil);
+                    centerGroup.add(pollen);
+                }
+            } else {
+                // Camellia Central Pistil Style & Lobed Stigma
+                const pistilMat = new THREE.MeshStandardMaterial({
+                    color: 0xd9f99d,
+                    roughness: 0.45
+                });
+                const styleGeo = new THREE.CylinderGeometry(0.025, 0.048, 0.68, 12);
+                const styleMesh = new THREE.Mesh(styleGeo, pistilMat);
+                styleMesh.position.y = 0.34;
+                styleMesh.castShadow = true;
+                centerGroup.add(styleMesh);
+
+                const stigmaMat = new THREE.MeshStandardMaterial({
+                    color: 0xfef08a,
+                    roughness: 0.35
+                });
+                for (let s = 0; s < 3; s++) {
+                    const lobe = new THREE.Mesh(new THREE.SphereGeometry(0.036, 12, 10), stigmaMat);
+                    const a = (s / 3) * Math.PI * 2;
+                    lobe.position.set(Math.cos(a) * 0.026, 0.69, Math.sin(a) * 0.026);
+                    centerGroup.add(lobe);
+                }
+
+                // Crown of 42 delicate Stamen Filaments + Pollen Anthers
+                const filamentMat = new THREE.MeshStandardMaterial({
+                    color: 0xfef9c3,
+                    roughness: 0.5
+                });
+                const antherMat = new THREE.MeshStandardMaterial({
+                    color: 0xf59e0b,
+                    emissive: 0x78350f,
+                    emissiveIntensity: 0.25,
+                    roughness: 0.65
+                });
+
+                const antherGeo = new THREE.SphereGeometry(0.032, 10, 8);
+                antherGeo.scale(1.35, 0.75, 0.85);
+
+                const stamenCount = 42;
+                for (let i = 0; i < stamenCount; i++) {
+                    const ringRatio = i / stamenCount;
+                    const angle = i * 2.39996323;
+                    const baseRadius = 0.06 + ringRatio * 0.14;
+                    const height = 0.48 + (1.0 - ringRatio) * 0.22 + Math.sin(i * 4.2) * 0.04;
+                    const outwardFlare = 0.12 + ringRatio * 0.22;
+
+                    const curve = new THREE.QuadraticBezierCurve3(
+                        new THREE.Vector3(Math.cos(angle) * baseRadius, 0, Math.sin(angle) * baseRadius),
+                        new THREE.Vector3(Math.cos(angle) * (baseRadius + outwardFlare * 0.45), height * 0.55, Math.sin(angle) * (baseRadius + outwardFlare * 0.45)),
+                        new THREE.Vector3(Math.cos(angle) * (baseRadius + outwardFlare), height, Math.sin(angle) * (baseRadius + outwardFlare))
+                    );
+
+                    const filGeo = new THREE.TubeGeometry(curve, 10, 0.009, 6, false);
+                    const filMesh = new THREE.Mesh(filGeo, filamentMat);
+                    filMesh.castShadow = true;
+
+                    const tipPos = curve.getPoint(1);
+                    const antherMesh = new THREE.Mesh(antherGeo, antherMat);
+                    antherMesh.position.copy(tipPos);
+                    antherMesh.rotation.y = angle;
+                    antherMesh.rotation.z = 0.35;
+                    antherMesh.castShadow = true;
+
+                    const unit = new THREE.Group();
+                    unit.add(filMesh);
+                    unit.add(antherMesh);
+                    centerGroup.add(unit);
+
+                    stamenFilaments.push({
+                        mesh: unit,
+                        phase: i * 0.5
+                    });
+                }
+            }
+        }
+
+        /**
+         * Updates vertex colors across all petal geometries, adding central blush striping
+         * and crimson freckles when viewing the Stargazer Lily.
+         */
+        function updatePetalColors(paletteKey) {
+            const pal = PALETTES[paletteKey];
+            if (!pal) return;
+
+            const tempColor = new THREE.Color();
+            const processedGeos = new Set();
+
+            petalObjects.forEach((item) => {
+                const geo = item.pivot.children[0].geometry;
+                if (processedGeos.has(geo)) return;
+                processedGeos.add(geo);
+
+                const colorAttr = geo.attributes.color;
+                const weights = geo.userData.gradientWeights;
+                const stripeWeights = geo.userData.centerStripeWeights;
+                const speckleWeights = geo.userData.speckleWeights;
+                const isLily = geo.userData.species === 'lily';
+
+                for (let i = 0; i < colorAttr.count; i++) {
+                    const w = weights[i];
+                    if (w < 0.45) {
+                        const t = w / 0.45;
+                        tempColor.copy(pal.base).lerp(pal.mid, t);
+                    } else {
+                        const t = (w - 0.45) / 0.55;
+                        tempColor.copy(pal.mid).lerp(pal.tip, Math.pow(t, isLily ? 0.78 : 1.15));
+                    }
+
+                    // For Lily: blend vibrant mid-petal stripe down the center & dark crimson speckles
+                    if (isLily) {
+                        if (stripeWeights && stripeWeights[i] > 0) {
+                            tempColor.lerp(pal.mid, stripeWeights[i] * 0.52);
+                        }
+                        if (speckleWeights && speckleWeights[i] > 0) {
+                            tempColor.lerp(pal.spotColor, speckleWeights[i] * 0.88);
+                        }
+                    }
+
+                    colorAttr.setXYZ(i, tempColor.r, tempColor.g, tempColor.b);
+                }
+                colorAttr.needsUpdate = true;
+            });
+
+            document.getElementById('palette-name').textContent = pal.name;
+            // Drive the typed CSS @property --botanical-hue for smooth OKLCH UI tinting
+            document.documentElement.style.setProperty('--botanical-hue', pal.hue);
+        }
+
+        /**
+         * Transitions background gradient, scene fog, lighting temperature,
+         * and glassmorphism UI contrast to match the chosen studio mood.
+         */
+        function applyMood(moodKey) {
+            const mood = MOODS[moodKey];
+            if (!mood) return;
+
+            scene.background = new THREE.Color(mood.bgHex);
+            scene.fog.color.setHex(mood.bgHex);
+
+            ambientLight.color.setHex(mood.ambientColor);
+            ambientLight.intensity = mood.ambientIntensity;
+            keyLight.color.setHex(mood.keyColor);
+            keyLight.intensity = mood.keyIntensity;
+            rimLight.color.setHex(mood.rimColor);
+            rimLight.intensity = mood.rimIntensity;
+
+            shadowPlane.material.opacity = mood.isLight ? 0.14 : 0.32;
+
+            document.body.className = `${mood.bodyClass} transition-colors duration-500`;
+            const panel = document.getElementById('control-panel');
+            const visibilityClass = panel.classList.contains('panel-hidden') ? 'panel-hidden' : 'panel-open';
+            panel.className = `${visibilityClass} fixed bottom-5 left-5 right-5 sm:left-auto sm:right-7 sm:bottom-7 sm:w-80 z-10 rounded-3xl backdrop-blur-2xl ${mood.panelClass} p-5 shadow-2xl`;
+        }
+
+        /**
+         * Connects interactive HTML controls to 3D scene state.
+         */
+        function setupUI() {
+            // Flower Species Selector
+            const speciesButtons = document.querySelectorAll('.species-btn');
+            const flowerTitle = document.getElementById('flower-title');
+            speciesButtons.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    speciesButtons.forEach((b) => {
+                        b.classList.remove('active-chip');
+                        b.classList.add('bg-white/5');
+                    });
+                    btn.classList.remove('bg-white/5');
+                    btn.classList.add('active-chip');
+
+                    const sp = btn.dataset.species;
+                    state.currentSpecies = sp;
+                    flowerTitle.textContent = SPECIES_META[sp].title;
+                    buildFlower(sp);
+                    updatePetalColors(state.currentPalette);
+                });
+            });
+
+            // Color Palette Swatches
+            const swatches = document.querySelectorAll('.swatch-btn');
+            swatches.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    swatches.forEach((s) => {
+                        s.classList.remove('border-2', 'border-white', 'opacity-100');
+                        s.classList.add('border', 'border-transparent', 'opacity-80');
+                    });
+                    btn.classList.remove('border', 'border-transparent', 'opacity-80');
+                    btn.classList.add('border-2', 'border-white', 'opacity-100');
+
+                    state.currentPalette = btn.dataset.palette;
+                    updatePetalColors(state.currentPalette);
+                });
+            });
+
+            // Bloom Openness Slider
+            const bloomSlider = document.getElementById('bloom-slider');
+            const bloomValue = document.getElementById('bloom-value');
+            bloomSlider.addEventListener('input', (e) => {
+                state.bloomTarget = parseFloat(e.target.value);
+                const pct = Math.round(((state.bloomTarget - 0.15) / 1.0) * 100);
+                bloomValue.textContent = `${Math.max(0, Math.min(100, pct))}%`;
+            });
+
+            // Turntable Auto-Rotate Toggle & Speed Slider
+            const autoRotateBtn = document.getElementById('autorotate-toggle');
+            const rotateSlider = document.getElementById('rotate-slider');
+            const rotateValue = document.getElementById('rotate-value');
+
+            autoRotateBtn.addEventListener('click', () => {
+                state.autoRotate = !state.autoRotate;
+                controls.autoRotate = state.autoRotate;
+                autoRotateBtn.textContent = state.autoRotate ? 'ON' : 'OFF';
+                autoRotateBtn.className = state.autoRotate
+                    ? 'px-2 py-0.5 text-[11px] font-medium rounded-md bg-rose-500/80 text-white transition'
+                    : 'px-2 py-0.5 text-[11px] font-medium rounded-md bg-white/15 opacity-70 transition';
+            });
+
+            rotateSlider.addEventListener('input', (e) => {
+                state.rotateSpeed = parseFloat(e.target.value);
+                controls.autoRotateSpeed = state.rotateSpeed;
+                rotateValue.textContent = `${state.rotateSpeed.toFixed(1)}x`;
+            });
+
+            // Studio Atmosphere Mood Buttons
+            const moodButtons = document.querySelectorAll('.mood-btn');
+            moodButtons.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    moodButtons.forEach((b) => {
+                        b.classList.remove('active-chip');
+                        b.classList.add('bg-white/5');
+                    });
+                    btn.classList.remove('bg-white/5');
+                    btn.classList.add('active-chip');
+
+                    state.currentMood = btn.dataset.mood;
+                    applyMood(state.currentMood);
+                });
+            });
+
+            // Reset View Button
+            document.getElementById('reset-camera-btn').addEventListener('click', () => {
+                camera.position.set(0, 2.4, 6.2);
+                controls.target.set(0, 0.95, 0);
+                controls.update();
+            });
+
+            // Toggle Panel Collapse Button (triggers @starting-style & allow-discrete CSS transition)
+            const toggleBtn = document.getElementById('toggle-controls-btn');
+            const controlPanel = document.getElementById('control-panel');
+            toggleBtn.addEventListener('click', () => {
+                const isHidden = controlPanel.classList.contains('panel-hidden');
+                if (isHidden) {
+                    controlPanel.classList.remove('panel-hidden');
+                    controlPanel.classList.add('panel-open');
+                } else {
+                    controlPanel.classList.remove('panel-open');
+                    controlPanel.classList.add('panel-hidden');
+                }
+            });
+        }
+
+        /**
+         * Handles responsive viewport resizing.
+         */
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        /**
+         * Main 60fps animation loop with smooth damping, organic breeze sway, and bloom interpolation.
+         */
+        function animate() {
+            requestAnimationFrame(animate);
+
+            const elapsed = clock.getElapsedTime();
+
+            // Smoothly interpolate current bloom state toward slider target
+            state.bloomCurrent += (state.bloomTarget - state.bloomCurrent) * 0.08;
+
+            // Update each petal's pitch angle based on bloom openness + subtle breeze micro-motion
+            for (let i = 0; i < petalObjects.length; i++) {
+                const p = petalObjects[i];
+                const maxRing = Math.max(1, p.totalRings - 1);
+                const ringDelay = (maxRing - p.ringIdx) * 0.06;
+                const localOpenness = Math.max(0, Math.min(1.2, (state.bloomCurrent - ringDelay) / Math.max(0.2, 1.0 - ringDelay * 0.5)));
+                const targetAngle = THREE.MathUtils.lerp(p.minTilt, p.maxTilt, localOpenness);
+                const breeze = Math.sin(elapsed * 1.4 + p.phase) * 0.014 * localOpenness;
+                p.pivot.rotation.x = targetAngle + breeze;
+            }
+
+            // Gentle breeze sway on whole flower & leaves
+            if (flowerGroup) {
+                flowerGroup.rotation.z = Math.sin(elapsed * 0.85) * 0.022;
+                flowerGroup.rotation.x = Math.cos(elapsed * 0.65) * 0.015;
+            }
+
+            for (let i = 0; i < leafObjects.length; i++) {
+                const leaf = leafObjects[i];
+                leaf.mesh.rotation.x = leaf.baseRotX + Math.sin(elapsed * 1.2 + i * 1.5) * 0.025;
+            }
+
+            // Subtle stamen quiver
+            for (let i = 0; i < stamenFilaments.length; i++) {
+                const st = stamenFilaments[i];
+                st.mesh.rotation.z = Math.sin(elapsed * 2.1 + st.phase) * 0.02;
+            }
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        // Start application after window load
+        window.onload = function () {
+            init();
+        };
+    </script>
+</body>
+</html>
