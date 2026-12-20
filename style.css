@@ -477,3 +477,73 @@ input[type="button"]:disabled {
   cursor: not-allowed !important;
   filter: none !important;
 }
+/* =========================================
+   KIỂU NÚT VIÊN THUỐC 2D SÁNG (GIỐNG ẢNH MẪU)
+   ========================================= */
+
+/* 1. Trạng thái bình thường: Nền trắng, viền xám nhạt, chữ xanh xám in hoa */
+button:not(.menu-btn):not(#menu-btn):not(.nut-menu),
+input[type="submit"],
+input[type="button"],
+a.btn,
+.btn,
+.nut,
+input[type="file"]::file-selector-button {
+  background: #ffffff !important;
+  color: #475569 !important;
+  border: 2px solid #e2e8f0 !important;
+  border-radius: 999px !important;          /* Bo tròn kiểu viên thuốc */
+  box-shadow: 0 2px 0 #e2e8f0 !important;   /* Gờ đáy cực mảnh giống ảnh */
+  transform: none !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em !important;    /* Chữ in hoa */
+  padding: 8px 20px !important;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease !important;
+}
+
+/* 2. Khi rê chuột vào (Hover): Sáng nền xanh xám nhạt giống nút "YÊU THÍCH" ở ảnh 2 */
+button:not(.menu-btn):not(#menu-btn):not(.nut-menu):hover,
+input[type="submit"]:hover,
+input[type="button"]:hover,
+a.btn:hover,
+.btn:hover,
+.nut:hover,
+input[type="file"]::file-selector-button:hover {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #1e2952 !important;
+  box-shadow: 0 2px 0 #cbd5e1 !important;
+  transform: none !important;
+}
+
+/* 3. Khi bấm giữ hoặc đang được chọn (Active): Viền xanh đen đậm giống nút "TẤT CẢ" */
+button:not(.menu-btn):not(#menu-btn):not(.nut-menu):active,
+button.active,
+button.dang-chon,
+.btn.active,
+.tab.active,
+input[type="submit"]:active,
+input[type="button"]:active,
+a.btn:active,
+.btn:active,
+.nut:active,
+input[type="file"]::file-selector-button:active {
+  background: #eceef4 !important;
+  color: #1e2952 !important;
+  border: 2px solid #1e2952 !important;
+  box-shadow: 0 2px 0 #cbd5e1 !important;
+  transform: none !important;
+}
+
+/* 4. Nút bị khóa (Disabled) */
+button:disabled,
+input[type="submit"]:disabled,
+input[type="button"]:disabled {
+  background: #f8fafc !important;
+  color: #94a3b8 !important;
+  border-color: #e2e8f0 !important;
+  box-shadow: none !important;
+  cursor: not-allowed !important;
+}
