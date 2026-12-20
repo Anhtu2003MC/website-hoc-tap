@@ -515,3 +515,16 @@ input[type="file"]::file-selector-button:hover {
   background: #fecaca !important;
   border-color: #f87171 !important;
 }
+/* Tách riêng trang Duyệt đề (#bang-de) để không đè lên Kho đề */
+.thao-tac a.nut[href*="lam-bai"] {
+  background: #ffffff !important;
+  color: #475569 !important;
+  border-color: #e2e8f0 !important;
+  box-shadow: 0 2px 0 #e2e8f0 !important;
+}
+.thao-tac a.nut[href*="lam-bai"]:hover {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #1e2952 !important;
+  box-shadow: 0 2px 0 #cbd5e1 !important;
+}
