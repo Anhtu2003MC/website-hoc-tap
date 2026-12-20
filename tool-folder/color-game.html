@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Game đoán màu RGB</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 480px; margin: 40px auto; text-align: center; }
+    .mau { width: 220px; height: 140px; margin: 16px auto; border: 2px solid #333; border-radius: 8px; }
+    label { display: block; margin: 10px 0 4px; }
+    input[type="range"] { width: 90%; }
+    button { margin-top: 16px; padding: 8px 20px; font-size: 16px; cursor: pointer; }
+    #ket-qua { margin-top: 12px; font-weight: bold; min-height: 1.4em; }
+  </style>
+</head>
+<body>
+  <h1>Đoán màu RGB</h1>
+  <p>Kéo thanh R, G, B cho khớp với ô màu mục tiêu.</p>
+
+  <p>Màu mục tiêu</p>
+  <div class="mau" id="muc-tieu"></div>
+
+  <p>Màu của bạn</p>
+  <div class="mau" id="cua-ban"></div>
+
+  <label>R: <span id="sr">128</span>
+    <input type="range" id="r" min="0" max="255" value="128">
+  </label>
+  <label>G: <span id="sg">128</span>
+    <input type="range" id="g" min="0" max="255" value="128">
+  </label>
+  <label>B: <span id="sb">128</span>
+    <input type="range" id="b" min="0" max="255" value="128">
+  </label>
+
+  <button id="kiem-tra">Kiểm tra</button>
+  <button id="moi">Màu mới</button>
+  <p id="ket-qua"></p>
+
+  <script>
+    let mucTieu = { r: 0, g: 0, b: 0 };
+
+    function mauNgauNhien() {
+      return {
+        r: Math.floor(Math.random() * 256),
+        g: Math.floor(Math.random() * 256),
+        b: Math.floor(Math.random() * 256)
+      };
+    }
+
+    function rgb(o) {
+      return "rgb(" + o.r + ", " + o.g + ", " + o.b + ")";
+    }
+
+    function capNhatBan() {
+      const o = {
+        r: +document.getElementById("r").value,
+        g: +document.getElementById("g").value,
+        b: +document.getElementById("b").value
+      };
+      document.getElementById("sr").textContent = o.r;
+      document.getElementById("sg").textContent = o.g;
+      document.getElementById("sb").textContent = o.b;
+      document.getElementById("cua-ban").style.background = rgb(o);
+      return o;
+    }
+
+    function vanMoi() {
+      mucTieu = mauNgauNhien();
+      document.getElementById("muc-tieu").style.background = rgb(mucTieu);
+      document.getElementById("ket-qua").textContent = "";
+      document.getElementById("r").value = 128;
+      document.getElementById("g").value = 128;
+      document.getElementById("b").value = 128;
+      capNhatBan();
+    }
+
+    ["r", "g", "b"].forEach(function (id) {
+      document.getElementById(id).addEventListener("input", capNhatBan);
+    });
+
+    document.getElementById("kiem-tra").onclick = function () {
+      const o = capNhatBan();
+      const lech = Math.abs(o.r - mucTieu.r)
+        + Math.abs(o.g - mucTieu.g)
+        + Math.abs(o.b - mucTieu.b);
+      const diem = Math.max(0, Math.round(100 - lech / 7.65));
+      document.getElementById("ket-qua").textContent =
+        "Đáp án: rgb(" + mucTieu.r + ", " + mucTieu.g + ", " + mucTieu.b + ") — Điểm: " + diem + "/100";
+    };
+
+    document.getElementById("moi").onclick = vanMoi;
+    vanMoi();
+  </script>
+</body>
+</html>
