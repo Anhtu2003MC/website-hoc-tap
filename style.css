@@ -1,549 +1,89 @@
-/* ===== Công pháp cấp 3 - phong cách cổ điển 2010-2016 ===== */
-@import url("https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;700&display=swap");
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  background: #dfe8f2 url("nen-body.gif") center / cover fixed no-repeat;
-  color: #222222;
-  font-family: "Be Vietnam Pro", Arial, Helvetica, sans-serif;
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-a { color: #1a5fa8; text-decoration: none; }
-a:hover { text-decoration: underline; }
-
-.wrap {
-  width: 1280px;
-  max-width: 100%;
-  margin: 0 auto;
-  padding: 0 10px;
-}
-
-/* ----- Thanh menu ----- */
-#menu {
-  background: #1f4e79;
-  border-bottom: 3px solid #163a5b;
-}
-#menu ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-}
-#menu a {
-  display: block;
-  padding: 10px 16px;
-  color: #ffffff;
-  font-weight: bold;
-}
-#menu a:hover,
-#menu a.active {
-  background: #163a5b;
-  text-decoration: none;
-}
-
-/* ----- Bố cục 2 cột ----- */
-#main {
-  display: flex;
-  gap: 16px;
-  margin-top: 16px;
-  margin-bottom: 16px;
-  align-items: flex-start;
-}
-#content { flex: 1; min-width: 0; }
-#sidebar { width: 320px; flex-shrink: 0; }
-
-/* ----- Khung nội dung ----- */
-.box {
-  background: #ffffff;
-  border: 1px solid #c9d1d9;
-  padding: 18px 22px;
-  margin-bottom: 16px;
-}
-.box h2 {
-  margin: 0 0 10px;
-  padding-bottom: 6px;
-  border-bottom: 2px solid #1f4e79;
-  font-size: 17px;
-  color: #1f4e79;
-}
-.box h3 {
-  margin: 12px 0 4px;
-  font-size: 14px;
-  color: #333333;
-}
-.box p { margin: 0 0 10px; }
-.small { font-size: 12px; color: #555555; }
-.more { text-align: right; margin: 8px 0 0; }
-
-/* ----- Bảng ----- */
-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-th, td {
-  border: 1px solid #d5dbe1;
-  padding: 10px 12px;
-  text-align: left;
-  vertical-align: middle;
-}
-th { background: #eef2f6; }
-@media (min-width: 761px) { th { white-space: nowrap; } }
-tr:nth-child(even) td { background: #f8fafb; }
-
-/* ----- Biểu mẫu ----- */
-label {
-  display: block;
-  margin: 8px 0 3px;
-  font-weight: bold;
-}
-input[type="text"],
-input[type="email"],
-input[type="password"],
-input[type="date"],
-input[type="number"],
-input[type="search"],
-textarea,
-select,
-.box select {
-  width: 100%;
-  padding: 9px 12px;
-  border: 1px solid #c4c9cf;
-  border-radius: 6px;
-  background: #ffffff;
-  color: #222222;
-  font-size: 14px;
-  font-family: inherit;
-}
-input[type="text"]:focus,
-input[type="email"]:focus,
-input[type="password"]:focus,
-input[type="date"]:focus,
-input[type="number"]:focus,
-input[type="search"]:focus,
-textarea:focus,
-select:focus {
-  outline: none;
-  border-color: #6f9bc8;
-  box-shadow: 0 0 0 3px rgba(42, 106, 168, 0.15);
-}
-
-/* Ô chọn tệp: khung xám bo nhẹ, nút "Chọn tệp" làm lại theo kiểu nút 3D */
-input[type="file"] {
-  width: 100%;
-  padding: 6px;
-  border: 1px solid #c4c9cf;
-  border-radius: 6px;
-  background: #ffffff;
-  color: #555555;
-  font-size: 13px;
-  font-family: inherit;
-  cursor: pointer;
-}
-input[type="file"]:focus-visible { outline: none; border-color: #6f9bc8; box-shadow: 0 0 0 3px rgba(42, 106, 168, 0.15); }
-
-/* ----- Nút: nổi nhẹ (3D), không viền ----- */
-button,
-a.nut,
-input[type="file"]::file-selector-button {
-  border: 0;
-  border-radius: 8px;
-  background: linear-gradient(#3b80c0, #2a6aa8);
-  color: #ffffff;
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: bold;
-  box-shadow: 0 4px 0 #163a5b, 0 6px 10px rgba(20, 30, 70, 0.22);
-  cursor: pointer;
-  transition: transform 0.06s, box-shadow 0.06s, filter 0.12s;
-}
-button {
-  margin: 10px 6px 6px 0;
-  padding: 9px 20px;
-}
-a.nut {
-  display: inline-block;
-  padding: 9px 20px;
-  text-align: center;
-  text-decoration: none;
-}
-input[type="file"]::file-selector-button {
-  margin: 0 14px 0 0;
-  padding: 8px 18px;
-}
-button:hover,
-a.nut:hover,
-input[type="file"]::file-selector-button:hover { filter: brightness(1.1); text-decoration: none; }
-button:active,
-a.nut:active,
-input[type="file"]::file-selector-button:active {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 #163a5b, 0 2px 4px rgba(20, 30, 70, 0.25);
-}
-button:disabled {
-  background: #8aa5be;
-  box-shadow: 0 2px 0 #6f8aa3;
-  transform: translateY(2px);
-  filter: none;
-  cursor: wait;
-}
-
-.search { display: flex; gap: 6px; }
-.search input { flex: 1; }
-.search button { margin-top: 0; margin-bottom: 4px; }
-
-.checks label {
-  display: inline-block;
-  margin-right: 16px;
-  font-weight: normal;
-}
-
-.note {
-  margin-top: 10px;
-  padding: 8px 10px;
-  background: #fff8dc;
-  border: 1px solid #e3d48a;
-  font-size: 13px;
-}
-
-/* ----- Danh sách xếp hạng ----- */
-ol { margin: 0 0 6px; padding-left: 22px; }
-li { margin-bottom: 2px; }
-
-/* ----- Điện thoại ----- */
-@media (max-width: 760px) {
-  #main { flex-direction: column; }
-  #sidebar { width: 100%; }
-  table { font-size: 12px; }
-  .box { padding: 14px 14px; }
-}
-@media (max-width: 480px) {
-  .hm-chao { display: none; }
-}
-
-/* ----- Trang đăng nhập ----- */
-.login-box {
-  width: 460px;
-  max-width: 100%;
-  margin: 24px auto;
-}
-.error {
-  min-height: 20px;
-  margin: 8px 0 0;
-  color: #b00020;
-  font-size: 13px;
-}
-
-/* ----- Thông báo thành công ----- */
-.ok {
-  min-height: 20px;
-  margin: 8px 0 0;
-  color: #1b6e2d;
-  font-size: 13px;
-}
-#de-cua-toi { margin-top: 6px; font-size: 13px; }
-
-/* ----- Trang duyệt đề ----- */
-button.phu {
-  background: linear-gradient(#ffffff, #e8eef5);
-  color: #1f4e79;
-  box-shadow: 0 4px 0 #aebccb, 0 6px 10px rgba(20, 30, 70, 0.18);
-}
-button.phu:active { box-shadow: 0 1px 0 #aebccb, 0 2px 4px rgba(20, 30, 70, 0.2); }
-button.xoa {
-  background: linear-gradient(#cc1f3d, #a8001f);
-  box-shadow: 0 4px 0 #6b0014, 0 6px 10px rgba(20, 30, 70, 0.22);
-}
-button.xoa:active { box-shadow: 0 1px 0 #6b0014, 0 2px 4px rgba(20, 30, 70, 0.25); }
-#bang-de td input[type="text"] {
-  width: 100%;
-  padding: 7px 10px;
-}
-#khung-loc { margin-bottom: 8px; }
-#khung-loc label { display: inline-block; margin-right: 6px; }
-#khung-loc select { width: auto; }
-/* ----- Trang kho đề ----- */
-.loc-kho {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 12px;
-  align-items: flex-end;
-  margin-bottom: 12px;
-}
-.loc-kho label { margin: 0 0 3px; }
-.loc-kho input[type="text"],
-.loc-kho select { width: 200px; }
-.loc-kho button { margin-top: 0; margin-bottom: 4px; }
-/* Khung có bóng */
-.box {
-  border-radius: 8px;
-  box-shadow: 0 6px 18px rgba(20, 30, 70, 0.3);
-}
-
-/* ----- Cột "Thao tác": các nút xếp thẳng hàng, rộng bằng nhau ----- */
-.thao-tac {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 124px;
-  padding-bottom: 4px;
-}
-.thao-tac button,
-.thao-tac a.nut {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: 38px;
-  margin: 0;
-  padding: 6px 14px;
-  white-space: nowrap;
-  text-align: center;
-}
-.thao-tac br { display: none; }
-
-/* Nút menu: [ảnh] Chào, tên! ☰ (nút trên menu giữ góc vuông) */
-#menu .wrap { position: relative; display: flex; align-items: stretch; }
-#menu ul:not(.hm-ngan) { flex: 1; min-width: 0; }
-.hm-nut {
-  display: flex; align-items: center; gap: 8px;
-  flex-shrink: 0; margin: 0 0 0 auto; padding: 0 14px; border: 0; border-radius: 0;
-  background: transparent; color: #ffffff; font-size: 14px; cursor: pointer;
-  max-width: 60%;
-}
-#menu .hm-nut,
-#menu .hm-nut:hover,
-#menu .hm-nut:active {
-  box-shadow: none;
-  transform: none;
-  filter: none;
-  border-radius: 0;
-  background-image: none;
-  margin-top: 0;
-  margin-bottom: 0;
-}
-#menu .hm-nut { background-color: transparent; }
-#menu .hm-nut:hover { background-color: #163a5b; }
-.hm-nut .anh-menu { width: 30px; height: 30px; flex-shrink: 0; border-width: 1px; }
-.hm-chao { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: bold; }
-.hm-gach { font-size: 24px; line-height: 1; }
-#menu .hm-ngan {
-  display: block; position: absolute; right: 0; top: 100%; z-index: 50;
-  min-width: 210px; margin: 0; padding: 4px 0; list-style: none;
-  background: #ffffff; border-radius: 0 0 8px 8px;
-  box-shadow: 0 8px 20px rgba(20, 30, 70, 0.3);
-}
-#menu .hm-ngan[hidden] { display: none; }
-#menu .hm-ngan li { display: block; float: none; margin: 0; }
-#menu .hm-ngan a { display: block; padding: 10px 18px; color: #1f4e79; background: transparent; font-weight: bold; }
-#menu .hm-ngan a:hover, #menu .hm-ngan a.active { background: #eef2f6; text-decoration: none; }
-.dang-nhap-mxh { margin-top: 16px; padding-top: 10px; border-top: 1px solid #c9d1d9; }
-
-/* Ảnh đại diện */
-.anh-dai-dien { width: 40px; height: 40px; border-radius: 50%; object-fit: cover;
-  vertical-align: middle; border: 2px solid #ffffff; box-shadow: 0 1px 4px rgba(0,0,0,0.3); background: #c9d1d9; }
-.anh-lon { width: 128px; height: 128px; border-radius: 50%; object-fit: cover; border: 2px solid #c9d1d9; background: #c9d1d9; }
-
-/* ----- Trang xem đề ----- */
-a.nut.phu {
-  background: linear-gradient(#ffffff, #e8eef5);
-  color: #1f4e79;
-  box-shadow: 0 4px 0 #aebccb, 0 6px 10px rgba(20, 30, 70, 0.18);
-}
-a.nut.phu:active { box-shadow: 0 1px 0 #aebccb, 0 2px 4px rgba(20, 30, 70, 0.2); }
-.thanh-cong-cu-xem {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: center;
-  margin: 4px 0 16px;
-}
-.khung-pdf {
-  display: block;
-  width: 100%;
-  height: 82vh;
-  min-height: 520px;
-  border: 1px solid #c4c9cf;
-  border-radius: 8px;
-  background: #2b2a2f;
-}
-.khung-docx {
-  max-height: 85vh;
-  overflow: auto;
-  border: 1px solid #c4c9cf;
-  border-radius: 8px;
-  background: #e9edf1;
-}
-.khung-docx .docx-wrapper { background: transparent; padding: 16px 12px 0; }
 /* =========================================
-   CHUYỂN TOÀN BỘ NÚT SANG 2D, THANH SÁNG & HIỆU ỨNG HOVER
+   NÚT VIÊN THUỐC 2D SÁNG (DỄ CHỈNH SỬA)
    ========================================= */
 
-/* 1. Nút chính (mặc định: button, input[type="submit"], link làm bài...) */
-button:not(.menu-btn):not(#menu-btn):not(.nut-menu),
-input[type="submit"],
-input[type="button"],
-a.btn,
-.btn,
-.nut,
-input[type="file"]::file-selector-button {
-  background: #3b82f6 !important;        /* Xanh dương sáng, thanh lịch */
-  color: #ffffff !important;
-  border: none !important;               /* Bỏ viền */
-  border-radius: 8px !important;         /* Bo tròn mềm mại */
-  box-shadow: none !important;           /* Xóa bỏ hoàn toàn đổ bóng 3D */
-  transform: none !important;            /* Không bị lún/nảy kiểu 3D */
-  font-weight: 500;
-  padding: 10px 18px;
-  cursor: pointer;
-  transition: background-color 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease !important;
-}
-
-/* Hiệu ứng khi rê chuột vào: Sáng lên + tỏa ánh sáng dịu (glow) */
-button:not(.menu-btn):not(#menu-btn):not(.nut-menu):hover,
-input[type="submit"]:hover,
-input[type="button"]:hover,
-a.btn:hover,
-.btn:hover,
-.nut:hover,
-input[type="file"]::file-selector-button:hover {
-  background: #60a5fa !important;        /* Sáng màu hơn */
-  filter: brightness(1.06);
-  box-shadow: 0 0 12px rgba(59, 130, 246, 0.45) !important; /* Hiệu ứng sáng dịu */
-  transform: none !important;
-}
-
-/* Khi bấm giữ: hơi dịu xuống một chút thay vì lún 3D */
-button:not(.menu-btn):not(#menu-btn):not(.nut-menu):active,
-input[type="submit"]:active,
-input[type="button"]:active,
-a.btn:active,
-.btn:active,
-.nut:active,
-input[type="file"]::file-selector-button:active {
-  background: #2563eb !important;
-  filter: brightness(0.98);
-  transform: none !important;
-  box-shadow: none !important;
-}
-
-/* 2. Nút phụ (thường là trắng/xanh nhạt) */
-.btn-phu,
-.btn-secondary,
-button.secondary,
-a.btn-phu {
-  background: #eff6ff !important;        /* Xanh da trời rất nhạt */
-  color: #2563eb !important;
-  border: 1px solid #bfdbfe !important;  /* Viền mảnh thanh thoát */
-  box-shadow: none !important;
-}
-
-.btn-phu:hover,
-.btn-secondary:hover,
-button.secondary:hover,
-a.btn-phu:hover {
-  background: #dbeafe !important;
-  box-shadow: 0 0 10px rgba(96, 165, 250, 0.35) !important;
-}
-
-/* 3. Nút xóa / nguy hiểm (đỏ hồng san hô sáng) */
-.btn-xoa,
-.btn-danger,
-button.danger,
-.nut-xoa {
-  background: #f87171 !important;        /* Đỏ sáng nhẹ nhàng, không gắt */
-  color: #ffffff !important;
-  box-shadow: none !important;
-}
-
-.btn-xoa:hover,
-.btn-danger:hover,
-button.danger:hover,
-.nut-xoa:hover {
-  background: #fb7185 !important;        /* Sáng lên kiểu hồng san hô */
-  box-shadow: 0 0 12px rgba(248, 113, 113, 0.45) !important;
-}
-
-/* 4. Nút bị vô hiệu hóa (disabled) */
-button:disabled,
-input[type="submit"]:disabled,
-input[type="button"]:disabled {
-  background: #cbd5e1 !important;
-  color: #64748b !important;
-  box-shadow: none !important;
-  cursor: not-allowed !important;
-  filter: none !important;
-}
-/* =========================================
-   KIỂU NÚT VIÊN THUỐC 2D SÁNG (GIỐNG ẢNH MẪU)
-   ========================================= */
-
-/* 1. Trạng thái bình thường: Nền trắng, viền xám nhạt, chữ xanh xám in hoa */
-button:not(.menu-btn):not(#menu-btn):not(.nut-menu),
-input[type="submit"],
-input[type="button"],
-a.btn,
-.btn,
-.nut,
-input[type="file"]::file-selector-button {
-  background: #ffffff !important;
-  color: #475569 !important;
-  border: 2px solid #e2e8f0 !important;
-  border-radius: 999px !important;          /* Bo tròn kiểu viên thuốc */
-  box-shadow: 0 2px 0 #e2e8f0 !important;   /* Gờ đáy cực mảnh giống ảnh */
+/* 1. Trạng thái mặc định */
+:is(
+  button:not(.menu-btn):not(#menu-btn):not(.nut-menu),
+  input[type="submit"],
+  input[type="button"],
+  a.btn,
+  .btn,
+  .nut,
+  input[type="file"]::file-selector-button
+) {
+  background: #ffffff !important;        /* Nền trắng */
+  color: #475569 !important;             /* Màu chữ xanh xám */
+  border: 2px solid #e2e8f0 !important;  /* Viền xám nhạt */
+  border-radius: 999px !important;       /* Bo tròn viên thuốc */
+  box-shadow: 0 2px 0 #e2e8f0 !important;/* Gờ đáy mảnh */
   transform: none !important;
   font-size: 13px !important;
   font-weight: 700 !important;
-  letter-spacing: 0.04em !important;    /* Chữ in hoa */
-  padding: 8px 20px !important;
+  letter-spacing: 0.04em !important;
+  padding: 8px 20px !important;          /* Khoảng cách lề trong */
   cursor: pointer;
-  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease !important;
+  transition: all 0.18s ease !important;
 }
 
-/* 2. Khi rê chuột vào (Hover): Sáng nền xanh xám nhạt giống nút "YÊU THÍCH" ở ảnh 2 */
-button:not(.menu-btn):not(#menu-btn):not(.nut-menu):hover,
-input[type="submit"]:hover,
-input[type="button"]:hover,
-a.btn:hover,
-.btn:hover,
-.nut:hover,
-input[type="file"]::file-selector-button:hover {
-  background: #f1f5f9 !important;
-  border-color: #cbd5e1 !important;
-  color: #1e2952 !important;
+/* 2. Khi rê chuột vào (Hover) */
+:is(
+  button:not(.menu-btn):not(#menu-btn):not(.nut-menu),
+  input[type="submit"],
+  input[type="button"],
+  a.btn,
+  .btn,
+  .nut,
+  input[type="file"]::file-selector-button
+):hover {
+  background: #f1f5f9 !important;        /* Nền sáng xám xanh */
+  border-color: #cbd5e1 !important;      /* Viền đậm hơn nhẹ */
+  color: #1e2952 !important;             /* Chữ xanh đen */
   box-shadow: 0 2px 0 #cbd5e1 !important;
-  transform: none !important;
 }
 
-/* 3. Khi bấm giữ hoặc đang được chọn (Active): Viền xanh đen đậm giống nút "TẤT CẢ" */
-button:not(.menu-btn):not(#menu-btn):not(.nut-menu):active,
-button.active,
-button.dang-chon,
-.btn.active,
-.tab.active,
-input[type="submit"]:active,
-input[type="button"]:active,
-a.btn:active,
-.btn:active,
-.nut:active,
-input[type="file"]::file-selector-button:active {
-  background: #eceef4 !important;
-  color: #1e2952 !important;
-  border: 2px solid #1e2952 !important;
+/* 3. Khi bấm giữ hoặc đang được chọn (Active) */
+:is(
+  button:not(.menu-btn):not(#menu-btn):not(.nut-menu),
+  input[type="submit"],
+  input[type="button"],
+  a.btn,
+  .btn,
+  .nut,
+  input[type="file"]::file-selector-button
+):active,
+:is(button, .btn, .tab).active,
+button.dang-chon {
+  background: #eceef4 !important;        /* Nền xám tím nhạt */
+  color: #1e2952 !important;             /* Chữ xanh đen đậm */
+  border-color: #1e2952 !important;      /* Viền xanh đen đậm */
   box-shadow: 0 2px 0 #cbd5e1 !important;
-  transform: none !important;
 }
 
-/* 4. Nút bị khóa (Disabled) */
-button:disabled,
-input[type="submit"]:disabled,
-input[type="button"]:disabled {
+/* 4. Khi nút bị khóa (Disabled) */
+:is(button, input[type="submit"], input[type="button"]):disabled {
   background: #f8fafc !important;
   color: #94a3b8 !important;
   border-color: #e2e8f0 !important;
   box-shadow: none !important;
   cursor: not-allowed !important;
+}
+/* Khôi phục lại nút/thanh chào user + menu ☰ như cũ */
+#menu-toggle,
+.menu-toggle,
+.user-menu-btn,
+.nut-user,
+.thanh-user button,
+nav button,
+header button {
+  background: transparent !important;
+  color: inherit !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  letter-spacing: normal !important;
+  transform: none !important;
 }
