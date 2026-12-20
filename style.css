@@ -517,7 +517,7 @@ input[type="file"]::file-selector-button:hover {
 }
 /* Tách riêng trang Duyệt đề (#bang-de) để không đè lên Kho đề */
 .thao-tac a.nut[href*="lam-bai"] {
-  background: #ffffff !important;
+  background: #d9f99d !important;
   color: #475569 !important;
   border-color: #e2e8f0 !important;
   box-shadow: 0 2px 0 #e2e8f0 !important;
