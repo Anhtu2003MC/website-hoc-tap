@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng ký tài khoản - Công pháp cấp 3</title>
+  <link rel="stylesheet" href="style_2.css">
+</head>
+<body>
+  <nav id="menu">
+    <div class="wrap">
+      <ul>
+        <li><a href="index.html">Trang chủ</a></li>
+        <li><a href="kho-de.html">Kho đề</a></li>
+        <li><a href="dang-de.html">Đăng đề</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <div class="box login-box">
+      <h2>Đăng ký tài khoản</h2>
+      <form id="form-dang-ky">
+        <label for="dk-ten">Tên hiển thị</label>
+        <input type="text" id="dk-ten" name="ten" placeholder="Nhập tên hiển thị..." required>
+
+        <label for="dk-email">Email</label>
+        <input type="email" id="dk-email" name="email" placeholder="Nhập email..." required>
+
+        <label for="dk-matkhau">Mật khẩu</label>
+        <input type="password" id="dk-matkhau" name="password" placeholder="Nhập mật khẩu..." required>
+
+        <label for="dk-ngaysinh">Ngày sinh</label>
+        <input type="date" id="dk-ngaysinh" name="ngaysinh" required>
+
+        <button type="submit">Đăng ký</button>
+        <p id="dk-thongbao" class="error"></p>
+      </form>
+      <p class="small">Đã có tài khoản? <a href="index.html#khung-dang-nhap-nhanh">Đăng nhập</a></p>
+    </div>
+  </main>
+
+  <script src="phien.js"></script>
+</body>
+</html>
