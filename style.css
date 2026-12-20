@@ -1,12 +1,14 @@
 /* ===== Công pháp cấp 3 - phong cách cổ điển 2010-2016 ===== */
-@import url("https://fonts.googleapis.com/css2?family=Sedgwick+Ave+Display&family=Story+Script&display=swap");
+/* 1. Tải phông Story Script từ Google Fonts */
+@import url("https://fonts.googleapis.com/css2?family=Story+Script&display=swap");
 * { box-sizing: border-box; }
 
+/* 2. Áp dụng cho toàn bộ trang */
 body {
   margin: 0;
   background: #dfe8f2 url("nen-body.gif") center / cover fixed no-repeat;
   color: #222222;
-  font-family: "Sedgwick Ave Display", cursive;
+  font-family: "Story Script", sans-serif;
   font-weight: 400;
   font-style: normal;
   font-size: 14px;
