@@ -449,3 +449,22 @@ button.dang-chon {
   box-shadow: none !important;
   cursor: not-allowed !important;
 }
+/* Tùy chỉnh riêng nút Chọn tệp */
+input[type="file"]::file-selector-button {
+  background: #eff6ff !important;        /* Nền xanh nhạt */
+  color: #1f4e79 !important;             /* Chữ xanh đậm */
+  border: 1.5px solid #93c5fd !important;/* Viền xanh dương mảnh */
+  border-radius: 8px !important;         /* Bo góc nhẹ (hoặc 999px nếu muốn tròn) */
+  box-shadow: none !important;
+  padding: 6px 14px !important;
+  margin-right: 12px !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+  transition: all 0.18s ease !important;
+}
+
+input[type="file"]::file-selector-button:hover {
+  background: #dbeafe !important;
+  border-color: #3b82f6 !important;
+}
