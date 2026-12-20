@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tool - Công pháp cấp 3</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .tool-card {
+      background: #f8fafb;
+      border: 1px solid #d5dbe1;
+      border-radius: 6px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .tool-card h3 {
+      margin: 0 0 4px;
+      font-size: 15px;
+      color: #1f4e79;
+    }
+    .tool-card p {
+      margin: 0;
+      font-size: 13px;
+      color: #555555;
+    }
+    .tool-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .tool-actions a.nut {
+      padding: 6px 14px;
+      font-size: 13px;
+    }
+    .tool-actions .mo-tab-moi {
+      font-size: 12px;
+      color: #1a5fa8;
+    }
+    .tool-empty {
+      padding: 16px;
+      text-align: center;
+      color: #555555;
+      border: 1px dashed #c9d1d9;
+      border-radius: 6px;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="menu">
+    <div class="wrap">
+      <ul>
+        <li id="menu-dang-nhap"><a href="dangnhap.html">Đăng nhập</a></li>
+        <li><a href="index.html">Trang chủ</a></li>
+        <li><a href="kho-de.html">Kho đề</a></li>
+        <li><a href="dang-de.html">Đăng đề</a></li>
+        <li><a href="bxh.html">Bảng xếp hạng</a></li>
+        <li><a href="ai-gioi-hon.html">Ai giỏi hơn?</a></li>
+        <li><a href="lich-su.html">Lịch sử làm bài</a></li>
+        <li><a href="vi.html">Ví xu</a></li>
+        <li><a href="tool.html" class="active">Tool</a></li>
+        <li><a href="admin.html">Duyệt đề</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="box" style="margin-top:16px">
+      <h2>Kho công cụ (Tools)</h2>
+      <p class="small">Các tệp công cụ được lưu trong thư mục <code>tools/</code>. Chọn một công cụ bên dưới để sử dụng.</p>
+
+      <div class="search" style="margin-top:10px">
+        <input type="search" id="tim-tool" placeholder="Tìm tên hoặc mô tả công cụ...">
+      </div>
+
+      <div id="danh-sach-tool" class="tool-grid"></div>
+      <div id="khong-co-tool" class="tool-empty" style="display:none">Không tìm thấy công cụ nào phù hợp.</div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="phien.js"></script>
+  <script>
+    // Đường dẫn thư mục chứa các file tool .html
+    const THU_MUC_TOOLS = "tools/";
+
+    // Khai báo danh sách các file .html nằm trong thư mục tools/
+    // Khi thêm file mới vào tools/, chỉ cần thêm 1 dòng vào mảng dưới đây.
+    const DANH_SACH_TOOLS = [
+      {
+        ten: "Ví dụ Tool 1",
+        file: "tool-1.html",
+        moTa: "Thay tên file và mô tả bằng công cụ thực tế của bạn."
+      },
+      {
+        ten: "Ví dụ Tool 2",
+        file: "tool-2.html",
+        moTa: "Mở trực tiếp hoặc mở ở tab mới."
+      }
+    ];
+
+    const oTim = document.getElementById("tim-tool");
+    const khung = document.getElementById("danh-sach-tool");
+    const trong = document.getElementById("khong-co-tool");
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function veDanhSach(tuKhoa) {
+      const q = (tuKhoa || "").trim().toLowerCase();
+      const loc = DANH_SACH_TOOLS.filter((t) => {
+        if (!q) return true;
+        return (t.ten + " " + t.moTa + " " + t.file).toLowerCase().includes(q);
+      });
+
+      if (!loc.length) {
+        khung.innerHTML = "";
+        trong.style.display = "";
+        return;
+      }
+
+      trong.style.display = "none";
+      khung.innerHTML = loc.map((t) => {
+        const href = THU_MUC_TOOLS + encodeURIComponent(t.file);
+        return `
+          <div class="tool-card">
+            <div>
+              <h3>${esc(t.ten)}</h3>
+              <p>${esc(t.moTa)}</p>
+            </div>
+            <div class="tool-actions">
+              <a class="nut" href="${href}">Mở tool</a>
+              <a class="mo-tab-moi" href="${href}" target="_blank" rel="noopener">Mở tab mới ↗</a>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    oTim.addEventListener("input", () => veDanhSach(oTim.value));
+    veDanhSach("");
+  </script>
+
+</body>
+</html>
