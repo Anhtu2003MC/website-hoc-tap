@@ -1,0 +1,28 @@
+html {
+  height: 100%;
+  background: linear-gradient(
+    to bottom,
+    hsl(200, 60%, 97%),
+    hsl(205, 55%, 88%),
+    hsl(208, 50%, 72%),
+    hsl(212, 45%, 50%)
+  );
+}
+
+body {
+  min-height: 100%;
+  min-height: 100svh;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  color: hsl(218, 50%, 28%);
+  font-family: 'Henny Penny', cursive;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(2rem, 10vw, 6rem);
+  font-weight: 400;
+  line-height: 1.2;
+  text-align: center;
+}

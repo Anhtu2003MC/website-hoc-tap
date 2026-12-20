@@ -1,0 +1,2260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Spot the Dalmatian — Vintage Torn-Paper Collage</title>
+
+  <!-- Tailwind CSS for responsive layout & utility styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Mid-Century Geometric Sans (Jost) + Clean UI Sans (Inter) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Jost:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- GSAP for expressive character animation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+  <!-- Matter.js for 2D rigid-body snow scraps & snowball physics -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+
+  <!-- Tone.js for procedural paper foley & chainmail rattle -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & MID-CENTURY STORYBOOK PALETTE
+       ========================================================================= */
+    :root {
+      --sky-top: #182b45;
+      --sky-mid: #2e4c70;
+      --sky-low: #6d8eab;
+      --paper-cream: #fcf8ec;
+      --paper-snow-1: #eef4f8;
+      --paper-snow-2: #dfeaf2;
+      --paper-snow-3: #f9fbfd;
+      --collar-red: #d63b35;
+      --collar-red-dark: #a62621;
+      --brass: #e8b949;
+      --charcoal: #1b1f26;
+      --wind-angle: 8deg;
+      --wind-drift: 45px;
+      --snow-speed: 1;
+      --blizzard-fog: 0;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--sky-top);
+      color: var(--charcoal);
+    }
+
+    .font-midcentury {
+      font-family: 'Jost', 'Inter', system-ui, sans-serif;
+    }
+
+    /* =========================================================================
+       SCENE CONTAINER & TACTILE PAPER GRAIN OVERLAY
+       ========================================================================= */
+    #scene {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: linear-gradient(
+        180deg,
+        var(--sky-top) 0%,
+        var(--sky-mid) 48%,
+        var(--sky-low) 82%,
+        #b8ccdc 100%
+      );
+      cursor: crosshair;
+    }
+
+    /* Subtle winter blizzard haze overlay controlled by intensity slider */
+    #blizzard-haze {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 40%, rgba(235, 245, 255, 0.08), rgba(220, 234, 248, 0.55));
+      opacity: var(--blizzard-fog);
+      transition: opacity 0.6s ease;
+      z-index: 26;
+    }
+
+    /* Vintage cardstock grain & vignette overlay across the entire viewport */
+    #paper-grain {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 45;
+      opacity: 0.22;
+      mix-blend-mode: multiply;
+      filter: url(#grain-texture);
+    }
+
+    #paper-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 46;
+      box-shadow: inset 0 0 90px rgba(12, 22, 38, 0.42);
+    }
+
+    /* =========================================================================
+       2026 MODERN CSS SHOWCASE: sibling-index() & sibling-count()
+       Staggers depth, opacity, and wind sway across paper evergreen trees.
+       ========================================================================= */
+    .paper-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .torn-tree {
+      --idx: var(--i, 1);
+      --cnt: var(--n, 6);
+      transform-box: fill-box;
+      transform-origin: bottom center;
+      filter: drop-shadow(0 6px 8px rgba(15, 28, 46, 0.25));
+      animation: treeSway calc(4.5s + (var(--idx) * 0.4s)) ease-in-out infinite alternate;
+    }
+
+    @supports (z-index: sibling-index()) {
+      .torn-tree {
+        --idx: sibling-index();
+        --cnt: sibling-count();
+        opacity: calc(0.75 + (sibling-index() / sibling-count()) * 0.25);
+      }
+    }
+
+    @keyframes treeSway {
+      0% { transform: rotate(calc(var(--wind-angle) * 0.06)); }
+      100% { transform: rotate(calc(var(--wind-angle) * 0.28)); }
+    }
+
+    /* =========================================================================
+       2026 MODERN CSS SHOWCASE: CSS random() SNOWFALL
+       ========================================================================= */
+    #snow-layer-back {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 12;
+      overflow: hidden;
+    }
+
+    #snow-layer-front {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 25;
+      overflow: hidden;
+    }
+
+    .css-flake {
+      position: absolute;
+      top: -28px;
+      left: var(--rx, 50%);
+      width: var(--rsize, 10px);
+      height: var(--rsize, 10px);
+      background: var(--paper-snow-3);
+      clip-path: polygon(
+        18% 4%, 52% 0%, 84% 12%, 100% 44%,
+        88% 82%, 56% 100%, 16% 90%, 0% 54%
+      );
+      box-shadow: 0 2px 4px rgba(14, 28, 48, 0.22);
+      opacity: var(--ropacity, 0.92);
+      will-change: transform;
+      animation: paperSnowfall calc(var(--rdur, 9s) / var(--snow-speed)) linear var(--rdel, 0s) infinite;
+    }
+
+    @supports (left: random(0%, 100%)) {
+      .css-flake {
+        left: random(0%, 100%);
+        width: random(6px, 16px);
+        height: random(6px, 16px);
+        animation-duration: calc(random(5s, 13s) / var(--snow-speed));
+        animation-delay: random(-13s, 0s);
+      }
+    }
+
+    @keyframes paperSnowfall {
+      0% {
+        transform: translate3d(0, -30px, 0) rotate(0deg) scale(1);
+      }
+      50% {
+        transform: translate3d(calc(var(--wind-drift) * 0.55 + var(--rwobble, 14px)), 52vh, 0) rotate(calc(var(--rrot, 180deg) * 0.5)) scale(0.96);
+      }
+      100% {
+        transform: translate3d(calc(var(--wind-drift) * 1.15 - var(--rwobble, 14px)), 108vh, 0) rotate(var(--rrot, 180deg)) scale(1);
+      }
+    }
+
+    /* Targeted falling snowflakes that drift down and land directly on Dodie's spots */
+    .targeted-flake {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 18px;
+      height: 18px;
+      background: #ffffff;
+      clip-path: polygon(
+        18% 4%, 52% 0%, 84% 12%, 100% 44%,
+        88% 82%, 56% 100%, 16% 90%, 0% 54%
+      );
+      filter: drop-shadow(0 3px 5px rgba(14, 28, 48, 0.28));
+      pointer-events: none;
+      will-change: transform, opacity;
+      z-index: 25;
+    }
+
+    /* =========================================================================
+       MATTER.JS PHYSICS CANVAS
+       ========================================================================= */
+    #physics-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 22;
+      pointer-events: none;
+    }
+
+    /* =========================================================================
+       DALMATIAN INTERACTIVE STAGE & EXACT SNOW-SPOT OVERLAYS
+       ========================================================================= */
+    #dalmatian-stage {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      pointer-events: none;
+      padding-bottom: clamp(64px, 11vh, 132px);
+    }
+
+    #dalmatian-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    #dalmatian-svg {
+      width: min(84vw, 440px);
+      height: auto;
+      max-height: 58vh;
+      overflow: visible;
+      pointer-events: auto;
+      cursor: pointer;
+      filter: drop-shadow(0 14px 16px rgba(17, 34, 56, 0.28));
+      transition: filter 0.25s ease;
+    }
+
+    #dalmatian-svg:hover {
+      filter: drop-shadow(0 16px 20px rgba(17, 34, 56, 0.38));
+    }
+
+    /* Subtle cold shiver when Dodie gets snowy/buried */
+    @keyframes chillyShiver {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-1.4px); }
+      75% { transform: translateX(1.4px); }
+    }
+    #dalmatian-svg.is-chilly {
+      animation: chillyShiver 0.14s ease-in-out infinite;
+    }
+
+    /* =========================================================================
+       2026 CSS SHOWCASE: PILED SNOWFLAKE DRIFT (random() + sibling-index())
+       ========================================================================= */
+    #snow-pile-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: visible;
+      z-index: 5;
+    }
+
+    .pile-flake {
+      --p-idx: var(--i, 1);
+      --p-cnt: var(--n, 160);
+      --p-t: calc((var(--p-idx) - 1) / max(1, var(--p-cnt) - 1));
+      position: absolute;
+      left: var(--px, 50%);
+      bottom: var(--py, 15%);
+      width: var(--psize, 16px);
+      height: var(--psize, 16px);
+      background: var(--pcolor, #f8fbfd);
+      filter: drop-shadow(0 2px 2px rgba(17, 34, 56, 0.22));
+      opacity: 0;
+      will-change: transform, opacity;
+      transform: translate3d(
+        calc(-50% + var(--pjx, 0px)),
+        calc(-46px + var(--pjy, 0px)),
+        0
+      ) rotate(calc(var(--prot, 0deg) - 45deg)) scale(0.25);
+      transition:
+        transform 0.55s cubic-bezier(0.22, 1.35, 0.45, 1),
+        opacity 0.28s ease;
+    }
+
+    .pile-flake:nth-child(4n + 1) {
+      clip-path: polygon(
+        50% 0%, 62% 28%, 93% 25%, 74% 50%,
+        93% 75%, 62% 72%, 50% 100%, 38% 72%,
+        7% 75%, 26% 50%, 7% 25%, 38% 28%
+      );
+    }
+    .pile-flake:nth-child(4n + 2) {
+      clip-path: polygon(
+        20% 5%, 52% 0%, 84% 12%, 100% 45%,
+        86% 84%, 54% 100%, 16% 88%, 0% 52%
+      );
+    }
+    .pile-flake:nth-child(4n + 3) {
+      clip-path: polygon(
+        50% 0%, 64% 34%, 100% 50%, 64% 66%,
+        50% 100%, 36% 66%, 0% 50%, 36% 34%
+      );
+    }
+    .pile-flake:nth-child(4n + 4) {
+      clip-path: polygon(
+        50% 2%, 68% 18%, 94% 18%, 82% 46%,
+        96% 72%, 68% 76%, 50% 98%, 32% 76%,
+        4% 72%, 18% 46%, 6% 18%, 32% 18%
+      );
+    }
+
+    @supports (z-index: sibling-index()) {
+      .pile-flake {
+        --p-idx: sibling-index();
+        --p-cnt: sibling-count();
+        z-index: sibling-index();
+        transition-delay: calc(mod(sibling-index(), 12) * 18ms);
+      }
+    }
+
+    @supports (rotate: random(-180deg, 180deg)) {
+      .pile-flake {
+        width: random(11px, 23px);
+        height: random(11px, 23px);
+        --prot: random(-180deg, 180deg);
+        --pjx: random(-9px, 9px);
+        --pjy: random(-6px, 6px);
+      }
+    }
+
+    .pile-flake.is-landed {
+      opacity: 1;
+      transform: translate3d(
+        calc(-50% + var(--pjx, 0px)),
+        var(--pjy, 0px),
+        0
+      ) rotate(var(--prot, 0deg)) scale(1);
+    }
+
+    .spot-group {
+      cursor: pointer;
+    }
+
+    /* Rock-solid local center scaling using transform-box: fill-box */
+    .spot-snow {
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: center;
+      transform: scale(0.05);
+      pointer-events: none;
+      transition:
+        transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+        opacity 0.28s ease;
+    }
+
+    .spot-group.is-covered .spot-snow {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Mid-century twinkling atomic starbursts */
+    @keyframes starburstTwinkle {
+      0%, 100% { opacity: 0.48; transform: scale(0.86) rotate(0deg); }
+      50% { opacity: 1; transform: scale(1.16) rotate(10deg); }
+    }
+    .starburst {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: starburstTwinkle 3.2s ease-in-out infinite;
+    }
+    .starburst:nth-child(even) {
+      animation-duration: 4.1s;
+      animation-delay: -1.4s;
+    }
+
+    /* Floating dog-sound bubble above Dalmatian */
+    #dog-bubble {
+      position: absolute;
+      bottom: calc(clamp(64px, 11vh, 132px) + min(52vh, 360px));
+      left: 50%;
+      transform: translateX(-50%) translateY(8px);
+      z-index: 30;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #dog-bubble.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* =========================================================================
+       MID-CENTURY MODERN PRINT UI CONTROLS
+       ========================================================================= */
+    .mcm-panel {
+      background: #faf6ec;
+      border: 2px solid var(--charcoal);
+      box-shadow: 4px 4px 0 rgba(27, 31, 38, 0.92);
+      position: relative;
+    }
+
+    .mcm-pill {
+      background: #faf6ec;
+      border: 2px solid var(--charcoal);
+      box-shadow: 3px 3px 0 rgba(27, 31, 38, 0.92);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+    }
+
+    .mcm-pill:hover {
+      background: #fffdf7;
+    }
+
+    .mcm-pill:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 rgba(27, 31, 38, 0.92);
+    }
+
+    .mcm-btn-red {
+      background: var(--collar-red);
+      color: #fffdf7;
+      border: 2px solid var(--charcoal);
+      box-shadow: 3px 3px 0 var(--charcoal);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+    }
+
+    .mcm-btn-red:hover {
+      filter: brightness(1.06);
+    }
+
+    .mcm-btn-red:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--charcoal);
+    }
+
+    .mcm-btn-gold {
+      background: var(--brass);
+      color: var(--charcoal);
+      border: 2px solid var(--charcoal);
+      box-shadow: 3px 3px 0 var(--charcoal);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+    }
+
+    .mcm-btn-gold:hover {
+      filter: brightness(1.04);
+    }
+
+    .mcm-btn-gold:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--charcoal);
+    }
+
+    input[type="range"].snow-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #e2dac8;
+      border: 1.5px solid var(--charcoal);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].snow-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 3px;
+      transform: rotate(45deg);
+      background: var(--collar-red);
+      border: 2px solid var(--charcoal);
+      box-shadow: 1px 1px 0 var(--charcoal);
+      cursor: grab;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"].snow-slider::-webkit-slider-thumb:hover {
+      transform: rotate(45deg) scale(1.12);
+    }
+
+    input[type="range"].snow-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 3px;
+      transform: rotate(45deg);
+      background: var(--collar-red);
+      border: 2px solid var(--charcoal);
+      box-shadow: 1px 1px 0 var(--charcoal);
+      cursor: grab;
+    }
+
+    @keyframes gentlePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+    .pulse-hint {
+      animation: gentlePulse 1.4s ease-in-out infinite;
+    }
+
+    /* Collapsible mid-century controls menu (starts closed) */
+    #controls-menu {
+      transform-origin: top right;
+      transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.2s ease;
+    }
+
+    #controls-menu.is-closed {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.95);
+      visibility: hidden;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================================
+       SHARED SVG FILTERS (Torn Paper Edges, Paper Stack Shadows & Grain)
+       ========================================================================= -->
+  <svg width="0" height="0" style="position:absolute;" aria-hidden="true">
+    <defs>
+      <filter id="torn-edge" x="-8%" y="-8%" width="116%" height="116%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="4" seed="7" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="6.5" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+
+      <filter id="torn-edge-fine" x="-15%" y="-15%" width="130%" height="130%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.055" numOctaves="3" seed="14" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="2.2" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+
+      <!-- Subtle physical shadow between layered origami / cut-paper pieces -->
+      <filter id="paper-cut-shadow" x="-18%" y="-18%" width="136%" height="136%">
+        <feDropShadow dx="1.5" dy="2.5" stdDeviation="1.8" flood-color="#132236" flood-opacity="0.18" />
+      </filter>
+
+      <filter id="grain-texture" x="0%" y="0%" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" result="grain" />
+        <feColorMatrix type="saturate" values="0" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- =========================================================================
+       MAIN INTERACTIVE WINTER COLLAGE SCENE
+       ========================================================================= -->
+  <main id="scene" aria-label="Spot the Dalmatian interactive winter paper collage">
+
+    <!-- 1. SKY ELEMENTS: Mid-Century Spiky Atomic Starbursts, Moon & Cloud Bands -->
+    <svg class="paper-layer" style="z-index: 2;" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g stroke="#fcf4dc" stroke-linecap="round" fill="none">
+        <g class="starburst" transform="translate(195, 125)">
+          <line x1="0" y1="-28" x2="0" y2="28" stroke-width="2.4" />
+          <line x1="-18" y1="0" x2="18" y2="0" stroke-width="2" />
+          <line x1="-13" y1="-15" x2="13" y2="15" stroke-width="1.6" />
+          <line x1="13" y1="-15" x2="-13" y2="15" stroke-width="1.6" />
+          <circle cx="0" cy="0" r="2.5" fill="#fcf4dc" stroke="none" />
+        </g>
+        <g class="starburst" transform="translate(365, 86)">
+          <line x1="0" y1="-18" x2="0" y2="18" stroke-width="2" />
+          <line x1="-12" y1="0" x2="12" y2="0" stroke-width="1.6" />
+          <line x1="-8" y1="-10" x2="8" y2="10" stroke-width="1.3" />
+          <line x1="8" y1="-10" x2="-8" y2="10" stroke-width="1.3" />
+        </g>
+        <g class="starburst" transform="translate(530, 148)">
+          <line x1="0" y1="-24" x2="0" y2="24" stroke-width="2.2" />
+          <line x1="-15" y1="0" x2="15" y2="0" stroke-width="1.8" />
+          <line x1="-10" y1="-12" x2="10" y2="12" stroke-width="1.4" />
+          <line x1="10" y1="-12" x2="-10" y2="12" stroke-width="1.4" />
+        </g>
+        <g class="starburst" transform="translate(885, 96)">
+          <line x1="0" y1="-26" x2="0" y2="26" stroke-width="2.2" />
+          <line x1="-16" y1="0" x2="16" y2="0" stroke-width="1.8" />
+          <line x1="-11" y1="-13" x2="11" y2="13" stroke-width="1.4" />
+          <line x1="11" y1="-13" x2="-11" y2="13" stroke-width="1.4" />
+        </g>
+        <g class="starburst" transform="translate(1032, 168)">
+          <line x1="0" y1="-18" x2="0" y2="18" stroke-width="2" />
+          <line x1="-12" y1="0" x2="12" y2="0" stroke-width="1.6" />
+          <line x1="-9" y1="-10" x2="9" y2="10" stroke-width="1.3" />
+          <line x1="9" y1="-10" x2="-9" y2="10" stroke-width="1.3" />
+        </g>
+        <g class="starburst" transform="translate(1315, 118)">
+          <line x1="0" y1="-24" x2="0" y2="24" stroke-width="2.2" />
+          <line x1="-15" y1="0" x2="15" y2="0" stroke-width="1.8" />
+          <line x1="-10" y1="-12" x2="10" y2="12" stroke-width="1.4" />
+          <line x1="10" y1="-12" x2="-10" y2="12" stroke-width="1.4" />
+        </g>
+        <circle cx="670" cy="70" r="2.2" fill="#fcf4dc" stroke="none" opacity="0.7" />
+        <circle cx="265" cy="175" r="1.8" fill="#fcf4dc" stroke="none" opacity="0.6" />
+        <circle cx="965" cy="128" r="2" fill="#fcf4dc" stroke="none" opacity="0.65" />
+      </g>
+
+      <!-- Torn cream-paper winter moon -->
+      <g filter="url(#torn-edge-fine)" style="filter: url(#torn-edge-fine) drop-shadow(0 0 28px rgba(252, 245, 220, 0.35));">
+        <circle cx="1160" cy="165" r="56" fill="#fcf4dc" />
+        <circle cx="1142" cy="152" r="10" fill="#efe4c4" opacity="0.55" />
+        <circle cx="1182" cy="184" r="14" fill="#efe4c4" opacity="0.45" />
+      </g>
+
+      <!-- Distant torn-paper cloud bands -->
+      <g filter="url(#torn-edge)" opacity="0.28">
+        <path d="M-40,260 Q180,210 420,255 T920,245 T1490,265 L1490,340 L-40,340 Z" fill="#c7d9e8" />
+      </g>
+    </svg>
+
+    <!-- 2. DISTANT HILLS & EVERGREEN TREES -->
+    <svg class="paper-layer" style="z-index: 6;" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <path
+        d="M-60,640 Q260,515 620,605 T1500,565 L1500,920 L-60,920 Z"
+        fill="#cbdbe8"
+        filter="url(#torn-edge)"
+        style="filter: url(#torn-edge) drop-shadow(0 -6px 12px rgba(14, 28, 48, 0.18));"
+      />
+
+      <g id="trees-group">
+        <g class="torn-tree" transform="translate(155, 600) scale(1.05)" filter="url(#torn-edge-fine)">
+          <rect x="-8" y="-25" width="16" height="35" fill="#4e3d35" />
+          <polygon points="0,-165 -52,-85 52,-85" fill="#2c4d49" />
+          <polygon points="0,-125 -62,-42 62,-42" fill="#254340" />
+          <polygon points="0,-82 -70,-8 70,-8" fill="#1e3836" />
+          <polygon points="0,-165 -26,-125 0,-116 26,-125" fill="#eef4f8" />
+        </g>
+
+        <g class="torn-tree" transform="translate(275, 618) scale(0.82)" filter="url(#torn-edge-fine)">
+          <rect x="-7" y="-22" width="14" height="30" fill="#4e3d35" />
+          <polygon points="0,-155 -48,-80 48,-80" fill="#375f59" />
+          <polygon points="0,-112 -58,-38 58,-38" fill="#2e524d" />
+          <polygon points="0,-72 -66,-8 66,-8" fill="#264541" />
+          <polygon points="0,-155 -24,-118 2,-108 24,-118" fill="#f2f7fa" />
+        </g>
+
+        <g class="torn-tree" transform="translate(430, 595) scale(0.62)" filter="url(#torn-edge-fine)">
+          <rect x="-7" y="-20" width="14" height="28" fill="#57453d" />
+          <polygon points="0,-145 -45,-75 45,-75" fill="#476d69" />
+          <polygon points="0,-100 -54,-30 54,-30" fill="#3c5e5a" />
+          <polygon points="0,-145 -22,-110 0,-104 22,-110" fill="#e6eff5" />
+        </g>
+
+        <g class="torn-tree" transform="translate(1030, 588) scale(0.68)" filter="url(#torn-edge-fine)">
+          <rect x="-7" y="-20" width="14" height="28" fill="#57453d" />
+          <polygon points="0,-150 -46,-78 46,-78" fill="#436965" />
+          <polygon points="0,-105 -56,-34 56,-34" fill="#375955" />
+          <polygon points="0,-150 -23,-114 0,-106 23,-114" fill="#e6eff5" />
+        </g>
+
+        <g class="torn-tree" transform="translate(1175, 610) scale(0.92)" filter="url(#torn-edge-fine)">
+          <rect x="-8" y="-24" width="16" height="32" fill="#4e3d35" />
+          <polygon points="0,-160 -50,-84 50,-84" fill="#325752" />
+          <polygon points="0,-118 -60,-40 60,-40" fill="#284844" />
+          <polygon points="0,-76 -68,-8 68,-8" fill="#203b38" />
+          <polygon points="0,-160 -25,-122 0,-114 25,-122" fill="#f2f7fa" />
+        </g>
+
+        <g class="torn-tree" transform="translate(1310, 622) scale(1.1)" filter="url(#torn-edge-fine)">
+          <rect x="-8" y="-26" width="16" height="36" fill="#4e3d35" />
+          <polygon points="0,-170 -54,-88 54,-88" fill="#2a4a46" />
+          <polygon points="0,-128 -64,-44 64,-44" fill="#223e3b" />
+          <polygon points="0,-84 -72,-8 72,-8" fill="#1b3230" />
+          <polygon points="0,-170 -27,-128 0,-120 27,-128" fill="#eef4f8" />
+        </g>
+      </g>
+    </svg>
+
+    <!-- 3. BACK SNOWFALL LAYER -->
+    <div id="snow-layer-back" aria-hidden="true"></div>
+
+    <!-- 4. MIDGROUND & FOREGROUND TORN-PAPER SNOW HILLS -->
+    <svg class="paper-layer" style="z-index: 15;" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <path
+        d="M-60,690 Q360,625 760,685 T1500,660 L1500,920 L-60,920 Z"
+        fill="#dfeaf2"
+        filter="url(#torn-edge)"
+        style="filter: url(#torn-edge) drop-shadow(0 -8px 14px rgba(14, 28, 48, 0.16));"
+      />
+      <path
+        d="M-60,745 Q420,700 720,730 T1500,720 L1500,940 L-60,940 Z"
+        fill="#f6fafd"
+    <!-- 5. HERO CHARACTER: ORIGAMI / CUT-PAPER DALMATIAN (DODIE) WITH SANTA HAT & FESTIVE SCARF -->
+    <div id="dalmatian-stage">
+      <div id="dalmatian-wrap">
+        <svg
+          id="dalmatian-svg"
+          viewBox="0 0 440 430"
+          role="button"
+          tabindex="0"
+          aria-label="Origami cut-paper Dalmatian wearing a Santa hat and festive scarf. Click or press Space to shake off snow."
+        >
+          <!-- Group for whole-body bounce, recoil & shake -->
+          <g id="dog-root">
+
+            <!-- ORIGAMI FOLDED TAIL (No black outline — crisp paper facets) -->
+            <g id="dog-tail" filter="url(#paper-cut-shadow)">
+              <!-- Main light cream paper facet -->
+              <polygon
+                points="154,354 114,336 86,294 84,250 96,262 118,308 158,332"
+                fill="#fcf8ec"
+              />
+              <!-- Folded shadow underside facet -->
+              <polygon
+                points="154,354 114,336 86,294 104,302 128,326 158,332"
+                fill="#e7dec8"
+              />
+              <g class="spot-group" data-spot-id="0" transform="translate(103, 306)">
+                <polygon points="-7,-3 1,-7 8,-1 4,6 -5,5" transform="rotate(-48)" fill="#20252d" />
+                <polygon class="spot-snow" points="-10,-4 1,-10 11,-1 5,9 -7,7" transform="rotate(-48)" fill="#f8fbfd" />
+              </g>
+            </g>
+
+            <!-- FAR STRONG FRONT LEG (Shadowed back paper layer) -->
+            <g filter="url(#paper-cut-shadow)">
+              <polygon
+                points="250,238 276,368 306,368 300,354 288,350 268,234"
+                fill="#e4dbc5"
+              />
+              <!-- Subtle folded bevel on far leg -->
+              <polygon
+                points="250,238 276,368 286,368 260,236"
+                fill="#d8ceba"
+              />
+            </g>
+
+            <!-- ATHLETIC ORIGAMI / CUT-PAPER DALMATIAN BODY -->
+            <g id="dog-body">
+              <!-- Base torso & proud chest paper cut -->
+              <g filter="url(#paper-cut-shadow)">
+                <polygon
+                  points="194,166 174,234 156,282 140,334 144,372 224,372 220,356 204,352 214,308 228,286 250,282 268,274 282,236 272,196 250,166"
+                  fill="#fcf8ec"
+                />
+                <!-- Origami chest highlight & ribcage fold plane -->
+                <polygon
+                  points="250,166 272,196 282,236 268,274 244,274 238,216"
+                  fill="#f3ecda"
+                />
+                <!-- Tucked waist & back shadow fold -->
+                <polygon
+                  points="194,166 174,234 156,282 192,286 206,220"
+                  fill="#f5eedd"
+                />
+                <!-- Recessed under-belly shadow wedge -->
+                <polygon
+                  points="204,352 214,308 228,286 248,282 232,298 214,354"
+                  fill="#dfd6bf"
+                />
+              </g>
+
+              <!-- Layered folded haunch / hind leg paper plane -->
+              <g filter="url(#paper-cut-shadow)">
+                <polygon
+                  points="158,286 196,282 214,316 204,354 224,360 224,372 146,372 136,342"
+                  fill="#f9f4e6"
+                />
+                <!-- Lower haunch crease facet -->
+                <polygon
+                  points="136,342 174,344 204,354 224,360 224,372 146,372"
+                  fill="#ece4d0"
+                />
+              </g>
+
+              <!-- Layered strong near front leg paper strip -->
+              <g filter="url(#paper-cut-shadow)">
+                <polygon
+                  points="242,234 266,230 272,354 290,360 288,372 254,372"
+                  fill="#fcf8ec"
+                />
+                <!-- Crisp origami side bevel -->
+                <polygon
+                  points="242,234 252,232 262,372 254,372"
+                  fill="#ebe3ce"
+                />
+              </g>
+
+              <!-- CUT-PAPER DALMATIAN BODY SPOTS (Angular paper scraps) -->
+              <g class="spot-group" data-spot-id="1" transform="translate(194, 248)">
+                <polygon points="-12,-5 -2,-12 12,-7 10,6 -4,11 -13,4" fill="#20252d" />
+                <polygon class="spot-snow" points="-15,-7 -2,-16 16,-9 13,8 -5,15 -17,5" fill="#f8fbfd" />
+              </g>
+
+              <g class="spot-group" data-spot-id="2" transform="translate(164, 332)">
+                <polygon points="-13,-4 -3,-11 12,-6 11,5 -2,11 -13,5" fill="#20252d" />
+                <polygon class="spot-snow" points="-17,-6 -4,-15 16,-8 14,7 -3,15 -17,7" fill="#f8fbfd" />
+              </g>
+
+              <g class="spot-group" data-spot-id="3" transform="translate(196, 324)">
+                <polygon points="-7,-4 2,-8 8,-1 5,7 -5,6" fill="#20252d" />
+                <polygon class="spot-snow" points="-10,-6 3,-11 11,-1 7,10 -7,8" fill="#f8fbfd" />
+              </g>
+
+              <g class="spot-group" data-spot-id="4" transform="translate(216, 208)">
+                <polygon points="-10,-4 1,-10 11,-4 8,6 -4,9 -11,3" fill="#20252d" />
+                <polygon class="spot-snow" points="-14,-6 1,-14 15,-5 11,9 -5,12 -15,4" fill="#f8fbfd" />
+              </g>
+
+              <g class="spot-group" data-spot-id="5" transform="translate(256, 214)">
+                <polygon points="-10,-3 2,-9 11,-3 8,6 -5,7" transform="rotate(-14)" fill="#20252d" />
+                <polygon class="spot-snow" points="-13,-4 3,-12 15,-4 11,9 -7,10" transform="rotate(-14)" fill="#f8fbfd" />
+              </g>
+
+              <g class="spot-group" data-spot-id="6" transform="translate(228, 260)">
+                <polygon points="-9,-6 3,-9 10,-1 6,8 -6,8 -10,1" fill="#20252d" />
+                <polygon class="spot-snow" points="-12,-8 4,-12 14,-1 8,11 -8,11 -14,1" fill="#f8fbfd" />
+              </g>
+
+              <g class="spot-group" data-spot-id="7" transform="translate(259, 294)">
+                <polygon points="-7,-4 2,-8 8,0 4,8 -6,5" fill="#20252d" />
+                <polygon class="spot-snow" points="-10,-6 3,-11 11,0 6,11 -8,7" fill="#f8fbfd" />
+              </g>
+
+              <g class="spot-group" data-spot-id="8" transform="translate(263, 336)">
+                <polygon points="-5,-7 3,-8 7,1 2,9 -6,5" fill="#20252d" />
+                <polygon class="spot-snow" points="-7,-10 4,-11 10,1 3,12 -8,7" fill="#f8fbfd" />
+              </g>
+
+              <g class="spot-group" data-spot-id="9" transform="translate(174, 294)">
+                <polygon points="-7,-3 1,-7 7,-1 4,7 -5,5" fill="#20252d" />
+                <polygon class="spot-snow" points="-10,-4 1,-10 10,-1 6,10 -7,7" fill="#f8fbfd" />
+              </g>
+
+              <g class="spot-group" data-spot-id="10" transform="translate(160, 358)">
+                <polygon points="-8,-3 2,-6 9,-1 5,5 -6,5" fill="#20252d" />
+                <polygon class="spot-snow" points="-11,-4 3,-9 12,-1 7,8 -8,7" fill="#f8fbfd" />
+              </g>
+
+              <g class="spot-group" data-spot-id="11" transform="translate(262, 248)">
+                <polygon points="-6,-3 2,-6 6,1 2,6 -5,4" fill="#20252d" />
+                <polygon class="spot-snow" points="-9,-4 3,-9 9,1 3,9 -7,6" fill="#f8fbfd" />
+              </g>
+            </g>
+
+            <!-- ORIGAMI / CUT-PAPER HEAD, SNOUT & SANTA HAT (DODIE) -->
+            <g id="dog-head">
+
+              <!-- FAR (RIGHT) FOLDED BLACK ORIGAMI EAR -->
+              <g id="ear-right" filter="url(#paper-cut-shadow)">
+                <polygon points="222,96 242,42 260,98" fill="#1a1e25" />
+                <polygon points="242,42 260,98 242,96" fill="#2c333f" />
+              </g>
+
+              <!-- FACETED ORIGAMI HEAD & TAPERED SNOUT (Zero black outline) -->
+              <g filter="url(#paper-cut-shadow)">
+                <!-- Main sculpted head silhouette -->
+                <polygon
+                  points="194,174 190,104 208,90 326,100 328,112 308,134 252,146 250,174"
+                  fill="#fcf8ec"
+                />
+                <!-- Top snout bridge highlight facet -->
+                <polygon
+                  points="208,90 326,100 302,110 212,102"
+                  fill="#fffdf7"
+                />
+                <!-- Lower jaw & neck shadow plane -->
+                <polygon
+                  points="194,174 250,174 252,146 308,134 250,136 196,144"
+                  fill="#efe7d3"
+                />
+                <!-- Soft geometric cheek fold -->
+                <polygon
+                  points="190,104 208,90 214,142 194,144"
+                  fill="#f3ecda"
+                />
+              </g>
+
+              <!-- DODIE'S IRREGULAR CUT-PAPER BLACK EYE PATCHES (Behind eyes when clear) -->
+              <g>
+                <g transform="translate(220, 113)">
+                  <polygon points="-16,-10 -4,-17 11,-13 14,1 5,14 -11,13 -17,1" fill="#20252d" />
+                </g>
+
+                <g transform="translate(244, 111)">
+                  <polygon points="-10,-12 3,-15 15,-7 14,5 3,12 -10,7 -13,-4" fill="#20252d" />
+                </g>
+              </g>
+
+              <!-- Cut-paper muzzle & cheek spots -->
+              <g>
+                <g class="spot-group" data-spot-id="14" transform="translate(282, 108)">
+                  <polygon points="-8,-3 1,-6 9,-1 5,5 -6,4" transform="rotate(6)" fill="#20252d" />
+                  <polygon class="spot-snow" points="-11,-5 1,-9 12,-1 7,8 -8,6" transform="rotate(6)" fill="#f8fbfd" />
+                </g>
+
+                <g class="spot-group" data-spot-id="15" transform="translate(220, 148)">
+                  <polygon points="-8,-4 2,-7 9,-1 5,6 -6,5" transform="rotate(-12)" fill="#20252d" />
+                  <polygon class="spot-snow" points="-11,-6 3,-10 12,-1 7,9 -8,7" transform="rotate(-12)" fill="#f8fbfd" />
+                </g>
+              </g>
+
+              <!-- EXPRESSIVE CUT-PAPER EYES & EYEBROWS -->
+              <g id="dog-eyes">
+                <g class="eye-group">
+                  <ellipse cx="222" cy="114" rx="6" ry="8.8" fill="#ffffff" />
+                  <circle class="eye-pupil" cx="222" cy="114" r="2.9" fill="#181c22" />
+                </g>
+                <g class="eye-group">
+                  <ellipse cx="240" cy="113" rx="6" ry="8.8" fill="#ffffff" />
+                  <circle class="eye-pupil" cx="240" cy="113" r="2.9" fill="#181c22" />
+                </g>
+                <!-- Crisp cut-paper eyebrow strips -->
+                <polygon id="brow-left" points="213,98 227,95 227,98 214,101" fill="#20252d" />
+                <polygon id="brow-right" points="234,95 248,98 247,101 234,98" fill="#20252d" />
+              </g>
+
+              <!-- EYE-PATCH SNOW OVERLAYS (Layered above eyes so snow covers them temporarily) -->
+              <g filter="url(#torn-edge-fine)">
+                <g class="spot-group" data-spot-id="12" transform="translate(220, 113)">
+                  <polygon points="-16,-10 -4,-17 11,-13 14,1 5,14 -11,13 -17,1" fill="transparent" />
+                  <polygon class="spot-snow" points="-18,-12 -4,-20 14,-15 17,2 6,17 -13,16 -20,2" fill="#f8fbfd" />
+                </g>
+
+                <g class="spot-group" data-spot-id="13" transform="translate(244, 111)">
+                  <polygon points="-10,-12 3,-15 15,-7 14,5 3,12 -10,7 -13,-4" fill="transparent" />
+                  <polygon class="spot-snow" points="-13,-15 4,-19 19,-9 18,7 4,15 -13,10 -16,-5" fill="#f8fbfd" />
+                </g>
+              </g>
+
+              <!-- FACETED ORIGAMI NOSE, WHISKER DOTS, PAPER SMILE & TONGUE -->
+              <g filter="url(#paper-cut-shadow)">
+                <!-- Faceted dark nose -->
+                <polygon points="306,99 330,102 317,120" fill="#181c22" />
+                <polygon points="306,99 330,102 318,108" fill="#323a46" />
+                <!-- Subtle whisker dots -->
+                <circle cx="305" cy="117" r="1.3" fill="#464e5a" />
+                <circle cx="300" cy="121" r="1.3" fill="#464e5a" />
+                <circle cx="307" cy="123" r="1.2" fill="#464e5a" />
+                <!-- Clean paper-cut smile notch -->
+                <polygon points="276,135 294,137 308,128 307,131 294,139 276,137" fill="#5e594e" />
+                <!-- Folded pink cut-paper tongue -->
+                <g id="dog-tongue" opacity="0">
+                  <polygon points="286,136 301,134 298,149 291,152 287,146" fill="#eb767c" />
+                  <polygon points="293,135 301,134 298,149 293,151" fill="#d96269" />
+                </g>
+              </g>
+
+              <!-- NEAR (LEFT) FOLDED BLACK ORIGAMI EAR -->
+              <g id="ear-left" filter="url(#paper-cut-shadow)">
+                <polygon points="200,92 158,154 186,166 212,106" fill="#20252d" />
+                <!-- Origami crease shadow facet -->
+                <polygon points="200,92 186,166 212,106" fill="#15191f" />
+                <polygon points="200,92 158,154 176,158 202,104" fill="#2c333f" />
+              </g>
+
+              <!-- ORIGAMI / CUT-PAPER SANTA HAT (Nested in #dog-head so it moves & shakes with Dodie!) -->
+              <g id="santa-hat" filter="url(#paper-cut-shadow)">
+                <!-- Back drooping crimson fold -->
+                <polygon points="222,42 180,58 164,88 188,80" fill="#a8231f" />
+                <!-- Main faceted red cone -->
+                <polygon points="190,94 222,42 254,88" fill="#d63b35" />
+                <!-- Bright sunlit left-top hat facet -->
+                <polygon points="190,94 222,42 224,90" fill="#e5524c" />
+                <!-- Deep right crease facet -->
+                <polygon points="222,42 254,88 232,91" fill="#bd2d28" />
+                <!-- Crisp folded white paper brim -->
+                <polygon points="184,96 222,86 260,92 256,102 222,96 188,105" fill="#ffffff" />
+                <polygon points="188,105 222,96 256,102 222,101" fill="#e4edf4" />
+                <!-- Faceted origami pom-pom at drooping tip -->
+                <polygon points="154,84 166,76 177,85 172,97 159,97" fill="#ffffff" />
+                <polygon points="166,76 177,85 172,97 165,88" fill="#e2ecf4" />
+              </g>
+            </g>
+
+            <!-- FESTIVE ORIGAMI SCARF & PEEKING BLACK-SILVER CHAINMAIL (Synced with #dog-head) -->
+            <g id="dog-collar" filter="url(#paper-cut-shadow)">
+              <!-- Subtle black & silver chainmail links peeking right above the scarf -->
+              <g fill="none" stroke-width="1.9" opacity="0.9">
+                <ellipse cx="198" cy="161" rx="4.5" ry="2.8" transform="rotate(12 198 161)" stroke="#dce4ec" />
+                <ellipse cx="207" cy="164" rx="4.5" ry="2.8" transform="rotate(8 207 164)" stroke="#4e5866" />
+                <ellipse cx="216" cy="165" rx="4.5" ry="2.8" transform="rotate(4 216 165)" stroke="#e8f0f8" />
+                <ellipse cx="226" cy="166" rx="4.5" ry="2.8" transform="rotate(-2 226 166)" stroke="#4e5866" />
+                <ellipse cx="236" cy="165" rx="4.5" ry="2.8" transform="rotate(-6 236 165)" stroke="#e8f0f8" />
+                <ellipse cx="245" cy="163" rx="4.5" ry="2.8" transform="rotate(-10 245 163)" stroke="#4e5866" />
+              </g>
+
+              <!-- Back fluttering scarf tail -->
+              <polygon points="242,174 268,176 286,214 274,218 266,210 258,220 244,186" fill="#a82420" />
+              <!-- Green stripe on back tail -->
+              <polygon points="252,190 274,191 278,200 256,199" fill="#214a3c" />
+
+              <!-- Front folded scarf tail with crisp paper fringe -->
+              <polygon points="234,174 256,174 266,232 257,226 251,236 244,227 238,236 232,186" fill="#d63b35" />
+              <polygon points="245,174 256,174 266,232 251,236" fill="#c02d28" />
+              <!-- Evergreen & gold paper stripes on front tail -->
+              <polygon points="235,196 259,194 261,204 236,206" fill="#2a5c4b" />
+              <polygon points="236,208 261,206 262,211 237,213" fill="#efc962" />
+              <polygon points="237,218 263,216 264,223 238,225" fill="#2a5c4b" />
+
+              <!-- Main folded scarf neck wrap -->
+              <polygon points="188,162 224,170 258,164 260,184 224,190 186,182" fill="#d63b35" />
+              <!-- Lower neckband shadow crease -->
+              <polygon points="186,182 224,190 260,184 224,182" fill="#b32722" />
+              <!-- Diagonal cut-paper evergreen & gold stripes on wrap -->
+              <polygon points="198,164 208,166 202,185 192,183" fill="#2a5c4b" />
+              <polygon points="211,167 215,168 209,187 205,186" fill="#efc962" />
+              <polygon points="224,170 234,169 229,189 219,190" fill="#2a5c4b" />
+              <polygon points="238,168 242,167 237,188 233,188" fill="#efc962" />
+
+              <!-- Folded origami knot facet -->
+              <polygon points="238,168 258,166 262,182 240,185" fill="#e5524c" />
+              <polygon points="248,167 258,166 262,182 250,184" fill="#c42f2a" />
+            </g>
+
+          </g>
+        </svg>
+
+        <!-- 160 Small Torn-Paper Snowflakes that pile around Dodie's body -->
+        <div id="snow-pile-layer" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <!-- Short expressive dog-sound bubble (Woof! / Brrrr... / Chomp!) -->
+    <div id="dog-bubble" class="mcm-panel rounded-full px-4 py-1.5 font-midcentury text-xs sm:text-sm font-bold tracking-wider uppercase text-slate-900 whitespace-nowrap">
+      <span id="dog-bubble-text">Woof!</span>
+    </div>
+
+    <!-- 6. MATTER.JS PHYSICS CANVAS -->
+    <canvas id="physics-canvas"></canvas>
+
+    <!-- 7. FRONT SNOWFALL LAYER -->
+    <div id="snow-layer-front" aria-hidden="true"></div>
+
+    <!-- 8. BLIZZARD HAZE & TACTILE PAPER GRAIN OVERLAYS -->
+    <div id="blizzard-haze" aria-hidden="true"></div>
+    <div id="paper-grain" aria-hidden="true"></div>
+    <div id="paper-vignette" aria-hidden="true"></div>
+
+    <!-- =========================================================================
+         HUD OVERLAY: MINIMAL MID-CENTURY TOP-RIGHT SOUND & COLLAPSIBLE MENU
+         ========================================================================= -->
+    <header class="fixed top-4 right-4 sm:top-5 sm:right-5 z-40 flex flex-col items-end gap-2.5 pointer-events-none">
+      <div class="flex items-center gap-2.5 pointer-events-auto">
+        <button
+          id="btn-sound"
+          type="button"
+          class="mcm-pill rounded-full px-3 py-2 flex items-center gap-1.5 font-midcentury text-xs font-bold uppercase tracking-wider text-slate-900 cursor-pointer"
+          aria-label="Toggle paper sound effects"
+          title="Toggle paper foley sound"
+        >
+          <svg id="icon-sound-off" class="w-4 h-4 text-slate-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+          <svg id="icon-sound-on" class="w-4 h-4 text-[#d63b35] hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <span class="hidden sm:inline" id="sound-label">Muted</span>
+        </button>
+
+        <!-- Collapsible Menu Toggle Button (Starts Closed) -->
+        <button
+          id="btn-menu"
+          type="button"
+          class="mcm-pill rounded-full px-3.5 py-2 flex items-center gap-2 font-midcentury text-xs font-bold uppercase tracking-wider text-slate-900 cursor-pointer"
+          aria-expanded="false"
+          aria-controls="controls-menu"
+          aria-label="Toggle winter controls menu"
+        >
+          <svg id="icon-menu-open" class="w-4 h-4 text-slate-900" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+          <svg id="icon-menu-close" class="w-4 h-4 text-[#d63b35] hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+          <span>Menu</span>
+          <span id="menu-badge" class="bg-[#d63b35] text-white text-[10px] px-1.5 py-0.5 rounded-full font-bold tracking-normal hidden">0%</span>
+        </button>
+      </div>
+
+      <!-- Collapsible Mid-Century Controls Panel (Starts Closed) -->
+      <nav
+        id="controls-menu"
+        class="mcm-panel is-closed rounded-2xl p-4 w-64 sm:w-72 flex flex-col gap-3.5 pointer-events-auto"
+        aria-label="Snowfall and Dog Controls"
+      >
+        <div class="flex flex-col">
+          <div class="flex items-center justify-between font-midcentury text-[10px] font-bold uppercase tracking-widest text-slate-700 mb-2">
+            <span class="flex items-center gap-1.5">
+              <span class="w-2 h-2 rotate-45 bg-[#e8b949] border border-[#1b1f26] inline-block"></span>
+              <span>Snowfall</span>
+            </span>
+            <span id="weather-label" class="text-[#d63b35]">Cozy Snow</span>
+          </div>
+          <input
+            id="weather-slider"
+            type="range"
+            min="1"
+            max="100"
+            value="42"
+            class="snow-slider"
+            aria-label="Snowfall intensity"
+          />
+        </div>
+
+        <div class="h-[2px] w-full bg-[#1b1f26]/10 rounded-full"></div>
+
+        <div class="flex flex-col gap-2.5">
+          <button
+            id="btn-shake"
+            type="button"
+            class="mcm-btn-red rounded-full px-4 py-2.5 font-midcentury text-xs font-bold uppercase tracking-wider flex items-center justify-between cursor-pointer w-full"
+          >
+            <span>Shake Off</span>
+            <span id="snow-status-pill" class="bg-[#1b1f26]/20 text-white text-[10px] px-2 py-0.5 rounded-full font-bold tracking-normal">0%</span>
+          </button>
+
+          <button
+            id="btn-snowball"
+            type="button"
+            class="mcm-btn-gold rounded-full px-4 py-2.5 font-midcentury text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer w-full"
+            title="Toss a paper snowball"
+          >
+            <svg class="w-3.5 h-3.5 text-[#1b1f26]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2.5C15.5 2 19.2 4.3 20.6 7.8C22 11.3 21.1 15.8 18.2 18.4C15.3 21 10.6 22 7 20.2C3.4 18.4 1.6 13.8 2.8 9.7C4 5.6 8.5 3 12 2.5Z" />
+            </svg>
+            <span>Toss Snowball</span>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+  </main>
+
+  <!-- =========================================================================
+       APPLICATION LOGIC: CSS SNOW + MATTER.JS PHYSICS + GSAP CHARACTER + TONE.JS
+       ========================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -----------------------------------------------------------------------
+         1. STATE & DOM REFERENCES
+         ----------------------------------------------------------------------- */
+      const sceneEl = document.getElementById('scene');
+      const backSnowEl = document.getElementById('snow-layer-back');
+      const frontSnowEl = document.getElementById('snow-layer-front');
+      const canvasEl = document.getElementById('physics-canvas');
+      const dogSvg = document.getElementById('dalmatian-svg');
+      const dogRoot = document.getElementById('dog-root');
+      const dogHead = document.getElementById('dog-head');
+      const dogTail = document.getElementById('dog-tail');
+      const earLeft = document.getElementById('ear-left');
+      const earRight = document.getElementById('ear-right');
+      const dogCollar = document.getElementById('dog-collar');
+      const dogTongue = document.getElementById('dog-tongue');
+      const browLeft = document.getElementById('brow-left');
+      const browRight = document.getElementById('brow-right');
+      const dogBubble = document.getElementById('dog-bubble');
+      const dogBubbleText = document.getElementById('dog-bubble-text');
+
+      const snowPileLayer = document.getElementById('snow-pile-layer');
+      const snowStatusPill = document.getElementById('snow-status-pill');
+      const weatherSlider = document.getElementById('weather-slider');
+      const weatherLabel = document.getElementById('weather-label');
+
+      const btnShake = document.getElementById('btn-shake');
+      const btnSnowball = document.getElementById('btn-snowball');
+      const btnSound = document.getElementById('btn-sound');
+      const btnMenu = document.getElementById('btn-menu');
+      const controlsMenu = document.getElementById('controls-menu');
+      const iconMenuOpen = document.getElementById('icon-menu-open');
+      const iconMenuClose = document.getElementById('icon-menu-close');
+      const menuBadge = document.getElementById('menu-badge');
+      const soundLabel = document.getElementById('sound-label');
+      const iconSoundOn = document.getElementById('icon-sound-on');
+      const iconSoundOff = document.getElementById('icon-sound-off');
+
+      const spotGroups = Array.from(document.querySelectorAll('.spot-group'));
+      const totalSpots = spotGroups.length;
+      const EYE_SPOT_IDS = new Set(['12', '13']);
+      const nonEyeSpots = spotGroups.filter((g) => !EYE_SPOT_IDS.has(g.dataset.spotId));
+      const eyeSpots = spotGroups.filter((g) => EYE_SPOT_IDS.has(g.dataset.spotId));
+
+      const coveredSpots = new Set();
+      const pendingSpots = new Set();
+      const activeLandingFlakes = new Map();
+      const eyeBlinkCounters = new Map();
+      const eyeSpotCooldown = new Map();
+
+      const TOTAL_PILE_FLAKES = 160;
+      const MAX_PILE_STEPS = 10;
+      let pileFlakeEls = [];
+      let snowPileStep = 0;
+
+      let weatherIntensity = 42;
+      let isShaking = false;
+      let soundEnabled = false;
+      let toneReady = false;
+      let bubbleTimer = null;
+      let spotCoverTimer = null;
+
+      /* -----------------------------------------------------------------------
+         2. POPULATE TREE INDICES (Fallback for sibling-index() / sibling-count())
+         ----------------------------------------------------------------------- */
+      const trees = document.querySelectorAll('.torn-tree');
+      trees.forEach((tree, idx) => {
+        tree.style.setProperty('--i', idx + 1);
+        tree.style.setProperty('--n', trees.length);
+      });
+
+      /* -----------------------------------------------------------------------
+         3. GENERATE 160 SMALL SNOWFLAKES FOR DODIE'S RISING SNOWDRIFT
+         ----------------------------------------------------------------------- */
+      function initPileFlakes() {
+        const frag = document.createDocumentFragment();
+        const palette = ['#ffffff', '#f8fbfd', '#eef5fa', '#e5eff7'];
+
+        for (let i = 0; i < TOTAL_PILE_FLAKES; i++) {
+          const t = i / (TOTAL_PILE_FLAKES - 1);
+          const el = document.createElement('span');
+          el.className = 'pile-flake';
+
+          // Bottom starts wide around paws/tail, tapers smoothly up to Dodie's neck
+          const halfWidth = 44 - t * 23;
+          const jitterX = (Math.random() - 0.5) * 2 * halfWidth;
+          const centerOffset = 1.5 - t * 1.2;
+          const px = 50 + centerOffset + jitterX;
+
+          // Dome height: higher near center, sloping naturally on sides
+          const distNorm = Math.min(1, Math.abs(jitterX) / Math.max(10, halfWidth));
+          const domeBoost = (1 - distNorm * distNorm) * (6 + t * 5);
+          const py = 10 + t * 44 + domeBoost + (Math.random() - 0.5) * 3.5;
+
+          const size = 11 + Math.random() * 12;
+          const rot = (Math.random() - 0.5) * 360;
+
+          el.style.setProperty('--i', i + 1);
+          el.style.setProperty('--n', TOTAL_PILE_FLAKES);
+          el.style.setProperty('--px', `${px.toFixed(1)}%`);
+          el.style.setProperty('--py', `${py.toFixed(1)}%`);
+          el.style.setProperty('--psize', `${size.toFixed(1)}px`);
+          el.style.setProperty('--prot', `${rot.toFixed(0)}deg`);
+          el.style.setProperty('--pjx', `${((Math.random() - 0.5) * 14).toFixed(1)}px`);
+          el.style.setProperty('--pjy', `${((Math.random() - 0.5) * 10).toFixed(1)}px`);
+          el.style.setProperty('--pcolor', palette[i % palette.length]);
+
+          frag.appendChild(el);
+          pileFlakeEls.push(el);
+        }
+
+        snowPileLayer.appendChild(frag);
+      }
+      initPileFlakes();
+
+      function syncSnowPileVisuals() {
+        const landedCount = Math.round((snowPileStep / MAX_PILE_STEPS) * TOTAL_PILE_FLAKES);
+        for (let i = 0; i < pileFlakeEls.length; i++) {
+          pileFlakeEls[i].classList.toggle('is-landed', i < landedCount);
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+         4. GENERATE AMBIENT CSS SNOWFLAKES (2026 random() + Fallback)
+         ----------------------------------------------------------------------- */
+      function populateSnowLayer(container, count, sizeMin, sizeMax, opacityBase) {
+        container.innerHTML = '';
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < count; i++) {
+          const flake = document.createElement('div');
+          flake.className = 'css-flake';
+          flake.style.setProperty('--rx', `${(Math.random() * 110 - 5).toFixed(2)}%`);
+          flake.style.setProperty('--rsize', `${(sizeMin + Math.random() * (sizeMax - sizeMin)).toFixed(1)}px`);
+          flake.style.setProperty('--rdur', `${(5.5 + Math.random() * 8.5).toFixed(2)}s`);
+          flake.style.setProperty('--rdel', `${(-Math.random() * 14).toFixed(2)}s`);
+          flake.style.setProperty('--rwobble', `${(8 + Math.random() * 20).toFixed(1)}px`);
+          flake.style.setProperty('--rrot', `${(Math.random() > 0.5 ? 1 : -1) * (140 + Math.random() * 240)}deg`);
+          flake.style.setProperty('--ropacity', (opacityBase + Math.random() * 0.25).toFixed(2));
+          frag.appendChild(flake);
+        }
+        container.appendChild(frag);
+      }
+
+      function refreshAmbientSnow() {
+        const norm = weatherIntensity / 100;
+        const backCount = Math.round(18 + norm * 52);
+        const frontCount = Math.round(12 + norm * 38);
+        populateSnowLayer(backSnowEl, backCount, 5, 11, 0.58);
+        populateSnowLayer(frontSnowEl, frontCount, 8, 16, 0.78);
+      }
+
+      /* -----------------------------------------------------------------------
+         5. PROCEDURAL PAPER FOLEY AUDIO (Tone.js)
+         ----------------------------------------------------------------------- */
+      let paperNoiseSynth = null;
+      let chainBellSynth = null;
+      let poofSynth = null;
+
+      function initAudio() {
+        if (toneReady || typeof Tone === 'undefined') return;
+        try {
+          const filter = new Tone.Filter(1500, 'bandpass').toDestination();
+          paperNoiseSynth = new Tone.NoiseSynth({
+            noise: { type: 'pink' },
+            envelope: { attack: 0.01, decay: 0.14, sustain: 0.02, release: 0.09 }
+          }).connect(filter);
+          paperNoiseSynth.volume.value = -14;
+
+          chainBellSynth = new Tone.MetalSynth({
+            frequency: 980,
+            envelope: { attack: 0.004, decay: 0.14, release: 0.12 },
+            harmonicity: 5.1,
+            modulationIndex: 22,
+            resonance: 3400,
+            octaves: 1.2
+          }).toDestination();
+          chainBellSynth.volume.value = -24;
+
+          poofSynth = new Tone.MembraneSynth({
+            pitchDecay: 0.04,
+            octaves: 2.5,
+            envelope: { attack: 0.005, decay: 0.12, sustain: 0, release: 0.08 }
+          }).toDestination();
+          poofSynth.volume.value = -18;
+
+          toneReady = true;
+        } catch (err) {
+          console.warn('Audio init skipped:', err);
+        }
+      }
+
+      function playPaperCrinkle() {
+        if (!soundEnabled || !toneReady || !paperNoiseSynth) return;
+        try { paperNoiseSynth.triggerAttackRelease('16n'); } catch (_) {}
+      }
+
+      function playShakeSound() {
+        if (!soundEnabled || !toneReady) return;
+        try {
+          const now = Tone.now();
+          paperNoiseSynth.triggerAttackRelease('8n', now);
+          paperNoiseSynth.triggerAttackRelease('16n', now + 0.14);
+          paperNoiseSynth.triggerAttackRelease('16n', now + 0.28);
+          chainBellSynth.triggerAttackRelease('16n', now + 0.05);
+          chainBellSynth.triggerAttackRelease('16n', now + 0.19);
+          chainBellSynth.triggerAttackRelease('16n', now + 0.34);
+        } catch (_) {}
+      }
+
+      function playSnowballPoof() {
+        if (!soundEnabled || !toneReady) return;
+        try {
+          poofSynth.triggerAttackRelease('C3', '16n');
+          paperNoiseSynth.triggerAttackRelease('32n');
+        } catch (_) {}
+      }
+
+      btnSound.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        if (!soundEnabled) {
+          try {
+            if (typeof Tone !== 'undefined') {
+              await Tone.start();
+              initAudio();
+            }
+            soundEnabled = true;
+            soundLabel.textContent = 'Sound On';
+            iconSoundOn.classList.remove('hidden');
+            iconSoundOff.classList.add('hidden');
+            playPaperCrinkle();
+          } catch (err) {
+            console.warn('Could not enable sound:', err);
+          }
+        } else {
+          soundEnabled = false;
+          soundLabel.textContent = 'Muted';
+          iconSoundOn.classList.add('hidden');
+          iconSoundOff.classList.remove('hidden');
+        }
+      });
+
+      /* -----------------------------------------------------------------------
+         6. MATTER.JS 2D PHYSICS (Torn-Paper Snow Scraps & Interactive Snowballs)
+         ----------------------------------------------------------------------- */
+      const Engine = Matter.Engine;
+      const World = Matter.World;
+      const Bodies = Matter.Bodies;
+      const Body = Matter.Body;
+      const Composite = Matter.Composite;
+
+      const engine = Engine.create();
+      engine.world.gravity.y = 0.72;
+
+      const ctx = canvasEl.getContext('2d');
+      let groundBody = null;
+      let physicsBodies = [];
+      let activeSnowball = null;
+
+      function resizePhysicsCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        canvasEl.width = w * dpr;
+        canvasEl.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        if (groundBody) {
+          World.remove(engine.world, groundBody);
+        }
+        groundBody = Bodies.rectangle(w / 2, h - 42, w + 400, 90, {
+          isStatic: true,
+          restitution: 0.35,
+          friction: 0.75,
+          label: 'ground'
+        });
+        World.add(engine.world, groundBody);
+      }
+
+      function createPaperPolygonOffsets(radius, sides) {
+        const pts = [];
+        for (let i = 0; i < sides; i++) {
+          const angle = (Math.PI * 2 * i) / sides;
+          const r = radius * (0.78 + Math.random() * 0.36);
+          pts.push({ x: Math.cos(angle) * r, y: Math.sin(angle) * r });
+        }
+        return pts;
+      }
+
+      function spawnPaperScraps(x, y, count, burstSpeed = 9) {
+        const maxActive = 95;
+        while (physicsBodies.length > maxActive) {
+          const oldest = physicsBodies.shift();
+          World.remove(engine.world, oldest);
+        }
+
+        for (let i = 0; i < count; i++) {
+          const radius = 5 + Math.random() * 7.5;
+          const scrap = Bodies.circle(x + (Math.random() - 0.5) * 32, y + (Math.random() - 0.5) * 28, radius, {
+            restitution: 0.35,
+            friction: 0.3,
+            frictionAir: 0.025 + Math.random() * 0.025,
+            density: 0.001,
+            label: 'scrap'
+          });
+          scrap.renderMeta = {
+            type: 'scrap',
+            radius,
+            pts: createPaperPolygonOffsets(radius, 6 + Math.floor(Math.random() * 3)),
+            fill: Math.random() > 0.3 ? '#f9fbfd' : '#e5eff7',
+            stroke: '#c6d6e4',
+            born: performance.now(),
+            ttl: 4200 + Math.random() * 2400
+          };
+
+          const angle = -Math.PI * 0.15 - Math.random() * Math.PI * 0.7;
+          const speed = burstSpeed * (0.45 + Math.random() * 0.85);
+          Body.setVelocity(scrap, {
+            x: Math.cos(angle) * speed + (Math.random() - 0.5) * 4,
+            y: Math.sin(angle) * speed - 2
+          });
+          Body.setAngularVelocity(scrap, (Math.random() - 0.5) * 0.35);
+
+          World.add(engine.world, scrap);
+          physicsBodies.push(scrap);
+        }
+      }
+
+      function getDogBoundsInViewport() {
+        const rect = dogSvg.getBoundingClientRect();
+        const sx = rect.width / 440;
+        const sy = rect.height / 430;
+        return {
+          snoutX: rect.left + 312 * sx,
+          snoutY: rect.top + 114 * sy,
+          snoutR: 38 * sx,
+          headX: rect.left + 236 * sx,
+          headY: rect.top + 124 * sy,
+          headR: 50 * sx,
+          bodyX: rect.left + 218 * sx,
+          bodyY: rect.top + 272 * sy,
+          bodyRx: 74 * sx,
+          bodyRy: 98 * sy
+        };
+      }
+
+      function spawnSnowball(x, y, aimAtDog = false) {
+        const radius = 14 + Math.random() * 5;
+        const ball = Bodies.circle(x, y, radius, {
+          restitution: 0.48,
+          friction: 0.4,
+          frictionAir: 0.009,
+          density: 0.003,
+          label: 'snowball'
+        });
+
+        ball.renderMeta = {
+          type: 'snowball',
+          radius,
+          pts: createPaperPolygonOffsets(radius, 9),
+          fill: '#fcfdff',
+          stroke: '#b7cade',
+          born: performance.now(),
+          ttl: 6000,
+          hasHitDog: false
+        };
+
+        if (aimAtDog) {
+          const dog = getDogBoundsInViewport();
+          const targetSnout = Math.random() < 0.55;
+          const tx = targetSnout ? dog.snoutX : dog.bodyX + (Math.random() - 0.5) * 45;
+          const ty = targetSnout ? dog.snoutY : dog.bodyY - 25 + (Math.random() - 0.5) * 55;
+          const dx = tx - x;
+          const dy = ty - y;
+          const flightFrames = 32;
+          const vx = dx / flightFrames;
+          const vy = dy / flightFrames - 0.5 * 0.32 * flightFrames;
+          Body.setVelocity(ball, {
+            x: Math.max(-18, Math.min(18, vx)),
+            y: Math.max(-13, Math.min(8, vy))
+          });
+        } else {
+          const centerBias = (window.innerWidth * 0.5 - x) * 0.015;
+          Body.setVelocity(ball, {
+            x: centerBias + (Math.random() - 0.5) * 4.5,
+            y: -4.2 - Math.random() * 2.5
+          });
+        }
+        Body.setAngularVelocity(ball, (Math.random() - 0.5) * 0.25);
+
+        World.add(engine.world, ball);
+        physicsBodies.push(ball);
+        activeSnowball = ball;
+
+        playSnowballPoof();
+        perkEarsAt(x, y);
+      }
+
+      function handleSnowballCatch(ball, x, y) {
+        ball.renderMeta.hasHitDog = true;
+        spawnPaperScraps(x, y, 12, 6.5);
+        playSnowballPoof();
+        setDogEmotion('happy', 1400);
+        showBubble('Chomp!', 1100);
+
+        gsap.timeline()
+          .to([dogHead, dogCollar], { x: 8, y: -3, rotation: -5, duration: 0.09, ease: 'power2.out' })
+          .to([dogHead, dogCollar], { x: 0, y: 0, rotation: 0, duration: 0.26, ease: 'elastic.out(1, 0.5)' });
+        gsap.fromTo(dogTail, { rotation: -12 }, { rotation: 20, duration: 0.11, yoyo: true, repeat: 5, ease: 'sine.inOut' });
+      }
+
+      function handleSnowballSplat(ball, x, y, impactVx) {
+        ball.renderMeta.hasHitDog = true;
+        spawnPaperScraps(x, y, 18, 8.2);
+        playSnowballPoof();
+        setDogEmotion('surprised', 1100);
+
+        const pushDir = impactVx >= 0 ? 1 : -1;
+        gsap.timeline()
+          .to(dogRoot, {
+            x: pushDir * 9,
+            scaleX: 1.045,
+            scaleY: 0.945,
+            duration: 0.09,
+            ease: 'power2.out'
+          })
+          .to(dogRoot, {
+            x: 0,
+            scaleX: 1,
+            scaleY: 1,
+            duration: 0.34,
+            ease: 'elastic.out(1, 0.45)'
+          });
+
+        gsap.timeline()
+          .to([dogHead, dogCollar], { rotation: pushDir * 4, duration: 0.09, ease: 'power2.out' })
+          .to([dogHead, dogCollar], { rotation: 0, duration: 0.3, ease: 'elastic.out(1, 0.5)' });
+
+        gsap.to(earLeft, { rotation: -14, duration: 0.1, yoyo: true, repeat: 1, ease: 'power2.out' });
+        gsap.to(earRight, { rotation: 16, duration: 0.1, yoyo: true, repeat: 1, ease: 'power2.out' });
+
+        // Splat snow directly onto 1–2 spots or pile up the drift
+        const uncoveredNonEyes = nonEyeSpots.filter((g) => !coveredSpots.has(g.dataset.spotId));
+        if (uncoveredNonEyes.length > 0) {
+          coverRandomSpot(true);
+          if (uncoveredNonEyes.length > 1) coverRandomSpot(true);
+        } else if (snowPileStep < MAX_PILE_STEPS) {
+          increaseSnowPile();
+        }
+
+        const reactions = ['Woof!', 'Brrrf!', 'Arf!'];
+        showBubble(reactions[Math.floor(Math.random() * reactions.length)], 1050);
+      }
+
+      function renderPhysics() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        ctx.clearRect(0, 0, w, h);
+
+        const now = performance.now();
+        const windForce = ((weatherIntensity - 30) / 100) * 0.00018;
+        const dog = getDogBoundsInViewport();
+
+        for (let i = physicsBodies.length - 1; i >= 0; i--) {
+          const b = physicsBodies[i];
+          const meta = b.renderMeta;
+          const age = now - meta.born;
+
+          if (age > meta.ttl || b.position.y > h + 80) {
+            World.remove(engine.world, b);
+            physicsBodies.splice(i, 1);
+            if (activeSnowball === b) activeSnowball = null;
+            continue;
+          }
+
+          if (meta.type === 'scrap') {
+            Body.applyForce(b, b.position, { x: windForce, y: -0.00018 });
+          }
+
+          // Check snowball collision with Dodie's snout or coat
+          if (meta.type === 'snowball' && !meta.hasHitDog) {
+            const bx = b.position.x;
+            const by = b.position.y;
+
+            const dSnout = Math.hypot(bx - dog.snoutX, by - dog.snoutY);
+            if (dSnout < dog.snoutR + meta.radius) {
+              handleSnowballCatch(b, bx, by);
+              World.remove(engine.world, b);
+              physicsBodies.splice(i, 1);
+              if (activeSnowball === b) activeSnowball = null;
+              continue;
+            }
+
+            const dHead = Math.hypot(bx - dog.headX, by - dog.headY);
+            const normBodyX = (bx - dog.bodyX) / (dog.bodyRx + meta.radius * 0.6);
+            const normBodyY = (by - dog.bodyY) / (dog.bodyRy + meta.radius * 0.6);
+            if (dHead < dog.headR + meta.radius * 0.6 || (normBodyX * normBodyX + normBodyY * normBodyY) <= 1) {
+              handleSnowballSplat(b, bx, by, b.velocity.x);
+              World.remove(engine.world, b);
+              physicsBodies.splice(i, 1);
+              if (activeSnowball === b) activeSnowball = null;
+              continue;
+            }
+          }
+
+          const alpha = age > meta.ttl - 700 ? Math.max(0, (meta.ttl - age) / 700) : 1;
+
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.translate(b.position.x, b.position.y);
+          ctx.rotate(b.angle);
+
+          ctx.shadowColor = 'rgba(15, 29, 48, 0.22)';
+          ctx.shadowBlur = meta.type === 'snowball' ? 8 : 4;
+          ctx.shadowOffsetY = 3;
+
+          ctx.beginPath();
+          meta.pts.forEach((pt, idx) => {
+            if (idx === 0) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+          });
+          ctx.closePath();
+          ctx.fillStyle = meta.fill;
+          ctx.fill();
+
+          ctx.shadowColor = 'transparent';
+          ctx.lineWidth = meta.type === 'snowball' ? 1.5 : 1;
+          ctx.strokeStyle = meta.stroke;
+          ctx.stroke();
+
+          if (meta.type === 'snowball') {
+            ctx.beginPath();
+            ctx.moveTo(-meta.radius * 0.4, -meta.radius * 0.2);
+            ctx.lineTo(meta.radius * 0.1, meta.radius * 0.15);
+            ctx.lineTo(meta.radius * 0.45, -meta.radius * 0.1);
+            ctx.strokeStyle = 'rgba(165, 188, 210, 0.65)';
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+          }
+
+          ctx.restore();
+        }
+      }
+
+      function physicsLoop() {
+        Engine.update(engine, 1000 / 60);
+        renderPhysics();
+        if (activeSnowball) {
+          trackTargetWithEyes(activeSnowball.position.x, activeSnowball.position.y);
+        }
+        requestAnimationFrame(physicsLoop);
+      }
+
+      /* -----------------------------------------------------------------------
+         7. GSAP CHARACTER ANIMATIONS (Idle, Blink-to-Clear Eyes, Emotions)
+         ----------------------------------------------------------------------- */
+      const eyePupils = document.querySelectorAll('.eye-pupil');
+      const eyeGroups = document.querySelectorAll('.eye-group');
+
+      // Anchor SVG pivot origins cleanly
+      gsap.set(dogRoot, { svgOrigin: '220 370' });
+      gsap.set(dogHead, { svgOrigin: '222 170' });
+      gsap.set(dogCollar, { svgOrigin: '222 170' });
+      gsap.set(dogTail, { svgOrigin: '148 345' });
+      gsap.set(earLeft, { svgOrigin: '202 96' });
+      gsap.set(earRight, { svgOrigin: '234 94' });
+      gsap.set(eyeGroups, { transformOrigin: '50% 50%' });
+      gsap.set(browLeft, { transformOrigin: '50% 50%' });
+      gsap.set(browRight, { transformOrigin: '50% 50%' });
+      gsap.set(dogTongue, { transformOrigin: 'top center', scaleY: 0.2 });
+
+      // Gentle breathing (head + chainmail collar locked on the exact same tween)
+      gsap.to([dogHead, dogCollar], {
+        y: -2.2,
+        duration: 2.1,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut'
+      });
+
+      // Gentle tail wag
+      gsap.to(dogTail, {
+        rotation: 10,
+        duration: 1.05,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut'
+      });
+
+      // Expressive face emotions (eyebrows, tongue, ears)
+      let emotionResetTimer = null;
+      function setDogEmotion(mood, duration = 0) {
+        clearTimeout(emotionResetTimer);
+
+        if (mood === 'chilly') {
+          gsap.to(browLeft, { y: -1, rotation: -14, duration: 0.25 });
+          gsap.to(browRight, { y: -1, rotation: 14, duration: 0.25 });
+          gsap.to(dogTongue, { opacity: 0, scaleY: 0.2, duration: 0.2 });
+          gsap.to(earLeft, { rotation: 8, duration: 0.3 });
+          gsap.to(earRight, { rotation: -8, duration: 0.3 });
+        } else if (mood === 'happy') {
+          gsap.to(browLeft, { y: -3, rotation: -8, duration: 0.18 });
+          gsap.to(browRight, { y: -3, rotation: 8, duration: 0.18 });
+          gsap.to(dogTongue, { opacity: 1, scaleY: 1, duration: 0.2, ease: 'back.out(2)' });
+          gsap.to(earLeft, { rotation: -12, duration: 0.2 });
+          gsap.to(earRight, { rotation: 14, duration: 0.2 });
+        } else if (mood === 'surprised') {
+          gsap.to(browLeft, { y: -4.5, rotation: 0, duration: 0.12 });
+          gsap.to(browRight, { y: -4.5, rotation: 0, duration: 0.12 });
+          gsap.to(dogTongue, { opacity: 0, scaleY: 0.2, duration: 0.12 });
+        } else {
+          gsap.to(browLeft, { y: 0, rotation: 0, duration: 0.3 });
+          gsap.to(browRight, { y: 0, rotation: 0, duration: 0.3 });
+          gsap.to(dogTongue, { opacity: 0, scaleY: 0.2, duration: 0.25 });
+          gsap.to(earLeft, { rotation: 0, duration: 0.35 });
+          gsap.to(earRight, { rotation: 0, duration: 0.35 });
+        }
+
+        if (duration > 0) {
+          emotionResetTimer = setTimeout(() => {
+            const isBuried = coveredSpots.size >= nonEyeSpots.length || snowPileStep > 0;
+            setDogEmotion(isBuried ? 'chilly' : 'neutral');
+          }, duration);
+        }
+      }
+
+      // Natural blinking — blinks slightly faster when snow covers an eye, clearing it after 1–2 blinks
+      function scheduleBlink() {
+        const hasSnowOnEyes = eyeSpots.some((g) => coveredSpots.has(g.dataset.spotId));
+        const delay = hasSnowOnEyes
+          ? 1100 + Math.random() * 1300
+          : 2200 + Math.random() * 3600;
+
+        setTimeout(() => {
+          gsap.to(eyeGroups, {
+            scaleY: 0.08,
+            transformOrigin: '50% 50%',
+            duration: 0.08,
+            yoyo: true,
+            repeat: 1,
+            ease: 'power1.inOut',
+            onComplete: () => {
+              eyeSpots.forEach((spotGroup) => {
+                const id = spotGroup.dataset.spotId;
+                if (!coveredSpots.has(id)) return;
+                const remaining = (eyeBlinkCounters.get(id) ?? 1) - 1;
+                if (remaining <= 0) {
+                  eyeBlinkCounters.delete(id);
+                  eyeSpotCooldown.set(id, performance.now() + 2200 + Math.random() * 1800);
+                  uncoverSpot(spotGroup, true);
+                } else {
+                  eyeBlinkCounters.set(id, remaining);
+                }
+              });
+              scheduleBlink();
+            }
+          });
+        }, delay);
+      }
+      scheduleBlink();
+
+      function trackTargetWithEyes(clientX, clientY) {
+        const rect = dogSvg.getBoundingClientRect();
+        const headCenterX = rect.left + rect.width * 0.54;
+        const headCenterY = rect.top + rect.height * 0.28;
+        const dx = clientX - headCenterX;
+        const dy = clientY - headCenterY;
+        const angle = Math.atan2(dy, dx);
+        const dist = Math.min(2.0, Math.hypot(dx, dy) / 140);
+        const offsetX = Math.cos(angle) * dist;
+        const offsetY = Math.sin(angle) * dist;
+
+        gsap.to(eyePupils, {
+          x: offsetX,
+          y: offsetY,
+          duration: 0.18,
+          overwrite: 'auto'
+        });
+      }
+
+      function perkEarsAt(clientX, clientY) {
+        trackTargetWithEyes(clientX, clientY);
+        gsap.to(earLeft, { rotation: -12, duration: 0.16, yoyo: true, repeat: 1, ease: 'power2.out' });
+        gsap.to(earRight, { rotation: 14, duration: 0.16, yoyo: true, repeat: 1, ease: 'power2.out' });
+      }
+
+      function showBubble(text, duration = 1400) {
+        dogBubbleText.textContent = text;
+        dogBubble.classList.add('visible');
+        clearTimeout(bubbleTimer);
+        bubbleTimer = setTimeout(() => {
+          dogBubble.classList.remove('visible');
+        }, duration);
+      }
+
+      /* -----------------------------------------------------------------------
+         8. VISIBLE FALLING SNOWFLAKES -> SPOT CAMOUFLAGE + SNOWDRIFT + SHAKE
+         ----------------------------------------------------------------------- */
+      function updateCamouflageUI() {
+        const coveredNonEyeCount = nonEyeSpots.filter((g) => coveredSpots.has(g.dataset.spotId)).length;
+        const allNonEyeCovered = coveredNonEyeCount >= nonEyeSpots.length;
+        let statusText = '0%';
+
+        if (allNonEyeCovered && snowPileStep > 0) {
+          const driftPct = Math.round((snowPileStep / MAX_PILE_STEPS) * 100);
+          statusText = snowPileStep >= MAX_PILE_STEPS ? 'BURIED' : `DRIFT ${driftPct}%`;
+        } else {
+          const pct = Math.round((coveredNonEyeCount / nonEyeSpots.length) * 100);
+          statusText = `${pct}%`;
+        }
+
+        snowStatusPill.textContent = statusText;
+        menuBadge.textContent = statusText;
+        menuBadge.classList.toggle('hidden', coveredNonEyeCount === 0 && snowPileStep === 0);
+
+        if (coveredNonEyeCount >= nonEyeSpots.length * 0.72 || snowPileStep > 0) {
+          btnShake.classList.add('pulse-hint');
+          dogSvg.classList.add('is-chilly');
+          setDogEmotion('chilly');
+        } else {
+          btnShake.classList.remove('pulse-hint');
+          dogSvg.classList.remove('is-chilly');
+        }
+
+        if (snowPileStep >= MAX_PILE_STEPS) {
+          showBubble('Brrrr...', 2200);
+        } else if (snowPileStep === 1 && allNonEyeCovered) {
+          showBubble('Brrr!', 1600);
+        }
+      }
+
+      function getSpotViewportCenter(spotGroup) {
+        const rect = spotGroup.getBoundingClientRect();
+        return {
+          x: rect.left + rect.width * 0.5,
+          y: rect.top + rect.height * 0.5
+        };
+      }
+
+      function clearPendingLandingFlakes() {
+        activeLandingFlakes.forEach((entry) => {
+          entry.tween.kill();
+          entry.el.remove();
+        });
+        activeLandingFlakes.clear();
+        pendingSpots.clear();
+      }
+
+      function launchSnowflakeToSpot(spotGroup) {
+        const spotId = spotGroup.dataset.spotId;
+        if (coveredSpots.has(spotId) || pendingSpots.has(spotId) || isShaking) return;
+
+        pendingSpots.add(spotId);
+        const targetNow = getSpotViewportCenter(spotGroup);
+
+        const flake = document.createElement('div');
+        flake.className = 'targeted-flake';
+        const size = EYE_SPOT_IDS.has(spotId) ? 20 : 13 + Math.random() * 6;
+        flake.style.width = `${size}px`;
+        flake.style.height = `${size}px`;
+        frontSnowEl.appendChild(flake);
+
+        const windShift = (weatherIntensity / 100) * 90 + 25;
+        const startX = targetNow.x - windShift + (Math.random() - 0.5) * 40;
+        const startY = -28;
+        const wobbleAmp = 10 + Math.random() * 14;
+        const wobbleFreq = 2 + Math.random() * 1.5;
+        const totalRot = (Math.random() > 0.5 ? 1 : -1) * (180 + Math.random() * 180);
+
+        const speedFactor = 0.7 + (weatherIntensity / 100) * 1.3;
+        const duration = Math.max(1.25, (2.6 + Math.random() * 1.1) / speedFactor);
+
+        const state = { p: 0 };
+        const tween = gsap.to(state, {
+          p: 1,
+          duration,
+          ease: 'none',
+          onUpdate: () => {
+            const liveTarget = getSpotViewportCenter(spotGroup);
+            const p = state.p;
+            const sway = Math.sin(p * Math.PI * wobbleFreq) * wobbleAmp * (1 - p);
+            const curX = startX + (liveTarget.x - startX) * p + sway;
+            const curY = startY + (liveTarget.y - startY) * p;
+            const rot = totalRot * p;
+            const scale = 0.85 + p * 0.25;
+            flake.style.transform = `translate3d(${(curX - size / 2).toFixed(1)}px, ${(curY - size / 2).toFixed(1)}px, 0) rotate(${rot.toFixed(0)}deg) scale(${scale.toFixed(2)})`;
+          },
+          onComplete: () => {
+            flake.remove();
+            pendingSpots.delete(spotId);
+            activeLandingFlakes.delete(spotId);
+
+            if (isShaking || coveredSpots.has(spotId)) return;
+
+            coveredSpots.add(spotId);
+            if (EYE_SPOT_IDS.has(spotId)) {
+              eyeBlinkCounters.set(spotId, Math.random() < 0.45 ? 1 : 2);
+            }
+            spotGroup.classList.add('is-covered');
+            updateCamouflageUI();
+          }
+        });
+
+        activeLandingFlakes.set(spotId, { el: flake, tween });
+      }
+
+      function coverRandomSpot(instant = false, allowEyeSpots = false) {
+        const pool = (allowEyeSpots ? spotGroups : nonEyeSpots).filter(
+          (g) => !coveredSpots.has(g.dataset.spotId) && !pendingSpots.has(g.dataset.spotId)
+        );
+        if (pool.length === 0) return;
+
+        const chosen = pool[Math.floor(Math.random() * pool.length)];
+        if (instant) {
+          const spotId = chosen.dataset.spotId;
+          coveredSpots.add(spotId);
+          if (EYE_SPOT_IDS.has(spotId)) {
+            eyeBlinkCounters.set(spotId, Math.random() < 0.45 ? 1 : 2);
+          }
+          chosen.classList.add('is-covered');
+          updateCamouflageUI();
+        } else {
+          launchSnowflakeToSpot(chosen);
+        }
+      }
+
+      function uncoverSpot(spotGroup, withBurst = true) {
+        const spotId = spotGroup.dataset.spotId;
+        if (!coveredSpots.has(spotId)) return;
+        coveredSpots.delete(spotId);
+        eyeBlinkCounters.delete(spotId);
+        spotGroup.classList.remove('is-covered');
+
+        if (withBurst) {
+          const rect = spotGroup.getBoundingClientRect();
+          spawnPaperScraps(rect.left + rect.width / 2, rect.top + rect.height / 2, 5, 5);
+          playPaperCrinkle();
+        }
+        updateCamouflageUI();
+      }
+
+      function increaseSnowPile() {
+        if (snowPileStep >= MAX_PILE_STEPS) return;
+        snowPileStep++;
+        syncSnowPileVisuals();
+        updateCamouflageUI();
+      }
+
+      function scheduleNextSpotCover() {
+        clearTimeout(spotCoverTimer);
+        const delay = Math.max(420, 2600 - weatherIntensity * 21);
+        spotCoverTimer = setTimeout(() => {
+          if (!isShaking) {
+            const uncoveredNonEyes = nonEyeSpots.filter(
+              (g) => !coveredSpots.has(g.dataset.spotId) && !pendingSpots.has(g.dataset.spotId)
+            );
+            const allNonEyesCovered = nonEyeSpots.every((g) => coveredSpots.has(g.dataset.spotId));
+
+            if (uncoveredNonEyes.length > 0) {
+              coverRandomSpot(false, false);
+            } else if (allNonEyesCovered) {
+              if (snowPileStep < MAX_PILE_STEPS) {
+                increaseSnowPile();
+              }
+
+              const now = performance.now();
+              const canCoverEye = (id) =>
+                !coveredSpots.has(id) &&
+                !pendingSpots.has(id) &&
+                now >= (eyeSpotCooldown.get(id) || 0);
+
+              if (snowPileStep >= 4 && canCoverEye('12')) {
+                const leftEyeSpot = eyeSpots.find((g) => g.dataset.spotId === '12');
+                if (leftEyeSpot) launchSnowflakeToSpot(leftEyeSpot);
+              } else if (snowPileStep >= 7 && canCoverEye('13')) {
+                const rightEyeSpot = eyeSpots.find((g) => g.dataset.spotId === '13');
+                if (rightEyeSpot) launchSnowflakeToSpot(rightEyeSpot);
+              }
+            }
+          }
+          scheduleNextSpotCover();
+        }, delay);
+      }
+
+      function shakeOffSnow() {
+        if (isShaking) return;
+        isShaking = true;
+        clearPendingLandingFlakes();
+        eyeBlinkCounters.clear();
+        eyeSpotCooldown.clear();
+        playShakeSound();
+        dogSvg.classList.remove('is-chilly');
+        setDogEmotion('happy', 1500);
+
+        const hadSnow = coveredSpots.size > 0;
+        const hadPile = snowPileStep > 0;
+        const rect = dogSvg.getBoundingClientRect();
+        const cx = rect.left + rect.width * 0.5;
+        const cy = rect.top + rect.height * 0.56;
+
+        // Clear all covered spots
+        spotGroups.forEach((g) => g.classList.remove('is-covered'));
+        coveredSpots.clear();
+
+        // Blast away the piled snowflakes
+        if (hadPile) {
+          snowPileStep = 0;
+          syncSnowPileVisuals();
+          spawnPaperScraps(cx - 55, cy + 55, 16, 11);
+          spawnPaperScraps(cx + 55, cy + 55, 16, 11);
+        }
+
+        updateCamouflageUI();
+
+        const scrapCount = hadSnow || hadPile ? 34 : 12;
+        spawnPaperScraps(cx, cy, scrapCount, 10.5);
+
+        // Juicy GSAP wet-dog shake (head & chainmail collar stay locked together)
+        const tl = gsap.timeline({
+          onComplete: () => {
+            isShaking = false;
+            showBubble(hadPile ? 'WOOF!' : hadSnow ? 'Woof!' : 'Arf!', 1100);
+          }
+        });
+
+        tl.to(dogRoot, {
+          rotation: -8,
+          scaleX: 1.05,
+          scaleY: 0.94,
+          duration: 0.08,
+          ease: 'power2.out'
+        })
+        .to(dogRoot, {
+          rotation: 8,
+          scaleX: 0.95,
+          scaleY: 1.05,
+          duration: 0.08,
+          repeat: 5,
+          yoyo: true,
+          ease: 'power1.inOut'
+        })
+        .to(dogRoot, {
+          rotation: 0,
+          scaleX: 1,
+          scaleY: 1,
+          duration: 0.25,
+          ease: 'elastic.out(1, 0.45)'
+        });
+
+        gsap.to(earLeft, { rotation: -26, duration: 0.07, repeat: 7, yoyo: true, ease: 'sine.inOut' });
+        gsap.to(earRight, { rotation: 26, duration: 0.07, repeat: 7, yoyo: true, ease: 'sine.inOut' });
+        gsap.to(dogTail, { rotation: 24, duration: 0.07, repeat: 7, yoyo: true, ease: 'sine.inOut' });
+      }
+
+      /* -----------------------------------------------------------------------
+         9. WEATHER INTENSITY SLIDER & WIND CONTROL
+         ----------------------------------------------------------------------- */
+      function applyWeather(val) {
+        weatherIntensity = Number(val);
+        const norm = weatherIntensity / 100;
+
+        const speed = (0.55 + norm * 2.15).toFixed(2);
+        const windDeg = (3 + norm * 24).toFixed(1);
+        const windPx = Math.round(18 + norm * 165);
+        const fog = Math.max(0, (norm - 0.55) * 1.15).toFixed(2);
+
+        document.documentElement.style.setProperty('--snow-speed', speed);
+        document.documentElement.style.setProperty('--wind-angle', `${windDeg}deg`);
+        document.documentElement.style.setProperty('--wind-drift', `${windPx}px`);
+        document.documentElement.style.setProperty('--blizzard-fog', fog);
+
+        if (weatherIntensity < 25) {
+          weatherLabel.textContent = 'Gentle Flurries';
+        } else if (weatherIntensity < 60) {
+          weatherLabel.textContent = 'Cozy Snow';
+        } else if (weatherIntensity < 85) {
+          weatherLabel.textContent = 'Heavy Snowfall';
+        } else {
+          weatherLabel.textContent = 'Blizzard!';
+        }
+
+        refreshAmbientSnow();
+        scheduleNextSpotCover();
+      }
+
+      weatherSlider.addEventListener('input', (e) => {
+        applyWeather(e.target.value);
+      });
+
+      /* -----------------------------------------------------------------------
+         10. INTERACTIVE EVENT LISTENERS
+         ----------------------------------------------------------------------- */
+      spotGroups.forEach((spot) => {
+        spot.addEventListener('click', (e) => {
+          if (coveredSpots.has(spot.dataset.spotId)) {
+            e.stopPropagation();
+            uncoverSpot(spot, true);
+            gsap.fromTo(dogRoot, { y: 0 }, { y: -6, duration: 0.12, yoyo: true, repeat: 1, ease: 'power1.out' });
+          }
+        });
+      });
+
+      dogSvg.addEventListener('click', (e) => {
+        e.stopPropagation();
+        shakeOffSnow();
+      });
+
+      dogSvg.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          shakeOffSnow();
+        }
+      });
+
+      btnShake.addEventListener('click', (e) => {
+        e.stopPropagation();
+        shakeOffSnow();
+      });
+
+      btnSnowball.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const fromLeft = Math.random() > 0.5;
+        const x = fromLeft
+          ? window.innerWidth * (0.08 + Math.random() * 0.14)
+          : window.innerWidth * (0.78 + Math.random() * 0.14);
+        const y = window.innerHeight * (0.22 + Math.random() * 0.25);
+        spawnSnowball(x, y, true);
+      });
+
+      // Collapsible Menu toggle (starts closed)
+      function setMenuOpen(open) {
+        controlsMenu.classList.toggle('is-closed', !open);
+        btnMenu.setAttribute('aria-expanded', String(open));
+        iconMenuOpen.classList.toggle('hidden', open);
+        iconMenuClose.classList.toggle('hidden', !open);
+      }
+
+      btnMenu.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isClosed = controlsMenu.classList.contains('is-closed');
+        setMenuOpen(isClosed);
+      });
+
+      controlsMenu.addEventListener('click', (e) => {
+        e.stopPropagation();
+      });
+
+      // Clicking anywhere in the open sky closes the menu (if open) or tosses a paper snowball
+      sceneEl.addEventListener('click', (e) => {
+        if (e.target.closest('button, input, header, footer, #controls-menu, #dalmatian-svg')) return;
+        if (!controlsMenu.classList.contains('is-closed')) {
+          setMenuOpen(false);
+          return;
+        }
+        spawnSnowball(e.clientX, e.clientY, false);
+      });
+
+      // Eyes subtly follow pointer across the yard
+      window.addEventListener('pointermove', (e) => {
+        if (!activeSnowball) {
+          trackTargetWithEyes(e.clientX, e.clientY);
+        }
+      });
+
+      // Global keyboard shortcuts (Space to shake off, Escape to close menu)
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Escape' && !controlsMenu.classList.contains('is-closed')) {
+          setMenuOpen(false);
+          return;
+        }
+        if (e.code === 'Space' && document.activeElement.tagName !== 'INPUT') {
+          e.preventDefault();
+          shakeOffSnow();
+        }
+      });
+
+      window.addEventListener('resize', resizePhysicsCanvas);
+
+      /* -----------------------------------------------------------------------
+         11. BOOTSTRAP ON WINDOW LOAD
+         ----------------------------------------------------------------------- */
+      window.onload = function () {
+        resizePhysicsCanvas();
+        applyWeather(weatherSlider.value);
+        physicsLoop();
+
+        // Start with a few visible snowflakes drifting down onto Dodie's spots
+        setTimeout(() => coverRandomSpot(false, false), 450);
+        setTimeout(() => coverRandomSpot(false, false), 1150);
+        setTimeout(() => coverRandomSpot(false, false), 1950);
+      };
+    })();
+  </script>
+</body>
+</html>
