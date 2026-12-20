@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Kiếm sĩ Sandbox</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #1a1a1a; color: #eee; font-family: Georgia, serif; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+  h1 { font-size: 20px; margin: 12px 0 4px; }
+  #hud { width: 640px; display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 6px; }
+  canvas { background: #2d5a27; image-rendering: pixelated; border: 3px solid #8b7355; cursor: crosshair; }
+  #huong-dan { width: 640px; font-size: 13px; color: #bbb; margin-top: 8px; line-height: 1.5; }
+</style>
+</head>
+<body>
+  <h1>⚔ Kiếm sĩ Sandbox</h1>
+  <div id="hud">
+    <span id="mau">Máu: 100</span>
+    <span id="go">Gỗ: 0</span>
+    <span id="cong-cu">Công cụ: Kiếm</span>
+  </div>
+  <canvas id="game" width="640" height="480"></canvas>
+  <div id="huong-dan">
+    <b>WASD / phím mũi tên</b> di chuyển · <b>Chuột trái</b> dùng công cụ ·
+    <b>1</b> Kiếm · <b>2</b> Rìu · <b>3</b> Xẻng · <b>4</b> Đặt đất ·
+    Chặt cây lấy gỗ, đào cỏ thành đất, đặt đất vá lại. Đánh quái (ô đỏ) bằng kiếm.
+  </div>
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const TILE = 32;
+const COLS = 40, ROWS = 30;
+const VIEW_W = canvas.width, VIEW_H = canvas.height;
+
+// 0 cỏ, 1 đất, 2 nước, 3 đá, 4 cây
+const map = [];
+for (let y = 0; y < ROWS; y++) {
+  map[y] = [];
+  for (let x = 0; x < COLS; x++) {
+    let t = 0;
+    if (Math.random() < 0.08) t = 4;
+    else if (Math.random() < 0.05) t = 3;
+    else if (Math.random() < 0.06) t = 2;
+    map[y][x] = t;
+  }
+}
+// bờ nước nhỏ
+for (let x = 18; x < 24; x++) for (let y = 12; y < 18; y++) map[y][x] = 2;
+
+const player = {
+  x: 5 * TILE + 8, y: 5 * TILE + 8,
+  w: 16, h: 20, speed: 2.4,
+  hp: 100, wood: 0,
+  tool: "kiem", facing: 1, slash: 0
+};
+
+const keys = {};
+const tools = ["kiem", "riu", "xeng", "dat"];
+const toolName = { kiem: "Kiếm", riu: "Rìu", xeng: "Xẻng", dat: "Đặt đất" };
+
+const enemies = [];
+for (let i = 0; i < 6; i++) {
+  enemies.push({
+    x: (10 + Math.random() * 25) * TILE,
+    y: (5 + Math.random() * 20) * TILE,
+    hp: 30, hurt: 0
+  });
+}
+
+window.addEventListener("keydown", e => {
+  keys[e.key.toLowerCase()] = true;
+  if (e.key === "1") player.tool = "kiem";
+  if (e.key === "2") player.tool = "riu";
+  if (e.key === "3") player.tool = "xeng";
+  if (e.key === "4") player.tool = "dat";
+});
+window.addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
+
+function tileAt(px, py) {
+  const tx = Math.floor(px / TILE), ty = Math.floor(py / TILE);
+  if (tx < 0 || ty < 0 || tx >= COLS || ty >= ROWS) return 3;
+  return map[ty][tx];
+}
+function solid(t) { return t === 2 || t === 3; }
+
+function movePlayer() {
+  let dx = 0, dy = 0;
+  if (keys["w"] || keys["arrowup"]) dy = -1;
+  if (keys["s"] || keys["arrowdown"]) dy = 1;
+  if (keys["a"] || keys["arrowleft"]) dx = -1;
+  if (keys["d"] || keys["arrowright"]) dx = 1;
+  if (dx || dy) {
+    if (dx) player.facing = dx > 0 ? 1 : -1;
+    const len = Math.hypot(dx, dy) || 1;
+    dx = (dx / len) * player.speed;
+    dy = (dy / len) * player.speed;
+    const nx = player.x + dx, ny = player.y + dy;
+    if (!solid(tileAt(nx, player.y)) && !solid(tileAt(nx + player.w, player.y))
+      && !solid(tileAt(nx, player.y + player.h)) && !solid(tileAt(nx + player.w, player.y + player.h)))
+      player.x = nx;
+    if (!solid(tileAt(player.x, ny)) && !solid(tileAt(player.x + player.w, ny))
+      && !solid(tileAt(player.x, ny + player.h)) && !solid(tileAt(player.x + player.w, ny + player.h)))
+      player.y = ny;
+  }
+  player.x = Math.max(0, Math.min(COLS * TILE - player.w, player.x));
+  player.y = Math.max(0, Math.min(ROWS * TILE - player.h, player.y));
+}
+
+canvas.addEventListener("mousedown", e => {
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left + camX;
+  const my = e.clientY - rect.top + camY;
+  const tx = Math.floor(mx / TILE), ty = Math.floor(my / TILE);
+  if (tx < 0 || ty < 0 || tx >= COLS || ty >= ROWS) return;
+
+  const dist = Math.hypot(mx - (player.x + player.w / 2), my - (player.y + player.h / 2));
+  if (dist > 56) return;
+
+  if (player.tool === "kiem") {
+    player.slash = 10;
+    enemies.forEach(en => {
+      if (Math.hypot(en.x - player.x, en.y - player.y) < 48) {
+        en.hp -= 12; en.hurt = 8;
+      }
+    });
+  } else if (player.tool === "riu" && map[ty][tx] === 4) {
+    map[ty][tx] = 0;
+    player.wood += 2;
+  } else if (player.tool === "xeng" && map[ty][tx] === 0) {
+    map[ty][tx] = 1;
+  } else if (player.tool === "dat" && player.wood >= 1 && (map[ty][tx] === 1 || map[ty][tx] === 2)) {
+    map[ty][tx] = 0;
+    player.wood -= 1;
+  }
+});
+
+let camX = 0, camY = 0;
+
+function drawTile(t, x, y) {
+  if (t === 0) { ctx.fillStyle = "#3d8c40"; ctx.fillRect(x, y, TILE, TILE); ctx.fillStyle = "#4caf50"; ctx.fillRect(x+4, y+6, 6, 4); }
+  else if (t === 1) { ctx.fillStyle = "#8d6e4c"; ctx.fillRect(x, y, TILE, TILE); }
+  else if (t === 2) { ctx.fillStyle = "#2a6db0"; ctx.fillRect(x, y, TILE, TILE); ctx.fillStyle = "#4a9fe0"; ctx.fillRect(x+8, y+10, 10, 3); }
+  else if (t === 3) { ctx.fillStyle = "#6b6b6b"; ctx.fillRect(x, y, TILE, TILE); ctx.fillStyle = "#9e9e9e"; ctx.fillRect(x+6, y+8, 12, 10); }
+  else if (t === 4) {
+    ctx.fillStyle = "#3d8c40"; ctx.fillRect(x, y, TILE, TILE);
+    ctx.fillStyle = "#6d4c2f"; ctx.fillRect(x + 13, y + 18, 6, 14);
+    ctx.fillStyle = "#1b5e20";
+    ctx.beginPath(); ctx.moveTo(x+16, y+2); ctx.lineTo(x+4, y+20); ctx.lineTo(x+28, y+20); ctx.fill();
+  }
+}
+
+function drawSamurai(px, py) {
+  const f = player.facing;
+  ctx.save();
+  ctx.translate(px + player.w / 2, py + player.h / 2);
+  ctx.scale(f, 1);
+
+  // áo hakama
+  ctx.fillStyle = "#1a237e";
+  ctx.fillRect(-7, -2, 14, 14);
+  // đầu
+  ctx.fillStyle = "#f5c6a0";
+  ctx.beginPath(); ctx.arc(0, -8, 6, 0, Math.PI * 2); ctx.fill();
+  // tóc / búi
+  ctx.fillStyle = "#212121";
+  ctx.fillRect(-5, -14, 10, 5);
+  ctx.fillRect(2, -18, 4, 5);
+  // chân
+  ctx.fillStyle = "#0d47a1";
+  ctx.fillRect(-6, 10, 5, 8);
+  ctx.fillRect(1, 10, 5, 8);
+
+  // kiếm
+  ctx.save();
+  if (player.slash > 0) ctx.rotate(-0.9 + (10 - player.slash) * 0.18);
+  else ctx.rotate(0.15);
+  ctx.fillStyle = "#cfd8dc";
+  ctx.fillRect(6, -2, 18, 3);
+  ctx.fillStyle = "#5d4037";
+  ctx.fillRect(4, -3, 5, 5);
+  ctx.fillStyle = "#b71c1c";
+  ctx.fillRect(3, -4, 3, 7);
+  ctx.restore();
+
+  ctx.restore();
+}
+
+function drawEnemy(en) {
+  ctx.fillStyle = en.hurt > 0 ? "#ff8a80" : "#c62828";
+  ctx.fillRect(en.x - camX, en.y - camY, 18, 18);
+  ctx.fillStyle = "#212121";
+  ctx.fillRect(en.x - camX + 4, en.y - camY + 4, 4, 4);
+  ctx.fillRect(en.x - camX + 10, en.y - camY + 4, 4, 4);
+}
+
+function updateEnemies() {
+  enemies.forEach(en => {
+    if (en.hp <= 0) return;
+    if (en.hurt > 0) en.hurt--;
+    const dx = player.x - en.x, dy = player.y - en.y;
+    const d = Math.hypot(dx, dy);
+    if (d < 220 && d > 20) {
+      en.x += (dx / d) * 1.1;
+      en.y += (dy / d) * 1.1;
+    }
+    if (d < 22 && Math.random() < 0.03) {
+      player.hp = Math.max(0, player.hp - 5);
+    }
+  });
+  for (let i = enemies.length - 1; i >= 0; i--) {
+    if (enemies[i].hp <= 0) {
+      player.wood += 1;
+      enemies.splice(i, 1);
+    }
+  }
+}
+
+function loop() {
+  movePlayer();
+  updateEnemies();
+  if (player.slash > 0) player.slash--;
+
+  camX = player.x + player.w / 2 - VIEW_W / 2;
+  camY = player.y + player.h / 2 - VIEW_H / 2;
+  camX = Math.max(0, Math.min(COLS * TILE - VIEW_W, camX));
+  camY = Math.max(0, Math.min(ROWS * TILE - VIEW_H, camY));
+
+  const x0 = Math.floor(camX / TILE), y0 = Math.floor(camY / TILE);
+  const x1 = Math.min(COLS, x0 + Math.ceil(VIEW_W / TILE) + 1);
+  const y1 = Math.min(ROWS, y0 + Math.ceil(VIEW_H / TILE) + 1);
+  for (let y = y0; y < y1; y++)
+    for (let x = x0; x < x1; x++)
+      drawTile(map[y][x], x * TILE - camX, y * TILE - camY);
+
+  enemies.forEach(en => { if (en.hp > 0) drawEnemy(en); });
+  drawSamurai(player.x - camX, player.y - camY);
+
+  document.getElementById("mau").textContent = "Máu: " + player.hp;
+  document.getElementById("go").textContent = "Gỗ: " + player.wood;
+  document.getElementById("cong-cu").textContent = "Công cụ: " + toolName[player.tool];
+
+  if (player.hp <= 0) {
+    ctx.fillStyle = "rgba(0,0,0,0.7)";
+    ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+    ctx.fillStyle = "#fff";
+    ctx.font = "28px Georgia";
+    ctx.textAlign = "center";
+    ctx.fillText("Bạn đã ngã xuống!", VIEW_W / 2, VIEW_H / 2);
+    return;
+  }
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
