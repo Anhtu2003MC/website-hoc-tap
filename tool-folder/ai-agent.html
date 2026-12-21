@@ -4,326 +4,122 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AI Agent - Công pháp cấp 3</title>
+  <link rel="icon" href="../web-icon.png">
+  <link rel="stylesheet" href="../style.css">
   <style>
-    :root {
-      --primary: #1f4e79;
-      --primary-dark: #163a5b;
-      --primary-light: #3b80c0;
-      --bg: #dfe8f2;
-      --card: #ffffff;
-      --soft: #f4f7fb;
-      --border: #c9d1d9;
-      --text: #222222;
-      --muted: #5a6573;
-      --ok: #1b6e2d;
-      --err: #b00020;
-      --tool-bg: #eef5fc;
-      --tool-border: #b8d3ee;
+    .agent-layout {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 16px;
+      margin: 16px 0;
+      align-items: start;
     }
 
-    * { box-sizing: border-box; }
+    .agent-sidebar .box { margin-bottom: 0; }
 
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      font-size: 14px;
-      line-height: 1.55;
-      min-height: 100vh;
+    .agent-chat-box {
       display: flex;
       flex-direction: column;
+      height: calc(100vh - 105px);
+      min-height: 540px;
+      margin-bottom: 0;
     }
 
-    header {
-      background: var(--primary);
-      color: #fff;
-      border-bottom: 3px solid var(--primary-dark);
-      padding: 10px 16px;
+    .agent-chat-head {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .brand {
-      display: flex;
       align-items: center;
       gap: 10px;
-      font-weight: 700;
-      font-size: 16px;
-    }
-
-    .brand a {
-      color: #d6e7f7;
-      text-decoration: none;
-      font-size: 13px;
-      font-weight: 500;
-      padding: 4px 10px;
-      border: 1px solid rgba(255,255,255,0.28);
-      border-radius: 6px;
-    }
-
-    .brand a:hover { background: rgba(255,255,255,0.12); }
-
-    .header-actions {
-      display: flex;
-      gap: 8px;
-      align-items: center;
       flex-wrap: wrap;
+      border-bottom: 2px solid #1f4e79;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
     }
 
-    .badge {
-      font-size: 12px;
-      background: rgba(255,255,255,0.15);
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-
-    .layout {
-      flex: 1;
-      width: 1200px;
-      max-width: 100%;
-      margin: 14px auto;
-      padding: 0 12px 16px;
-      display: grid;
-      grid-template-columns: 300px 1fr;
-      gap: 14px;
-      min-height: 0;
-    }
-
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    .panel-header {
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--border);
-      background: var(--soft);
-      font-weight: 700;
-      color: var(--primary);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .sidebar-body {
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      overflow-y: auto;
-    }
-
-    label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      color: #333;
-      margin-bottom: 4px;
-    }
-
-    input[type="text"],
-    input[type="password"],
-    select,
-    textarea {
-      width: 100%;
-      padding: 8px 10px;
-      border: 1px solid #c4c9cf;
-      border-radius: 6px;
-      font: inherit;
-      font-size: 13px;
-      background: #fff;
-      color: var(--text);
-    }
-
-    textarea { resize: vertical; }
-
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--primary-light);
-      box-shadow: 0 0 0 3px rgba(59, 128, 192, 0.16);
-    }
-
-    .hint {
-      font-size: 11.5px;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-
-    .tools-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .tool-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      padding: 6px 8px;
-      background: var(--soft);
-      border: 1px solid #dde4ec;
-      border-radius: 6px;
-      font-size: 12px;
-    }
-
-    .tool-item input { margin-top: 2px; }
-
-    .notes-box {
-      max-height: 150px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .note-item {
-      background: #fffbea;
-      border: 1px solid #e6d58e;
-      border-radius: 6px;
-      padding: 6px 8px;
-      font-size: 12px;
-      position: relative;
-    }
-
-    .note-item strong { display: block; color: #5f4b00; }
-
-    .note-del {
-      position: absolute;
-      top: 4px;
-      right: 6px;
-      background: none;
+    .agent-chat-head h2 {
       border: 0;
-      color: #8a6d00;
-      cursor: pointer;
-      font-size: 14px;
       padding: 0;
-      box-shadow: none;
+      margin: 0;
     }
 
-    button {
-      border: 0;
-      border-radius: 6px;
-      background: linear-gradient(var(--primary-light), #2a6aa8);
-      color: #fff;
-      font: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      padding: 8px 14px;
-      cursor: pointer;
-      transition: filter 0.12s, transform 0.06s;
-    }
-
-    button:hover { filter: brightness(1.08); }
-    button:active { transform: translateY(1px); }
-    button:disabled { opacity: 0.6; cursor: wait; }
-
-    button.secondary {
-      background: #eef2f6;
-      color: var(--primary-dark);
-      border: 1px solid var(--border);
-    }
-
-    button.danger {
-      background: #fbeaea;
-      color: var(--err);
-      border: 1px solid #ecc6c6;
-    }
-
-    .btn-row {
+    .agent-head-actions {
       display: flex;
+      align-items: center;
       gap: 6px;
       flex-wrap: wrap;
     }
 
-    /* Chat area */
-    .chat-panel {
-      height: calc(100vh - 90px);
-      min-height: 520px;
+    .agent-head-actions button {
+      margin: 0;
+      padding: 5px 12px;
+      font-size: 12px;
+    }
+
+    .agent-badge {
+      font-size: 12px;
+      color: #1f4e79;
+      background: #eef2f6;
+      border: 1px solid #c9d1d9;
+      border-radius: 999px;
+      padding: 3px 10px;
     }
 
     #messages {
       flex: 1;
       overflow-y: auto;
-      padding: 16px;
+      padding: 12px;
+      background: #f8fafb;
+      border: 1px solid #d5dbe1;
+      border-radius: 6px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      background: #fbfcfe;
+      gap: 10px;
     }
 
     .msg {
-      max-width: 85%;
-      padding: 10px 14px;
-      border-radius: 10px;
+      max-width: 86%;
+      padding: 9px 13px;
+      border-radius: 8px;
       word-wrap: break-word;
+      font-size: 14px;
     }
 
     .msg.user {
       align-self: flex-end;
-      background: var(--primary);
-      color: #fff;
-      border-bottom-right-radius: 3px;
+      background: #1f4e79;
+      color: #ffffff;
+      border-bottom-right-radius: 2px;
     }
 
     .msg.assistant {
       align-self: flex-start;
-      background: #fff;
-      border: 1px solid var(--border);
-      border-bottom-left-radius: 3px;
+      background: #ffffff;
+      border: 1px solid #c9d1d9;
+      border-bottom-left-radius: 2px;
     }
 
     .msg.system-note {
       align-self: center;
-      max-width: 95%;
-      background: #eef2f6;
-      color: var(--muted);
-      font-size: 12px;
+      max-width: 96%;
+      background: #fff8dc;
+      border: 1px solid #e3d48a;
+      color: #333333;
+      font-size: 12.5px;
       padding: 6px 12px;
-      border-radius: 999px;
     }
 
     .msg.error {
       align-self: center;
-      max-width: 95%;
+      max-width: 96%;
       background: #fdeeee;
-      color: var(--err);
-      border: 1px solid #f0bcbc;
+      border: 1px solid #eabcbc;
+      color: #b00020;
       font-size: 13px;
     }
 
-    .tool-trace {
-      align-self: flex-start;
-      max-width: 90%;
-      background: var(--tool-bg);
-      border: 1px solid var(--tool-border);
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 12px;
-      color: #164470;
-    }
-
-    .tool-trace summary {
-      cursor: pointer;
-      font-weight: 600;
-    }
-
-    .tool-trace pre {
-      margin: 6px 0 0;
-      padding: 6px 8px;
-      background: rgba(255,255,255,0.75);
-      border-radius: 4px;
-      overflow-x: auto;
-      font-size: 11.5px;
-      color: #222;
-    }
+    .msg p { margin: 0 0 6px; }
+    .msg p:last-child { margin-bottom: 0; }
+    .msg ul { margin: 4px 0 6px; padding-left: 20px; }
 
     .msg pre {
       background: #1e293b;
@@ -331,8 +127,9 @@
       padding: 10px 12px;
       border-radius: 6px;
       overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 12.5px;
-      margin: 8px 0;
+      margin: 6px 0;
       position: relative;
     }
 
@@ -342,198 +139,286 @@
     }
 
     .msg :not(pre) > code {
-      background: #edf2f7;
+      background: #eef2f6;
       padding: 1px 5px;
       border-radius: 4px;
       color: #163a5b;
     }
 
     .msg.user :not(pre) > code {
-      background: rgba(255,255,255,0.2);
-      color: #fff;
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
     }
-
-    .msg p { margin: 0 0 8px; }
-    .msg p:last-child { margin-bottom: 0; }
-    .msg ul, .msg ol { margin: 4px 0 8px; padding-left: 20px; }
 
     .copy-btn {
       position: absolute;
       top: 6px;
       right: 6px;
+      margin: 0;
+      padding: 2px 8px;
       font-size: 11px;
-      padding: 3px 8px;
-      background: rgba(255,255,255,0.16);
-      color: #fff;
+      box-shadow: none;
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .tool-trace {
+      align-self: flex-start;
+      max-width: 92%;
+      background: #eef5fc;
+      border: 1px solid #b8d3ee;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+      color: #164470;
+    }
+
+    .tool-trace summary {
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .tool-trace pre {
+      margin: 6px 0 0;
+      padding: 6px 8px;
+      background: #ffffff;
+      border: 1px solid #d5dbe1;
       border-radius: 4px;
-    }
-
-    .composer {
-      padding: 10px 12px;
-      border-top: 1px solid var(--border);
-      background: var(--soft);
-      display: flex;
-      gap: 8px;
-      align-items: flex-end;
-    }
-
-    .composer textarea {
-      flex: 1;
-      min-height: 44px;
-      max-height: 160px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      color: #222222;
     }
 
     .quick-prompts {
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
-      padding: 8px 12px 0;
-      background: var(--soft);
-      border-top: 1px solid var(--border);
+      margin-top: 8px;
     }
 
     .chip {
-      font-size: 11.5px;
-      padding: 4px 9px;
+      margin: 0;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: normal;
+      background: #eef2f6;
+      color: #1f4e79;
+      border: 1px solid #c9d1d9;
       border-radius: 999px;
-      background: #fff;
-      color: var(--primary);
-      border: 1px solid #c4d5e6;
-      cursor: pointer;
+      box-shadow: none;
     }
 
-    .chip:hover { background: #e8f1fa; }
+    .chip:hover { filter: brightness(0.96); }
 
-    @media (max-width: 860px) {
-      .layout {
-        grid-template-columns: 1fr;
-      }
-      .chat-panel {
-        height: 70vh;
-      }
+    .composer {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      align-items: flex-end;
+    }
+
+    .composer textarea {
+      flex: 1;
+      min-height: 44px;
+      max-height: 140px;
+      resize: vertical;
+    }
+
+    .composer button {
+      margin: 0;
+      padding: 10px 20px;
+      white-space: nowrap;
+    }
+
+    .tool-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-weight: normal;
+      padding: 6px 8px;
+      margin: 5px 0 0;
+      background: #f8fafb;
+      border: 1px solid #d5dbe1;
+      border-radius: 6px;
+      font-size: 12.5px;
+    }
+
+    .tool-check input {
+      width: auto;
+      margin-top: 3px;
+    }
+
+    .notes-box {
+      max-height: 150px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .note-item {
+      background: #fff8dc;
+      border: 1px solid #e3d48a;
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 12px;
+      position: relative;
+    }
+
+    .note-del {
+      position: absolute;
+      top: 4px;
+      right: 6px;
+      margin: 0;
+      padding: 0 4px;
+      font-size: 14px;
+      background: transparent;
+      color: #8a6d00;
+      box-shadow: none;
+    }
+
+    button.phu {
+      background: #eef2f6;
+      color: #163a5b;
+      border: 1px solid #c9d1d9;
+      box-shadow: 0 3px 0 #b3bec9;
+    }
+
+    @media (max-width: 820px) {
+      .agent-layout { grid-template-columns: 1fr; }
+      .agent-chat-box { height: 72vh; }
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <a href="../tool.html">← Kho Tool</a>
-      <span>AI Agent (Gemini)</span>
-    </div>
-    <div class="header-actions">
-      <span id="status-badge" class="badge">Chưa nhập API key</span>
-      <button type="button" class="secondary" id="btn-export">Xuất .md</button>
-      <button type="button" class="danger" id="btn-clear">Xóa chat</button>
-    </div>
-  </header>
 
-  <main class="layout">
-    <aside class="panel">
-      <div class="panel-header">
-        <span>Cấu hình Agent</span>
-      </div>
-      <div class="sidebar-body">
-        <div>
-          <label for="api-key">Gemini API Key</label>
-          <input type="password" id="api-key" placeholder="Dán key AIza..." autocomplete="off">
-          <div class="hint">Key chỉ lưu trên trình duyệt của bạn (<code>localStorage</code>), không gửi đi đâu ngoài API Google Gemini.</div>
-        </div>
+  <div id="menu">
+    <div class="wrap">
+      <ul>
+        <li><a href="../index.html">Trang chủ</a></li>
+        <li><a href="../kho-de.html">Kho đề</a></li>
+        <li><a href="../dang-de.html">Đăng đề</a></li>
+        <li><a href="../tool.html" class="active">Tool</a></li>
+      </ul>
+    </div>
+  </div>
 
-        <div>
-          <label for="model">Model</label>
+  <div class="wrap">
+    <div class="agent-layout">
+
+      <div class="agent-sidebar">
+        <div class="box">
+          <h2>Cấu hình Agent</h2>
+
+          <label for="model">Model Gemini</label>
           <select id="model">
-            <option value="gemini-2.5-flash">gemini-2.5-flash (Nhanh, khuyến nghị)</option>
-            <option value="gemini-2.5-pro">gemini-2.5-pro (Suy luận mạnh)</option>
-            <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Mặc định)</option>
+            <option value="gemini-3.5-flash">gemini-3.5-flash</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+            <option value="custom">Tự nhập tên model...</option>
           </select>
-        </div>
+          <input type="text" id="model-custom" placeholder="Ví dụ: gemini-3.5-flash-lite" style="display:none;margin-top:6px">
 
-        <div>
-          <label for="system-prompt">Vai trò / Chỉ dẫn hệ thống</label>
+          <label for="system-prompt">Vai trò / Chỉ dẫn</label>
           <textarea id="system-prompt" rows="4">Bạn là một AI Agent trợ lý học tập và lập trình thông minh, trả lời bằng tiếng Việt ngắn gọn, rõ ràng, dễ hiểu. Khi cần tính toán chính xác, xem thời gian hiện tại, đổi đơn vị, hoặc lưu/đọc ghi chú cho người dùng, hãy chủ động gọi công cụ (tool) phù hợp trước khi trả lời.</textarea>
-        </div>
 
-        <div>
-          <label>Công cụ (Tools) cho phép Agent dùng</label>
-          <div class="tools-list">
-            <label class="tool-item">
-              <input type="checkbox" id="tool-calc" checked>
-              <span><b>Máy tính chính xác</b><br><span class="hint">Tính biểu thức toán học phức tạp</span></span>
-            </label>
-            <label class="tool-item">
-              <input type="checkbox" id="tool-time" checked>
-              <span><b>Thời gian hiện tại</b><br><span class="hint">Xem ngày giờ hiện tại của máy</span></span>
-            </label>
-            <label class="tool-item">
-              <input type="checkbox" id="tool-unit" checked>
-              <span><b>Đổi đơn vị</b><br><span class="hint">Độ dài, khối lượng, nhiệt độ, dữ liệu, thời gian</span></span>
-            </label>
-            <label class="tool-item">
-              <input type="checkbox" id="tool-notes" checked>
-              <span><b>Ghi chú cá nhân</b><br><span class="hint">Lưu và đọc lại ghi chú trong trình duyệt</span></span>
-            </label>
-          </div>
-        </div>
+          <h3>Công cụ cho phép Agent dùng</h3>
+          <label class="tool-check">
+            <input type="checkbox" id="tool-calc" checked>
+            <span><b>Máy tính chính xác</b><br><span class="small">Tính biểu thức toán học</span></span>
+          </label>
+          <label class="tool-check">
+            <input type="checkbox" id="tool-time" checked>
+            <span><b>Thời gian hiện tại</b><br><span class="small">Xem ngày giờ hiện tại</span></span>
+          </label>
+          <label class="tool-check">
+            <input type="checkbox" id="tool-unit" checked>
+            <span><b>Đổi đơn vị</b><br><span class="small">Độ dài, khối lượng, nhiệt độ, dữ liệu, thời gian</span></span>
+          </label>
+          <label class="tool-check">
+            <input type="checkbox" id="tool-notes" checked>
+            <span><b>Ghi chú cá nhân</b><br><span class="small">Lưu/đọc ghi chú trên trình duyệt</span></span>
+          </label>
 
-        <div>
-          <label>Ghi chú Agent đã lưu (<span id="notes-count">0</span>)</label>
+          <h3>Ghi chú đã lưu (<span id="notes-count">0</span>)</h3>
           <div id="notes-list" class="notes-box">
-            <div class="hint">Chưa có ghi chú nào.</div>
+            <p class="small" style="margin:0">Chưa có ghi chú nào.</p>
           </div>
         </div>
       </div>
-    </aside>
 
-    <section class="panel chat-panel">
-      <div class="panel-header">
-        <span>Hội thoại</span>
-        <span id="agent-state" class="hint" style="margin:0">Sẵn sàng</span>
+      <div class="box agent-chat-box">
+        <div class="agent-chat-head">
+          <h2>AI Agent</h2>
+          <div class="agent-head-actions">
+            <span id="agent-state" class="agent-badge">Sẵn sàng</span>
+            <button type="button" class="phu" id="btn-export">Xuất .md</button>
+            <button type="button" class="phu" id="btn-clear">Xóa chat</button>
+          </div>
+        </div>
+
+        <div id="messages"></div>
+
+        <div class="quick-prompts">
+          <button type="button" class="chip" data-prompt="Tính giúp mình (125 * 3.14159) + sqrt(144) - 2^8">Tính toán</button>
+          <button type="button" class="chip" data-prompt="Bây giờ là mấy giờ, thứ mấy?">Xem giờ</button>
+          <button type="button" class="chip" data-prompt="Đổi 37.5 độ C sang độ F và 2.5 GB sang MB">Đổi đơn vị</button>
+          <button type="button" class="chip" data-prompt="Lưu ghi chú tiêu đề 'Ôn tập JS' với nội dung 'Ôn lại async/await và Promise'">Lưu ghi chú</button>
+          <button type="button" class="chip" data-prompt="Giải thích ngắn gọn khác nhau giữa let, const và var trong JavaScript">Hỏi code</button>
+        </div>
+
+        <form class="composer" id="chat-form">
+          <textarea id="user-input" placeholder="Nhập yêu cầu cho AI Agent... (Enter gửi, Shift+Enter xuống dòng)" rows="1"></textarea>
+          <button type="submit" id="btn-send">Gửi</button>
+        </form>
       </div>
 
-      <div id="messages"></div>
-
-      <div class="quick-prompts">
-        <button type="button" class="chip" data-prompt="Tính giúp mình (125 * 3.14159) + sqrt(144) - 2^8">🧮 Tính toán</button>
-        <button type="button" class="chip" data-prompt="Bây giờ là mấy giờ, thứ mấy?">🕒 Xem giờ</button>
-        <button type="button" class="chip" data-prompt="Đổi 37.5 độ C sang độ F và 2.5 GB sang MB">📏 Đổi đơn vị</button>
-        <button type="button" class="chip" data-prompt="Lưu ghi chú tiêu đề 'Ôn tập JS' với nội dung 'Ôn lại async/await và Promise'">📝 Lưu ghi chú</button>
-        <button type="button" class="chip" data-prompt="Giải thích ngắn gọn khác nhau giữa let, const và var trong JavaScript">💻 Hỏi code</button>
-      </div>
-
-      <form class="composer" id="chat-form">
-        <textarea id="user-input" placeholder="Nhập yêu cầu cho AI Agent... (Enter gửi, Shift+Enter xuống dòng)" rows="1"></textarea>
-        <button type="submit" id="btn-send">Gửi</button>
-      </form>
-    </section>
-  </main>
+    </div>
+  </div>
 
   <script>
-    const K_KEY = "cp3_agent_api_key";
+    // =========================================================================
+    // DÁN GEMINI API KEY CỦA BẠN VÀO DÒNG DƯỚI ĐÂY
+    // =========================================================================
+    const GEMINI_API_KEY = "";
+    const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+
     const K_MODEL = "cp3_agent_model";
+    const K_MODEL_CUSTOM = "cp3_agent_model_custom";
     const K_SYS = "cp3_agent_sys";
     const K_HIST = "cp3_agent_history";
     const K_NOTES = "cp3_agent_notes";
 
     const $ = (id) => document.getElementById(id);
 
-    const apiKeyInput = $("api-key");
     const modelSelect = $("model");
+    const modelCustom = $("model-custom");
     const sysInput = $("system-prompt");
-    const statusBadge = $("status-badge");
     const agentState = $("agent-state");
     const messagesEl = $("messages");
     const userInput = $("user-input");
     const btnSend = $("btn-send");
 
-    // Trạng thái hội thoại theo đúng định dạng contents của Gemini API
     let history = [];
     let notes = [];
 
+    function getActiveModel() {
+      if (modelSelect.value === "custom") {
+        return modelCustom.value.trim() || DEFAULT_MODEL;
+      }
+      return modelSelect.value || DEFAULT_MODEL;
+    }
+
+    function toggleCustomModel() {
+      modelCustom.style.display = modelSelect.value === "custom" ? "" : "none";
+    }
+
     function loadState() {
       try {
-        apiKeyInput.value = localStorage.getItem(K_KEY) || "";
         const savedModel = localStorage.getItem(K_MODEL);
         if (savedModel) modelSelect.value = savedModel;
+        modelCustom.value = localStorage.getItem(K_MODEL_CUSTOM) || "";
         const savedSys = localStorage.getItem(K_SYS);
         if (savedSys) sysInput.value = savedSys;
         history = JSON.parse(localStorage.getItem(K_HIST) || "[]");
@@ -542,7 +427,7 @@
         history = [];
         notes = [];
       }
-      updateBadge();
+      toggleCustomModel();
       renderNotes();
       renderHistory();
     }
@@ -556,17 +441,12 @@
       renderNotes();
     }
 
-    function updateBadge() {
-      const hasKey = apiKeyInput.value.trim().length > 10;
-      statusBadge.textContent = hasKey ? "Đã sẵn sàng key" : "Chưa nhập API key";
-    }
-
-    apiKeyInput.addEventListener("input", () => {
-      try { localStorage.setItem(K_KEY, apiKeyInput.value.trim()); } catch (e) {}
-      updateBadge();
-    });
     modelSelect.addEventListener("change", () => {
+      toggleCustomModel();
       try { localStorage.setItem(K_MODEL, modelSelect.value); } catch (e) {}
+    });
+    modelCustom.addEventListener("input", () => {
+      try { localStorage.setItem(K_MODEL_CUSTOM, modelCustom.value); } catch (e) {}
     });
     sysInput.addEventListener("input", () => {
       try { localStorage.setItem(K_SYS, sysInput.value); } catch (e) {}
@@ -578,7 +458,6 @@
       }[c]));
     }
 
-    // Render markdown cơ bản (code block, inline code, bold, italic, list)
     function renderMd(text) {
       const blocks = [];
       let s = String(text || "").replace(/```(\w*)\n?([\s\S]*?)```/g, (_, lang, code) => {
@@ -604,11 +483,8 @@
         } else {
           if (inList) { html += "</ul>"; inList = false; }
           if (line.trim() === "") continue;
-          if (/^%%CODE_\d+%%$/.test(line.trim())) {
-            html += line.trim();
-          } else {
-            html += `<p>${line}</p>`;
-          }
+          if (/^%%CODE_\d+%%$/.test(line.trim())) html += line.trim();
+          else html += `<p>${line}</p>`;
         }
       }
       if (inList) html += "</ul>";
@@ -631,7 +507,7 @@
       const details = document.createElement("details");
       details.className = "tool-trace";
       details.innerHTML = `
-        <summary>⚙️ Đã gọi công cụ: <code>${esc(name)}</code></summary>
+        <summary>Đã gọi công cụ: <code>${esc(name)}</code></summary>
         <pre><b>Tham số:</b> ${esc(JSON.stringify(args, null, 2))}\n<b>Kết quả:</b> ${esc(JSON.stringify(result, null, 2))}</pre>
       `;
       messagesEl.appendChild(details);
@@ -653,7 +529,7 @@
       const box = $("notes-list");
       $("notes-count").textContent = notes.length;
       if (!notes.length) {
-        box.innerHTML = '<div class="hint">Chưa có ghi chú nào.</div>';
+        box.innerHTML = '<p class="small" style="margin:0">Chưa có ghi chú nào.</p>';
         return;
       }
       box.innerHTML = notes.map((n, i) => `
@@ -675,7 +551,12 @@
     function renderHistory() {
       messagesEl.innerHTML = "";
       if (!history.length) {
-        addBubble("system-note", "Nhập Gemini API Key ở cột bên trái, sau đó gửi câu hỏi để bắt đầu.");
+        addBubble(
+          "system-note",
+          GEMINI_API_KEY.trim()
+            ? "AI Agent đã sẵn sàng. Gửi câu hỏi để bắt đầu!"
+            : "Chưa dán GEMINI_API_KEY trong code (dòng const GEMINI_API_KEY = \"...\" ở file tools/ai-agent.html)."
+        );
         return;
       }
       for (const item of history) {
@@ -699,7 +580,7 @@
           parameters: {
             type: "OBJECT",
             properties: {
-              bieu_thuc: { type: "STRING", description: "Biểu thức toán cần tính, ví dụ: (125 * pi) + sqrt(144) - 2^8" }
+              bieu_thuc: { type: "STRING", description: "Biểu thức toán cần tính" }
             },
             required: ["bieu_thuc"]
           }
@@ -708,7 +589,7 @@
       if ($("tool-time").checked) {
         decls.push({
           name: "lay_thoi_gian",
-          description: "Lấy ngày, giờ, thứ hiện tại trên máy người dùng (múi giờ Việt Nam).",
+          description: "Lấy ngày, giờ, thứ hiện tại trên máy người dùng.",
           parameters: { type: "OBJECT", properties: {} }
         });
       }
@@ -753,7 +634,7 @@
       let s = String(expr || "")
         .replace(/×/g, "*").replace(/÷/g, "/").replace(/\^/g, "**")
         .replace(/\bpi\b/gi, "Math.PI")
-        .replace(/\be\b/g, "Math.E")
+        .replace(/\be\b/gi, "Math.E")
         .replace(/\b(sqrt|sin|cos|tan|abs|round|floor|ceil|log10)\b/gi, (m) => "Math." + m.toLowerCase())
         .replace(/\bln\b/gi, "Math.log")
         .replace(/\blog\b/gi, "Math.log10");
@@ -788,17 +669,16 @@
       const u1 = norm[f] || f;
       const u2 = norm[t] || t;
 
-      // Nhiệt độ
-      if (["c","f","k"].includes(u1) && ["c","f","k"].includes(u2)) {
-        let c = u1 === "c" ? val : u1 === "f" ? (val - 32) * 5/9 : val - 273.15;
-        let out = u2 === "c" ? c : u2 === "f" ? c * 9/5 + 32 : c + 273.15;
+      if (["c", "f", "k"].includes(u1) && ["c", "f", "k"].includes(u2)) {
+        let c = u1 === "c" ? val : u1 === "f" ? (val - 32) * 5 / 9 : val - 273.15;
+        let out = u2 === "c" ? c : u2 === "f" ? c * 9 / 5 + 32 : c + 273.15;
         return { gia_tri: Number(out.toFixed(6)), don_vi: u2.toUpperCase() };
       }
 
       const groups = [
         { mm: 0.001, cm: 0.01, m: 1, km: 1000 },
         { g: 1, kg: 1000, tan: 1e6 },
-        { b: 1, kb: 1024, mb: 1024**2, gb: 1024**3, tb: 1024**4 },
+        { b: 1, kb: 1024, mb: 1024 ** 2, gb: 1024 ** 3, tb: 1024 ** 4 },
         { s: 1, min: 60, h: 3600, d: 86400 }
       ];
       for (const g of groups) {
@@ -828,7 +708,6 @@
       return { error: "Công cụ không tồn tại: " + name };
     }
 
-    // ===== GỌI GEMINI API VỚI VÒNG LẶP AGENT =====
     async function callGemini(apiKey, model, payload) {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
       const res = await fetch(url, {
@@ -844,14 +723,13 @@
     }
 
     async function runAgent(userText) {
-      const apiKey = apiKeyInput.value.trim();
+      const apiKey = GEMINI_API_KEY.trim();
       if (!apiKey) {
-        addBubble("error", "Bạn chưa nhập Gemini API Key ở cột bên trái.");
-        apiKeyInput.focus();
+        addBubble("error", "Chưa có API Key. Hãy dán key vào biến const GEMINI_API_KEY trong file tools/ai-agent.html.");
         return;
       }
 
-      const model = modelSelect.value;
+      const model = getActiveModel();
       const tools = buildToolDeclarations();
 
       history.push({ role: "user", parts: [{ text: userText }] });
@@ -862,7 +740,6 @@
       agentState.textContent = "Đang suy nghĩ...";
 
       try {
-        // Vòng lặp tối đa 5 bước gọi công cụ
         for (let step = 0; step < 5; step++) {
           const payload = {
             systemInstruction: { parts: [{ text: sysInput.value.trim() || "Bạn là trợ lý AI hữu ích." }] },
@@ -884,13 +761,9 @@
           const fnCalls = content.parts.filter((p) => p.functionCall);
           const textParts = content.parts.filter((p) => p.text).map((p) => p.text).join("\n").trim();
 
-          if (textParts) {
-            addBubble("assistant", renderMd(textParts), true);
-          }
-
+          if (textParts) addBubble("assistant", renderMd(textParts), true);
           if (!fnCalls.length) break;
 
-          // Thực thi từng tool mà Agent yêu cầu rồi gửi kết quả ngược lại cho model
           agentState.textContent = "Đang dùng công cụ...";
           const responseParts = [];
           for (const part of fnCalls) {
@@ -932,7 +805,7 @@
 
     userInput.addEventListener("input", () => {
       userInput.style.height = "auto";
-      userInput.style.height = Math.min(userInput.scrollHeight, 160) + "px";
+      userInput.style.height = Math.min(userInput.scrollHeight, 140) + "px";
     });
 
     document.querySelectorAll(".chip").forEach((chip) => {
