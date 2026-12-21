@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Agent - Công pháp cấp 3</title>
+  <style>
+    :root {
+      --primary: #1f4e79;
+      --primary-dark: #163a5b;
+      --primary-light: #3b80c0;
+      --bg: #dfe8f2;
+      --card: #ffffff;
+      --soft: #f4f7fb;
+      --border: #c9d1d9;
+      --text: #222222;
+      --muted: #5a6573;
+      --ok: #1b6e2d;
+      --err: #b00020;
+      --tool-bg: #eef5fc;
+      --tool-border: #b8d3ee;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: var(--primary);
+      color: #fff;
+      border-bottom: 3px solid var(--primary-dark);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .brand a {
+      color: #d6e7f7;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 6px;
+    }
+
+    .brand a:hover { background: rgba(255,255,255,0.12); }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 12px;
+      background: rgba(255,255,255,0.15);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .layout {
+      flex: 1;
+      width: 1200px;
+      max-width: 100%;
+      margin: 14px auto;
+      padding: 0 12px 16px;
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--soft);
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .sidebar-body {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #333;
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #c4c9cf;
+      border-radius: 6px;
+      font: inherit;
+      font-size: 13px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    textarea { resize: vertical; }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary-light);
+      box-shadow: 0 0 0 3px rgba(59, 128, 192, 0.16);
+    }
+
+    .hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .tools-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tool-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 6px 8px;
+      background: var(--soft);
+      border: 1px solid #dde4ec;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+
+    .tool-item input { margin-top: 2px; }
+
+    .notes-box {
+      max-height: 150px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .note-item {
+      background: #fffbea;
+      border: 1px solid #e6d58e;
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 12px;
+      position: relative;
+    }
+
+    .note-item strong { display: block; color: #5f4b00; }
+
+    .note-del {
+      position: absolute;
+      top: 4px;
+      right: 6px;
+      background: none;
+      border: 0;
+      color: #8a6d00;
+      cursor: pointer;
+      font-size: 14px;
+      padding: 0;
+      box-shadow: none;
+    }
+
+    button {
+      border: 0;
+      border-radius: 6px;
+      background: linear-gradient(var(--primary-light), #2a6aa8);
+      color: #fff;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      cursor: pointer;
+      transition: filter 0.12s, transform 0.06s;
+    }
+
+    button:hover { filter: brightness(1.08); }
+    button:active { transform: translateY(1px); }
+    button:disabled { opacity: 0.6; cursor: wait; }
+
+    button.secondary {
+      background: #eef2f6;
+      color: var(--primary-dark);
+      border: 1px solid var(--border);
+    }
+
+    button.danger {
+      background: #fbeaea;
+      color: var(--err);
+      border: 1px solid #ecc6c6;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Chat area */
+    .chat-panel {
+      height: calc(100vh - 90px);
+      min-height: 520px;
+    }
+
+    #messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: #fbfcfe;
+    }
+
+    .msg {
+      max-width: 85%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      word-wrap: break-word;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: var(--primary);
+      color: #fff;
+      border-bottom-right-radius: 3px;
+    }
+
+    .msg.assistant {
+      align-self: flex-start;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 3px;
+    }
+
+    .msg.system-note {
+      align-self: center;
+      max-width: 95%;
+      background: #eef2f6;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .msg.error {
+      align-self: center;
+      max-width: 95%;
+      background: #fdeeee;
+      color: var(--err);
+      border: 1px solid #f0bcbc;
+      font-size: 13px;
+    }
+
+    .tool-trace {
+      align-self: flex-start;
+      max-width: 90%;
+      background: var(--tool-bg);
+      border: 1px solid var(--tool-border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+      color: #164470;
+    }
+
+    .tool-trace summary {
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .tool-trace pre {
+      margin: 6px 0 0;
+      padding: 6px 8px;
+      background: rgba(255,255,255,0.75);
+      border-radius: 4px;
+      overflow-x: auto;
+      font-size: 11.5px;
+      color: #222;
+    }
+
+    .msg pre {
+      background: #1e293b;
+      color: #f8fafc;
+      padding: 10px 12px;
+      border-radius: 6px;
+      overflow-x: auto;
+      font-size: 12.5px;
+      margin: 8px 0;
+      position: relative;
+    }
+
+    .msg code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+    }
+
+    .msg :not(pre) > code {
+      background: #edf2f7;
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #163a5b;
+    }
+
+    .msg.user :not(pre) > code {
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+    }
+
+    .msg p { margin: 0 0 8px; }
+    .msg p:last-child { margin-bottom: 0; }
+    .msg ul, .msg ol { margin: 4px 0 8px; padding-left: 20px; }
+
+    .copy-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      font-size: 11px;
+      padding: 3px 8px;
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      border-radius: 4px;
+    }
+
+    .composer {
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      background: var(--soft);
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    .composer textarea {
+      flex: 1;
+      min-height: 44px;
+      max-height: 160px;
+    }
+
+    .quick-prompts {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 8px 12px 0;
+      background: var(--soft);
+      border-top: 1px solid var(--border);
+    }
+
+    .chip {
+      font-size: 11.5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #fff;
+      color: var(--primary);
+      border: 1px solid #c4d5e6;
+      cursor: pointer;
+    }
+
+    .chip:hover { background: #e8f1fa; }
+
+    @media (max-width: 860px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      .chat-panel {
+        height: 70vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <a href="../tool.html">← Kho Tool</a>
+      <span>AI Agent (Gemini)</span>
+    </div>
+    <div class="header-actions">
+      <span id="status-badge" class="badge">Chưa nhập API key</span>
+      <button type="button" class="secondary" id="btn-export">Xuất .md</button>
+      <button type="button" class="danger" id="btn-clear">Xóa chat</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="panel">
+      <div class="panel-header">
+        <span>Cấu hình Agent</span>
+      </div>
+      <div class="sidebar-body">
+        <div>
+          <label for="api-key">Gemini API Key</label>
+          <input type="password" id="api-key" placeholder="Dán key AIza..." autocomplete="off">
+          <div class="hint">Key chỉ lưu trên trình duyệt của bạn (<code>localStorage</code>), không gửi đi đâu ngoài API Google Gemini.</div>
+        </div>
+
+        <div>
+          <label for="model">Model</label>
+          <select id="model">
+            <option value="gemini-2.5-flash">gemini-2.5-flash (Nhanh, khuyến nghị)</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro (Suy luận mạnh)</option>
+            <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="system-prompt">Vai trò / Chỉ dẫn hệ thống</label>
+          <textarea id="system-prompt" rows="4">Bạn là một AI Agent trợ lý học tập và lập trình thông minh, trả lời bằng tiếng Việt ngắn gọn, rõ ràng, dễ hiểu. Khi cần tính toán chính xác, xem thời gian hiện tại, đổi đơn vị, hoặc lưu/đọc ghi chú cho người dùng, hãy chủ động gọi công cụ (tool) phù hợp trước khi trả lời.</textarea>
+        </div>
+
+        <div>
+          <label>Công cụ (Tools) cho phép Agent dùng</label>
+          <div class="tools-list">
+            <label class="tool-item">
+              <input type="checkbox" id="tool-calc" checked>
+              <span><b>Máy tính chính xác</b><br><span class="hint">Tính biểu thức toán học phức tạp</span></span>
+            </label>
+            <label class="tool-item">
+              <input type="checkbox" id="tool-time" checked>
+              <span><b>Thời gian hiện tại</b><br><span class="hint">Xem ngày giờ hiện tại của máy</span></span>
+            </label>
+            <label class="tool-item">
+              <input type="checkbox" id="tool-unit" checked>
+              <span><b>Đổi đơn vị</b><br><span class="hint">Độ dài, khối lượng, nhiệt độ, dữ liệu, thời gian</span></span>
+            </label>
+            <label class="tool-item">
+              <input type="checkbox" id="tool-notes" checked>
+              <span><b>Ghi chú cá nhân</b><br><span class="hint">Lưu và đọc lại ghi chú trong trình duyệt</span></span>
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <label>Ghi chú Agent đã lưu (<span id="notes-count">0</span>)</label>
+          <div id="notes-list" class="notes-box">
+            <div class="hint">Chưa có ghi chú nào.</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <section class="panel chat-panel">
+      <div class="panel-header">
+        <span>Hội thoại</span>
+        <span id="agent-state" class="hint" style="margin:0">Sẵn sàng</span>
+      </div>
+
+      <div id="messages"></div>
+
+      <div class="quick-prompts">
+        <button type="button" class="chip" data-prompt="Tính giúp mình (125 * 3.14159) + sqrt(144) - 2^8">🧮 Tính toán</button>
+        <button type="button" class="chip" data-prompt="Bây giờ là mấy giờ, thứ mấy?">🕒 Xem giờ</button>
+        <button type="button" class="chip" data-prompt="Đổi 37.5 độ C sang độ F và 2.5 GB sang MB">📏 Đổi đơn vị</button>
+        <button type="button" class="chip" data-prompt="Lưu ghi chú tiêu đề 'Ôn tập JS' với nội dung 'Ôn lại async/await và Promise'">📝 Lưu ghi chú</button>
+        <button type="button" class="chip" data-prompt="Giải thích ngắn gọn khác nhau giữa let, const và var trong JavaScript">💻 Hỏi code</button>
+      </div>
+
+      <form class="composer" id="chat-form">
+        <textarea id="user-input" placeholder="Nhập yêu cầu cho AI Agent... (Enter gửi, Shift+Enter xuống dòng)" rows="1"></textarea>
+        <button type="submit" id="btn-send">Gửi</button>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    const K_KEY = "cp3_agent_api_key";
+    const K_MODEL = "cp3_agent_model";
+    const K_SYS = "cp3_agent_sys";
+    const K_HIST = "cp3_agent_history";
+    const K_NOTES = "cp3_agent_notes";
+
+    const $ = (id) => document.getElementById(id);
+
+    const apiKeyInput = $("api-key");
+    const modelSelect = $("model");
+    const sysInput = $("system-prompt");
+    const statusBadge = $("status-badge");
+    const agentState = $("agent-state");
+    const messagesEl = $("messages");
+    const userInput = $("user-input");
+    const btnSend = $("btn-send");
+
+    // Trạng thái hội thoại theo đúng định dạng contents của Gemini API
+    let history = [];
+    let notes = [];
+
+    function loadState() {
+      try {
+        apiKeyInput.value = localStorage.getItem(K_KEY) || "";
+        const savedModel = localStorage.getItem(K_MODEL);
+        if (savedModel) modelSelect.value = savedModel;
+        const savedSys = localStorage.getItem(K_SYS);
+        if (savedSys) sysInput.value = savedSys;
+        history = JSON.parse(localStorage.getItem(K_HIST) || "[]");
+        notes = JSON.parse(localStorage.getItem(K_NOTES) || "[]");
+      } catch (e) {
+        history = [];
+        notes = [];
+      }
+      updateBadge();
+      renderNotes();
+      renderHistory();
+    }
+
+    function saveHistory() {
+      try { localStorage.setItem(K_HIST, JSON.stringify(history)); } catch (e) {}
+    }
+
+    function saveNotes() {
+      try { localStorage.setItem(K_NOTES, JSON.stringify(notes)); } catch (e) {}
+      renderNotes();
+    }
+
+    function updateBadge() {
+      const hasKey = apiKeyInput.value.trim().length > 10;
+      statusBadge.textContent = hasKey ? "Đã sẵn sàng key" : "Chưa nhập API key";
+    }
+
+    apiKeyInput.addEventListener("input", () => {
+      try { localStorage.setItem(K_KEY, apiKeyInput.value.trim()); } catch (e) {}
+      updateBadge();
+    });
+    modelSelect.addEventListener("change", () => {
+      try { localStorage.setItem(K_MODEL, modelSelect.value); } catch (e) {}
+    });
+    sysInput.addEventListener("input", () => {
+      try { localStorage.setItem(K_SYS, sysInput.value); } catch (e) {}
+    });
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    // Render markdown cơ bản (code block, inline code, bold, italic, list)
+    function renderMd(text) {
+      const blocks = [];
+      let s = String(text || "").replace(/```(\w*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+        const idx = blocks.length;
+        blocks.push(
+          `<pre><button type="button" class="copy-btn" data-copy="${idx}">Copy</button><code>${esc(code.trimEnd())}</code></pre>`
+        );
+        return `%%CODE_${idx}%%`;
+      });
+
+      s = esc(s)
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
+
+      const lines = s.split("\n");
+      let html = "";
+      let inList = false;
+      for (const line of lines) {
+        if (/^\s*[-*]\s+/.test(line)) {
+          if (!inList) { html += "<ul>"; inList = true; }
+          html += `<li>${line.replace(/^\s*[-*]\s+/, "")}</li>`;
+        } else {
+          if (inList) { html += "</ul>"; inList = false; }
+          if (line.trim() === "") continue;
+          if (/^%%CODE_\d+%%$/.test(line.trim())) {
+            html += line.trim();
+          } else {
+            html += `<p>${line}</p>`;
+          }
+        }
+      }
+      if (inList) html += "</ul>";
+
+      blocks.forEach((b, i) => { html = html.replace(`%%CODE_${i}%%`, b); });
+      return html || "<p></p>";
+    }
+
+    function addBubble(cls, htmlOrText, isHtml = false) {
+      const div = document.createElement("div");
+      div.className = "msg " + cls;
+      if (isHtml) div.innerHTML = htmlOrText;
+      else div.textContent = htmlOrText;
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+      return div;
+    }
+
+    function addToolTrace(name, args, result) {
+      const details = document.createElement("details");
+      details.className = "tool-trace";
+      details.innerHTML = `
+        <summary>⚙️ Đã gọi công cụ: <code>${esc(name)}</code></summary>
+        <pre><b>Tham số:</b> ${esc(JSON.stringify(args, null, 2))}\n<b>Kết quả:</b> ${esc(JSON.stringify(result, null, 2))}</pre>
+      `;
+      messagesEl.appendChild(details);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    messagesEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-copy]");
+      if (!btn) return;
+      const code = btn.parentElement.querySelector("code").textContent;
+      navigator.clipboard.writeText(code).then(() => {
+        const old = btn.textContent;
+        btn.textContent = "Đã copy";
+        setTimeout(() => btn.textContent = old, 1200);
+      });
+    });
+
+    function renderNotes() {
+      const box = $("notes-list");
+      $("notes-count").textContent = notes.length;
+      if (!notes.length) {
+        box.innerHTML = '<div class="hint">Chưa có ghi chú nào.</div>';
+        return;
+      }
+      box.innerHTML = notes.map((n, i) => `
+        <div class="note-item">
+          <button type="button" class="note-del" data-del-note="${i}" title="Xóa">×</button>
+          <strong>${esc(n.title)}</strong>
+          <div>${esc(n.content)}</div>
+        </div>
+      `).join("");
+    }
+
+    $("notes-list").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-del-note]");
+      if (!btn) return;
+      notes.splice(Number(btn.dataset.delNote), 1);
+      saveNotes();
+    });
+
+    function renderHistory() {
+      messagesEl.innerHTML = "";
+      if (!history.length) {
+        addBubble("system-note", "Nhập Gemini API Key ở cột bên trái, sau đó gửi câu hỏi để bắt đầu.");
+        return;
+      }
+      for (const item of history) {
+        if (item.role === "user") {
+          const textPart = (item.parts || []).find((p) => p.text);
+          if (textPart) addBubble("user", textPart.text);
+        } else if (item.role === "model") {
+          const textPart = (item.parts || []).find((p) => p.text);
+          if (textPart) addBubble("assistant", renderMd(textPart.text), true);
+        }
+      }
+    }
+
+    // ===== ĐỊNH NGHĨA CÔNG CỤ (FUNCTION CALLING) =====
+    function buildToolDeclarations() {
+      const decls = [];
+      if ($("tool-calc").checked) {
+        decls.push({
+          name: "tinh_toan",
+          description: "Tính giá trị chính xác của biểu thức toán học (hỗ trợ +, -, *, /, ^, sqrt, sin, cos, tan, log, ln, abs, pi, e).",
+          parameters: {
+            type: "OBJECT",
+            properties: {
+              bieu_thuc: { type: "STRING", description: "Biểu thức toán cần tính, ví dụ: (125 * pi) + sqrt(144) - 2^8" }
+            },
+            required: ["bieu_thuc"]
+          }
+        });
+      }
+      if ($("tool-time").checked) {
+        decls.push({
+          name: "lay_thoi_gian",
+          description: "Lấy ngày, giờ, thứ hiện tại trên máy người dùng (múi giờ Việt Nam).",
+          parameters: { type: "OBJECT", properties: {} }
+        });
+      }
+      if ($("tool-unit").checked) {
+        decls.push({
+          name: "chuyen_doi_don_vi",
+          description: "Chuyển đổi đơn vị: độ dài (mm, cm, m, km), khối lượng (g, kg, tan), nhiệt độ (C, F, K), dữ liệu (B, KB, MB, GB, TB), thời gian (s, min, h, d).",
+          parameters: {
+            type: "OBJECT",
+            properties: {
+              gia_tri: { type: "NUMBER", description: "Giá trị số cần đổi" },
+              tu_don_vi: { type: "STRING", description: "Đơn vị nguồn" },
+              sang_don_vi: { type: "STRING", description: "Đơn vị đích" }
+            },
+            required: ["gia_tri", "tu_don_vi", "sang_don_vi"]
+          }
+        });
+      }
+      if ($("tool-notes").checked) {
+        decls.push({
+          name: "luu_ghi_chu",
+          description: "Lưu một ghi chú mới vào bộ nhớ trình duyệt của người dùng.",
+          parameters: {
+            type: "OBJECT",
+            properties: {
+              tieu_de: { type: "STRING", description: "Tiêu đề ngắn" },
+              noi_dung: { type: "STRING", description: "Nội dung ghi chú" }
+            },
+            required: ["tieu_de", "noi_dung"]
+          }
+        });
+        decls.push({
+          name: "doc_ghi_chu",
+          description: "Đọc toàn bộ ghi chú đã lưu của người dùng.",
+          parameters: { type: "OBJECT", properties: {} }
+        });
+      }
+      return decls.length ? [{ functionDeclarations: decls }] : [];
+    }
+
+    function safeCalc(expr) {
+      let s = String(expr || "")
+        .replace(/×/g, "*").replace(/÷/g, "/").replace(/\^/g, "**")
+        .replace(/\bpi\b/gi, "Math.PI")
+        .replace(/\be\b/g, "Math.E")
+        .replace(/\b(sqrt|sin|cos|tan|abs|round|floor|ceil|log10)\b/gi, (m) => "Math." + m.toLowerCase())
+        .replace(/\bln\b/gi, "Math.log")
+        .replace(/\blog\b/gi, "Math.log10");
+
+      if (!/^[0-9+\-*/().,\sMathPIEsqrtincotablrflceilog]+$/.test(s)) {
+        return { error: "Biểu thức chứa ký tự không được phép." };
+      }
+      try {
+        const val = Function('"use strict"; return (' + s + ')')();
+        if (typeof val !== "number" || !Number.isFinite(val)) return { error: "Kết quả không hợp lệ." };
+        return { ket_qua: Number(val.toPrecision(12)) };
+      } catch (e) {
+        return { error: e.message };
+      }
+    }
+
+    function convertUnit(val, from, to) {
+      const f = String(from).trim().toLowerCase();
+      const t = String(to).trim().toLowerCase();
+      const norm = {
+        "c": "c", "°c": "c", "do c": "c", "độ c": "c",
+        "f": "f", "°f": "f", "do f": "f", "độ f": "f",
+        "k": "k", "kelvin": "k",
+        "b": "b", "byte": "b", "kb": "kb", "mb": "mb", "gb": "gb", "tb": "tb",
+        "mm": "mm", "cm": "cm", "m": "m", "km": "km",
+        "g": "g", "kg": "kg", "tan": "tan", "tấn": "tan",
+        "s": "s", "sec": "s", "giay": "s", "giây": "s",
+        "min": "min", "phut": "min", "phút": "min",
+        "h": "h", "gio": "h", "giờ": "h",
+        "d": "d", "ngay": "d", "ngày": "d"
+      };
+      const u1 = norm[f] || f;
+      const u2 = norm[t] || t;
+
+      // Nhiệt độ
+      if (["c","f","k"].includes(u1) && ["c","f","k"].includes(u2)) {
+        let c = u1 === "c" ? val : u1 === "f" ? (val - 32) * 5/9 : val - 273.15;
+        let out = u2 === "c" ? c : u2 === "f" ? c * 9/5 + 32 : c + 273.15;
+        return { gia_tri: Number(out.toFixed(6)), don_vi: u2.toUpperCase() };
+      }
+
+      const groups = [
+        { mm: 0.001, cm: 0.01, m: 1, km: 1000 },
+        { g: 1, kg: 1000, tan: 1e6 },
+        { b: 1, kb: 1024, mb: 1024**2, gb: 1024**3, tb: 1024**4 },
+        { s: 1, min: 60, h: 3600, d: 86400 }
+      ];
+      for (const g of groups) {
+        if (u1 in g && u2 in g) {
+          return { gia_tri: Number(((val * g[u1]) / g[u2]).toPrecision(12)), don_vi: to };
+        }
+      }
+      return { error: `Không hỗ trợ đổi từ ${from} sang ${to}` };
+    }
+
+    function executeTool(name, args) {
+      if (name === "tinh_toan") return safeCalc(args.bieu_thuc);
+      if (name === "lay_thoi_gian") {
+        const now = new Date();
+        return {
+          iso: now.toISOString(),
+          vi: now.toLocaleString("vi-VN", { weekday: "long", year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit" })
+        };
+      }
+      if (name === "chuyen_doi_don_vi") return convertUnit(Number(args.gia_tri), args.tu_don_vi, args.sang_don_vi);
+      if (name === "luu_ghi_chu") {
+        notes.unshift({ title: args.tieu_de || "Ghi chú", content: args.noi_dung || "", time: Date.now() });
+        saveNotes();
+        return { ok: true, tong_so_ghi_chu: notes.length };
+      }
+      if (name === "doc_ghi_chu") return { ghi_chu: notes };
+      return { error: "Công cụ không tồn tại: " + name };
+    }
+
+    // ===== GỌI GEMINI API VỚI VÒNG LẶP AGENT =====
+    async function callGemini(apiKey, model, payload) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error((data.error && data.error.message) || `Lỗi HTTP ${res.status}`);
+      }
+      return data;
+    }
+
+    async function runAgent(userText) {
+      const apiKey = apiKeyInput.value.trim();
+      if (!apiKey) {
+        addBubble("error", "Bạn chưa nhập Gemini API Key ở cột bên trái.");
+        apiKeyInput.focus();
+        return;
+      }
+
+      const model = modelSelect.value;
+      const tools = buildToolDeclarations();
+
+      history.push({ role: "user", parts: [{ text: userText }] });
+      saveHistory();
+      addBubble("user", userText);
+
+      btnSend.disabled = true;
+      agentState.textContent = "Đang suy nghĩ...";
+
+      try {
+        // Vòng lặp tối đa 5 bước gọi công cụ
+        for (let step = 0; step < 5; step++) {
+          const payload = {
+            systemInstruction: { parts: [{ text: sysInput.value.trim() || "Bạn là trợ lý AI hữu ích." }] },
+            contents: history,
+            generationConfig: { temperature: 0.7 }
+          };
+          if (tools.length) payload.tools = tools;
+
+          const data = await callGemini(apiKey, model, payload);
+          const candidate = data.candidates && data.candidates[0];
+          const content = candidate && candidate.content;
+          if (!content || !content.parts) {
+            throw new Error("API không trả về nội dung hợp lệ.");
+          }
+
+          history.push(content);
+          saveHistory();
+
+          const fnCalls = content.parts.filter((p) => p.functionCall);
+          const textParts = content.parts.filter((p) => p.text).map((p) => p.text).join("\n").trim();
+
+          if (textParts) {
+            addBubble("assistant", renderMd(textParts), true);
+          }
+
+          if (!fnCalls.length) break;
+
+          // Thực thi từng tool mà Agent yêu cầu rồi gửi kết quả ngược lại cho model
+          agentState.textContent = "Đang dùng công cụ...";
+          const responseParts = [];
+          for (const part of fnCalls) {
+            const { name, args } = part.functionCall;
+            const result = executeTool(name, args || {});
+            addToolTrace(name, args || {}, result);
+            responseParts.push({
+              functionResponse: { name, response: { result } }
+            });
+          }
+
+          history.push({ role: "user", parts: responseParts });
+          saveHistory();
+          agentState.textContent = "Đang tổng hợp...";
+        }
+      } catch (e) {
+        addBubble("error", "Lỗi: " + e.message);
+      } finally {
+        btnSend.disabled = false;
+        agentState.textContent = "Sẵn sàng";
+      }
+    }
+
+    $("chat-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = userInput.value.trim();
+      if (!text || btnSend.disabled) return;
+      userInput.value = "";
+      userInput.style.height = "auto";
+      runAgent(text);
+    });
+
+    userInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        $("chat-form").requestSubmit();
+      }
+    });
+
+    userInput.addEventListener("input", () => {
+      userInput.style.height = "auto";
+      userInput.style.height = Math.min(userInput.scrollHeight, 160) + "px";
+    });
+
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        userInput.value = chip.dataset.prompt;
+        userInput.focus();
+      });
+    });
+
+    $("btn-clear").addEventListener("click", () => {
+      if (!confirm("Xóa toàn bộ lịch sử trò chuyện?")) return;
+      history = [];
+      saveHistory();
+      renderHistory();
+    });
+
+    $("btn-export").addEventListener("click", () => {
+      if (!history.length) return;
+      const lines = ["# Lịch sử chat AI Agent\n"];
+      for (const item of history) {
+        const text = (item.parts || []).filter((p) => p.text).map((p) => p.text).join("\n").trim();
+        if (!text) continue;
+        lines.push(`**${item.role === "user" ? "Bạn" : "Agent"}:**\n${text}\n`);
+      }
+      const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "ai-agent-chat.md";
+      a.click();
+    });
+
+    loadState();
+  </script>
+</body>
+</html>
