@@ -681,24 +681,20 @@
           <h2>Cấu hình Agent</h2>
           <label for="agent-mode" style="margin-top:0">Chế độ xử lý</label>
           <select id="agent-mode">
-            <option value="local">Tự động tại máy (Chạy ngay)</option>
             <option value="supabase">Gemini (Supabase Edge)</option>
+            <option value="local">Tự động tại máy (Offline)</option>
           </select>
 
-          <div id="supabase-config" style="display:none;margin-top:6px">
-            <label for="edge-url">Edge Function URL</label>
-            <input type="text" id="edge-url" placeholder="https://xxx.supabase.co/functions/v1/ai-agent">
-            <label for="edge-key">Supabase Anon Key</label>
-            <input type="password" id="edge-key" placeholder="Nhập SUPABASE_KEY">
+          <div id="supabase-config" style="margin-top:6px">
             <label for="model">Model Gemini</label>
             <select id="model">
               <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Mặc định)</option>
               <option value="gemini-3.5-flash">gemini-3.5-flash</option>
               <option value="gemini-2.5-pro">gemini-2.5-pro</option>
-              <option value="custom">Tự nhập...</option>
+              <option value="custom">Tự nhập tên model...</option>
             </select>
-            <input type="text" id="model-custom" placeholder="Tên model tùy chỉnh" style="display:none;margin-top:6px">
-            <p class="note" style="margin-top:8px">Khi chép file này vào <code>tool-folder/</code> của web, bạn có thể điền URL và Key từ <code>config.js</code> để gọi thẳng Gemini.</p>
+            <input type="text" id="model-custom" placeholder="Ví dụ: gemini-3.5-flash-lite" style="display:none;margin-top:6px">
+            <p class="note" style="margin-top:8px">Tự động kết nối qua <code>../config.js</code> và Edge Function <code>ai-agent</code>.</p>
           </div>
 
           <h3>Công cụ Agent được dùng</h3>
@@ -947,7 +943,12 @@
 
   <div class="toast" id="toast"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../config.js"></script>
   <script>
+    const EDGE_FUNCTION_URL = (typeof SUPABASE_URL !== "undefined" ? SUPABASE_URL : "") + "/functions/v1/ai-agent";
+    const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+
     (function () {
       "use strict";
 
@@ -1019,7 +1020,7 @@
       let state = {
         data: makeDemoData(),
         chat: [],
-        cfg: { mode: "local", edgeUrl: "", edgeKey: "", model: "gemini-3.5-flash-lite", modelCustom: "" },
+        cfg: { mode: "supabase", model: DEFAULT_MODEL, modelCustom: "" },
         month: currentMonth(),
         tab: "chat"
       };
@@ -1671,14 +1672,35 @@
         return decls.length ? [{ functionDeclarations: decls }] : [];
       }
 
-      async function runSupabaseAgent(userText) {
-        const url = $("edge-url").value.trim();
-        const key = $("edge-key").value.trim();
-        const model = $("model").value === "custom" ? ($("model-custom").value.trim() || "gemini-3.5-flash-lite") : $("model").value;
-        if (!url || !key) {
-          pushChat("error", "Thiếu Edge Function URL hoặc Supabase Anon Key. Đã chuyển về hướng dẫn: hãy điền ở thanh bên trái hoặc chọn chế độ Tự động tại máy.");
-          return;
+      async function callGemini(model, payload) {
+        if (typeof SUPABASE_URL === "undefined" || typeof SUPABASE_KEY === "undefined") {
+          throw new Error("Không nạp được ../config.js (thiếu SUPABASE_URL / SUPABASE_KEY). Hãy đặt file trong thư mục con (vd: tool-folder/) hoặc chuyển sang chế độ Tự động tại máy.");
         }
+        const res = await fetch(EDGE_FUNCTION_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_KEY,
+            "Authorization": "Bearer " + SUPABASE_KEY
+          },
+          body: JSON.stringify({ model, payload })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error((data.error && data.error.message) || data.error || `Lỗi HTTP ${res.status}`);
+        }
+        return data;
+      }
+
+      function getActiveModel() {
+        if ($("model").value === "custom") {
+          return $("model-custom").value.trim() || DEFAULT_MODEL;
+        }
+        return $("model").value || DEFAULT_MODEL;
+      }
+
+      async function runSupabaseAgent() {
+        const model = getActiveModel();
         const contents = state.chat
           .filter((m) => m.role === "user" || m.role === "assistant")
           .slice(-12)
@@ -1687,18 +1709,20 @@
         const sysPrompt = "Bạn là AI Agent quản lý tài chính cá nhân tiếng Việt (đơn vị VNĐ). Chủ động gọi công cụ khi người dùng muốn ghi/xóa thu chi, xem báo cáo, đặt ngân sách hoặc tính toán. Trả lời ngắn gọn, rõ ràng.";
         const tools = buildGeminiTools();
 
-        for (let step = 0; step < 4; step++) {
-          const payload = { systemInstruction: { parts: [{ text: sysPrompt }] }, contents, generationConfig: { temperature: 0.4 } };
+        for (let step = 0; step < 5; step++) {
+          const payload = {
+            systemInstruction: { parts: [{ text: sysPrompt }] },
+            contents,
+            generationConfig: { temperature: 0.7 }
+          };
           if (tools.length) payload.tools = tools;
-          const res = await fetch(url, {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "apikey": key, "Authorization": "Bearer " + key },
-            body: JSON.stringify({ model, payload })
-          });
-          const data = await res.json();
-          if (!res.ok) throw new Error((data.error && data.error.message) || data.error || "Lỗi HTTP " + res.status);
-          const content = data.candidates && data.candidates[0] && data.candidates[0].content;
-          if (!content || !content.parts) throw new Error("API không trả về nội dung hợp lệ.");
+
+          const data = await callGemini(model, payload);
+          const candidate = data.candidates && data.candidates[0];
+          const content = candidate && candidate.content;
+          if (!content || !content.parts) {
+            throw new Error("API không trả về nội dung hợp lệ.");
+          }
           contents.push(content);
 
           const fnCalls = content.parts.filter((p) => p.functionCall);
@@ -1723,8 +1747,8 @@
         $("agent-state").textContent = "Đang xử lý...";
         $("agent-state").classList.add("live");
         try {
-          if (state.cfg.mode === "supabase") {
-            await runSupabaseAgent(text);
+          if ($("agent-mode").value === "supabase") {
+            await runSupabaseAgent();
           } else {
             await new Promise((r) => setTimeout(r, 180));
             runLocalAgent(text);
@@ -1772,8 +1796,6 @@
         $("supabase-config").style.display = state.cfg.mode === "supabase" ? "block" : "none";
         saveAll();
       });
-      $("edge-url").addEventListener("input", () => { state.cfg.edgeUrl = $("edge-url").value; saveAll(); });
-      $("edge-key").addEventListener("input", () => { state.cfg.edgeKey = $("edge-key").value; saveAll(); });
       $("model").addEventListener("change", () => {
         state.cfg.model = $("model").value;
         $("model-custom").style.display = state.cfg.model === "custom" ? "block" : "none";
@@ -2001,10 +2023,8 @@
       // Init
       loadAll();
       $("filter-month").value = state.month;
-      $("agent-mode").value = state.cfg.mode || "local";
-      $("supabase-config").style.display = state.cfg.mode === "supabase" ? "block" : "none";
-      $("edge-url").value = state.cfg.edgeUrl || "";
-      $("edge-key").value = state.cfg.edgeKey || "";
+      $("agent-mode").value = state.cfg.mode || "supabase";
+      $("supabase-config").style.display = $("agent-mode").value === "supabase" ? "block" : "none";
       $("model").value = state.cfg.model || "gemini-3.5-flash-lite";
       $("model-custom").value = state.cfg.modelCustom || "";
       $("model-custom").style.display = state.cfg.model === "custom" ? "block" : "none";
