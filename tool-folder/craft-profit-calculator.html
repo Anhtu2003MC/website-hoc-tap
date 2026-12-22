@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tính Lợi Nhuận Craft</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-accent: #1e293b;
+      --card: #ffffff;
+      --card-border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #1e3a5f;
+      --primary-hover: #152b47;
+      --accent: #0284c7;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --warn: #d97706;
+      --warn-bg: #fef3c7;
+      --radius: 14px;
+      --shadow: 0 10px 30px rgba(2, 6, 23, 0.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(14, 165, 233, 0.16), transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(30, 58, 95, 0.35), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: #0b1f3a;
+      color: #fff;
+      padding: 14px 24px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Layout */
+    .container {
+      max-width: 1120px;
+      margin: 26px auto 48px;
+      padding: 0 18px;
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 880px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      border: 1px solid var(--card-border);
+    }
+
+    .card + .card {
+      margin-top: 20px;
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--primary);
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+      border-bottom: 2px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Form Controls */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.94rem;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.05s, opacity 0.15s;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-accent:hover {
+      background: #0369a1;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--primary);
+      border: 1.5px solid #cbd5e1;
+    }
+
+    .btn-outline:hover {
+      background: #f1f5f9;
+    }
+
+    .btn-topbar {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-topbar:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-danger-ghost {
+      background: transparent;
+      color: var(--danger);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+
+    .btn-danger-ghost:hover {
+      background: var(--danger-bg);
+    }
+
+    .btn-sm {
+      padding: 5px 12px;
+      font-size: 0.8rem;
+    }
+
+    /* Ingredients Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 520px;
+    }
+
+    th {
+      text-align: left;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-muted);
+      padding: 8px 8px 10px;
+      border-bottom: 1.5px solid #e2e8f0;
+    }
+
+    td {
+      padding: 8px 6px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+
+    .col-num {
+      text-align: right;
+    }
+
+    .subtotal-cell {
+      font-weight: 600;
+      color: var(--primary);
+      white-space: nowrap;
+      padding-right: 10px;
+    }
+
+    .table-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Summary Card */
+    .profit-banner {
+      padding: 18px;
+      border-radius: 12px;
+      text-align: center;
+      margin-bottom: 16px;
+      background: #f1f5f9;
+      border: 1.5px solid #e2e8f0;
+    }
+
+    .profit-banner.is-profit {
+      background: var(--success-bg);
+      border-color: #86efac;
+      color: #14532d;
+    }
+
+    .profit-banner.is-loss {
+      background: var(--danger-bg);
+      border-color: #fca5a5;
+      color: #7f1d1d;
+    }
+
+    .profit-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      opacity: 0.85;
+    }
+
+    .profit-value {
+      font-size: 2rem;
+      font-weight: 800;
+      margin: 4px 0 2px;
+      word-break: break-word;
+    }
+
+    .profit-sub {
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0.85;
+    }
+
+    .stat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.92rem;
+      padding: 8px 12px;
+      background: #f8fafc;
+      border-radius: 10px;
+    }
+
+    .stat-row .label {
+      color: var(--text-muted);
+    }
+
+    .stat-row .value {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .stat-row.highlight {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+    }
+
+    /* Saved Recipes */
+    .saved-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    .saved-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+    }
+
+    .saved-item-info {
+      min-width: 0;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .saved-item-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .saved-item-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .saved-item-profit {
+      font-weight: 700;
+    }
+
+    .text-success { color: var(--success); }
+    .text-danger { color: var(--danger); }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      padding: 18px 8px;
+    }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0b1f3a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span>Craft Profit Calculator</span>
+        <span class="brand-badge">Offline HTML</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-topbar btn-sm" id="btnSaveRecipe">Lưu công thức</button>
+        <button class="btn btn-topbar btn-sm" id="btnReset">Làm mới</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Left Column -->
+    <section>
+      <div class="card">
+        <h2 class="card-title">1. Thông tin sản phẩm</h2>
+        <div class="grid-3">
+          <div class="field">
+            <label for="productName">Tên sản phẩm</label>
+            <input type="text" id="productName" placeholder="VD: Kiếm Kim Cương" />
+          </div>
+          <div class="field">
+            <label for="productPrice">Giá bán / 1 cái</label>
+            <input type="number" id="productPrice" min="0" step="any" placeholder="0" />
+          </div>
+          <div class="field">
+            <label for="productYield">SL tạo ra / lần craft</label>
+            <input type="number" id="productYield" min="0.0001" step="any" value="1" />
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top: 12px;">
+          <div class="field">
+            <label for="craftCount">Số lần craft (Batch)</label>
+            <input type="number" id="craftCount" min="1" step="1" value="1" />
+          </div>
+          <div class="field">
+            <label for="taxPercent">Phí / Thuế bán (%)</label>
+            <input type="number" id="taxPercent" min="0" max="100" step="any" value="0" />
+          </div>
+          <div class="field">
+            <label for="extraCost">Chi phí phụ / lần craft</label>
+            <input type="number" id="extraCost" min="0" step="any" value="0" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">
+          <span>2. Nguyên liệu (Ingredients)</span>
+          <button class="btn btn-primary btn-sm" id="btnAddIngredient">+ Thêm nguyên liệu</button>
+        </h2>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 36%;">Tên nguyên liệu</th>
+                <th style="width: 16%;">Số lượng</th>
+                <th style="width: 22%;">Giá mua / 1 cái</th>
+                <th class="col-num" style="width: 18%;">Thành tiền</th>
+                <th style="width: 8%;"></th>
+              </tr>
+            </thead>
+            <tbody id="ingredientsBody"></tbody>
+          </table>
+        </div>
+
+        <div class="table-footer">
+          <button class="btn btn-outline btn-sm" id="btnAddIngredientBottom">+ Thêm dòng</button>
+          <div style="font-size: 0.92rem;">
+            Tổng tiền nguyên liệu / lần craft:
+            <strong id="ingredientTotalInline" style="color: var(--primary);">0</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column -->
+    <aside>
+      <div class="card">
+        <h2 class="card-title">Kết quả lợi nhuận</h2>
+
+        <div class="profit-banner" id="profitBanner">
+          <div class="profit-label">Lợi nhuận ròng (Net Profit)</div>
+          <div class="profit-value" id="netProfit">0</div>
+          <div class="profit-sub" id="profitSub">ROI: 0% · Biên: 0%</div>
+        </div>
+
+        <div class="stat-list">
+          <div class="stat-row">
+            <span class="label">Tổng chi phí (Batch)</span>
+            <span class="value" id="totalCost">0</span>
+          </div>
+          <div class="stat-row">
+            <span class="label">Doanh thu gộp</span>
+            <span class="value" id="grossRevenue">0</span>
+          </div>
+          <div class="stat-row">
+            <span class="label">Phí / Thuế bán</span>
+            <span class="value" id="taxAmount">0</span>
+          </div>
+          <div class="stat-row">
+            <span class="label">Doanh thu thực nhận</span>
+            <span class="value" id="netRevenue">0</span>
+          </div>
+          <div class="stat-row highlight">
+            <span class="label">Lợi nhuận / 1 sản phẩm</span>
+            <span class="value" id="profitPerUnit">0</span>
+          </div>
+          <div class="stat-row highlight">
+            <span class="label">Giá bán hòa vốn / 1 SP</span>
+            <span class="value" id="breakEvenPrice">0</span>
+          </div>
+        </div>
+
+        <p class="hint">
+          Mẹo: Nhập số trực tiếp (có thể dùng số thập phân). Dữ liệu được tự động tính ngay khi bạn gõ.
+        </p>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">
+          <span>Công thức đã lưu</span>
+          <span id="savedCount" style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;">0</span>
+        </h2>
+        <div class="saved-list" id="savedList">
+          <div class="empty-state">Chưa có công thức nào được lưu.</div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'craft_profit_saved_recipes_v1';
+
+    const state = {
+      ingredients: [
+        { id: cryptoId(), name: 'Nguyên liệu 1', qty: 1, price: 0 },
+        { id: cryptoId(), name: 'Nguyên liệu 2', qty: 1, price: 0 }
+      ]
+    };
+
+    const el = {
+      productName: document.getElementById('productName'),
+      productPrice: document.getElementById('productPrice'),
+      productYield: document.getElementById('productYield'),
+      craftCount: document.getElementById('craftCount'),
+      taxPercent: document.getElementById('taxPercent'),
+      extraCost: document.getElementById('extraCost'),
+      ingredientsBody: document.getElementById('ingredientsBody'),
+      ingredientTotalInline: document.getElementById('ingredientTotalInline'),
+      profitBanner: document.getElementById('profitBanner'),
+      netProfit: document.getElementById('netProfit'),
+      profitSub: document.getElementById('profitSub'),
+      totalCost: document.getElementById('totalCost'),
+      grossRevenue: document.getElementById('grossRevenue'),
+      taxAmount: document.getElementById('taxAmount'),
+      netRevenue: document.getElementById('netRevenue'),
+      profitPerUnit: document.getElementById('profitPerUnit'),
+      breakEvenPrice: document.getElementById('breakEvenPrice'),
+      savedList: document.getElementById('savedList'),
+      savedCount: document.getElementById('savedCount'),
+      toast: document.getElementById('toast')
+    };
+
+    function cryptoId() {
+      return Math.random().toString(36).slice(2, 10);
+    }
+
+    function num(value) {
+      const n = parseFloat(value);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function formatNum(value) {
+      if (!Number.isFinite(value)) return '0';
+      return new Intl.NumberFormat('vi-VN', {
+        maximumFractionDigits: 2
+      }).format(value);
+    }
+
+    function formatSigned(value) {
+      if (value > 0) return '+' + formatNum(value);
+      return formatNum(value);
+    }
+
+    function showToast(msg) {
+      el.toast.textContent = msg;
+      el.toast.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        el.toast.classList.remove('show');
+      }, 2200);
+    }
+
+    function renderIngredients() {
+      el.ingredientsBody.innerHTML = '';
+
+      state.ingredients.forEach((item) => {
+        const tr = document.createElement('tr');
+        const subtotal = num(item.qty) * num(item.price);
+
+        tr.innerHTML = `
+          <td>
+            <input type="text" data-field="name" data-id="${item.id}" value="${escapeAttr(item.name)}" placeholder="Tên nguyên liệu" />
+          </td>
+          <td>
+            <input type="number" data-field="qty" data-id="${item.id}" min="0" step="any" value="${item.qty}" />
+          </td>
+          <td>
+            <input type="number" data-field="price" data-id="${item.id}" min="0" step="any" value="${item.price}" />
+          </td>
+          <td class="col-num subtotal-cell" data-subtotal="${item.id}">${formatNum(subtotal)}</td>
+          <td class="col-num">
+            <button class="btn btn-danger-ghost" data-remove="${item.id}" title="Xóa dòng">✕</button>
+          </td>
+        `;
+        el.ingredientsBody.appendChild(tr);
+      });
+
+      calculate();
+    }
+
+    function escapeAttr(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function calculate() {
+      const productPrice = Math.max(0, num(el.productPrice.value));
+      const productYield = Math.max(0.0001, num(el.productYield.value) || 1);
+      const craftCount = Math.max(1, num(el.craftCount.value) || 1);
+      const taxPercent = Math.min(100, Math.max(0, num(el.taxPercent.value)));
+      const extraCost = Math.max(0, num(el.extraCost.value));
+
+      let ingredientCostPerCraft = 0;
+      state.ingredients.forEach((item) => {
+        const sub = Math.max(0, num(item.qty)) * Math.max(0, num(item.price));
+        ingredientCostPerCraft += sub;
+        const cell = el.ingredientsBody.querySelector(`[data-subtotal="${item.id}"]`);
+        if (cell) cell.textContent = formatNum(sub);
+      });
+
+      const costPerCraft = ingredientCostPerCraft + extraCost;
+      const totalCost = costPerCraft * craftCount;
+      const totalUnits = productYield * craftCount;
+      const grossRevenue = productPrice * totalUnits;
+      const taxAmount = grossRevenue * (taxPercent / 100);
+      const netRevenue = grossRevenue - taxAmount;
+      const netProfit = netRevenue - totalCost;
+      const profitPerUnit = totalUnits > 0 ? netProfit / totalUnits : 0;
+
+      const netRate = 1 - taxPercent / 100;
+      const breakEvenPrice = netRate > 0 ? costPerCraft / (productYield * netRate) : 0;
+
+      const roi = totalCost > 0 ? (netProfit / totalCost) * 100 : 0;
+      const margin = netRevenue > 0 ? (netProfit / netRevenue) * 100 : 0;
+
+      el.ingredientTotalInline.textContent = formatNum(ingredientCostPerCraft);
+      el.totalCost.textContent = formatNum(totalCost);
+      el.grossRevenue.textContent = formatNum(grossRevenue);
+      el.taxAmount.textContent = formatNum(taxAmount);
+      el.netRevenue.textContent = formatNum(netRevenue);
+      el.profitPerUnit.textContent = formatSigned(profitPerUnit);
+      el.profitPerUnit.className = 'value ' + (profitPerUnit > 0 ? 'text-success' : profitPerUnit < 0 ? 'text-danger' : '');
+      el.breakEvenPrice.textContent = formatNum(breakEvenPrice);
+
+      el.netProfit.textContent = formatSigned(netProfit);
+      el.profitSub.textContent = `ROI: ${formatNum(roi)}% · Biên LN: ${formatNum(margin)}%`;
+
+      el.profitBanner.classList.remove('is-profit', 'is-loss');
+      if (netProfit > 0) el.profitBanner.classList.add('is-profit');
+      else if (netProfit < 0) el.profitBanner.classList.add('is-loss');
+
+      return { totalCost, netRevenue, netProfit, breakEvenPrice, roi };
+    }
+
+    function getSavedRecipes() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function setSavedRecipes(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    function saveCurrentRecipe() {
+      const name = (el.productName.value || '').trim() || 'Công thức chưa đặt tên';
+      const stats = calculate();
+      const recipe = {
+        id: cryptoId(),
+        name,
+        productPrice: num(el.productPrice.value),
+        productYield: Math.max(0.0001, num(el.productYield.value) || 1),
+        craftCount: Math.max(1, num(el.craftCount.value) || 1),
+        taxPercent: num(el.taxPercent.value),
+        extraCost: num(el.extraCost.value),
+        ingredients: state.ingredients.map((i) => ({
+          name: i.name,
+          qty: num(i.qty),
+          price: num(i.price)
+        })),
+        lastProfit: stats.netProfit,
+        updatedAt: Date.now()
+      };
+
+      const list = getSavedRecipes();
+      const existingIdx = list.findIndex((r) => r.name.toLowerCase() === name.toLowerCase());
+      if (existingIdx >= 0) {
+        list[existingIdx] = recipe;
+      } else {
+        list.unshift(recipe);
+      }
+
+      setSavedRecipes(list);
+      renderSavedRecipes();
+      showToast(`Đã lưu "${name}"`);
+    }
+
+    function loadRecipe(id) {
+      const recipe = getSavedRecipes().find((r) => r.id === id);
+      if (!recipe) return;
+
+      el.productName.value = recipe.name;
+      el.productPrice.value = recipe.productPrice;
+      el.productYield.value = recipe.productYield;
+      el.craftCount.value = recipe.craftCount;
+      el.taxPercent.value = recipe.taxPercent;
+      el.extraCost.value = recipe.extraCost;
+      state.ingredients = (recipe.ingredients || []).map((i) => ({
+        id: cryptoId(),
+        name: i.name,
+        qty: i.qty,
+        price: i.price
+      }));
+
+      if (state.ingredients.length === 0) {
+        state.ingredients.push({ id: cryptoId(), name: '', qty: 1, price: 0 });
+      }
+
+      renderIngredients();
+      showToast(`Đã mở "${recipe.name}"`);
+    }
+
+    function deleteRecipe(id) {
+      const list = getSavedRecipes().filter((r) => r.id !== id);
+      setSavedRecipes(list);
+      renderSavedRecipes();
+      showToast('Đã xóa công thức');
+    }
+
+    function renderSavedRecipes() {
+      const list = getSavedRecipes();
+      el.savedCount.textContent = list.length;
+
+      if (list.length === 0) {
+        el.savedList.innerHTML = '<div class="empty-state">Chưa có công thức nào được lưu.</div>';
+        return;
+      }
+
+      el.savedList.innerHTML = '';
+      list.forEach((r) => {
+        const div = document.createElement('div');
+        div.className = 'saved-item';
+        const profitClass = r.lastProfit > 0 ? 'text-success' : r.lastProfit < 0 ? 'text-danger' : '';
+
+        div.innerHTML = `
+          <div class="saved-item-info" data-load="${r.id}">
+            <div class="saved-item-name">${escapeAttr(r.name)}</div>
+            <div class="saved-item-meta">
+              ${(r.ingredients || []).length} nguyên liệu · LN:
+              <span class="saved-item-profit ${profitClass}">${formatSigned(r.lastProfit)}</span>
+            </div>
+          </div>
+          <button class="btn btn-danger-ghost" data-delete-recipe="${r.id}" title="Xóa công thức">✕</button>
+        `;
+        el.savedList.appendChild(div);
+      });
+    }
+
+    function addIngredient() {
+      state.ingredients.push({
+        id: cryptoId(),
+        name: `Nguyên liệu ${state.ingredients.length + 1}`,
+        qty: 1,
+        price: 0
+      });
+      renderIngredients();
+    }
+
+    function resetAll() {
+      el.productName.value = '';
+      el.productPrice.value = '';
+      el.productYield.value = 1;
+      el.craftCount.value = 1;
+      el.taxPercent.value = 0;
+      el.extraCost.value = 0;
+      state.ingredients = [
+        { id: cryptoId(), name: 'Nguyên liệu 1', qty: 1, price: 0 },
+        { id: cryptoId(), name: 'Nguyên liệu 2', qty: 1, price: 0 }
+      ];
+      renderIngredients();
+      showToast('Đã làm mới');
+    }
+
+    // Events
+    el.ingredientsBody.addEventListener('input', (e) => {
+      const target = e.target;
+      const id = target.getAttribute('data-id');
+      const field = target.getAttribute('data-field');
+      if (!id || !field) return;
+
+      const item = state.ingredients.find((i) => i.id === id);
+      if (!item) return;
+      item[field] = field === 'name' ? target.value : target.value;
+      calculate();
+    });
+
+    el.ingredientsBody.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-remove]');
+      if (!btn) return;
+      const id = btn.getAttribute('data-remove');
+      if (state.ingredients.length <= 1) {
+        state.ingredients[0] = { id: cryptoId(), name: '', qty: 1, price: 0 };
+      } else {
+        state.ingredients = state.ingredients.filter((i) => i.id !== id);
+      }
+      renderIngredients();
+    });
+
+    el.savedList.addEventListener('click', (e) => {
+      const loadEl = e.target.closest('[data-load]');
+      if (loadEl) {
+        loadRecipe(loadEl.getAttribute('data-load'));
+        return;
+      }
+      const delBtn = e.target.closest('[data-delete-recipe]');
+      if (delBtn) {
+        deleteRecipe(delBtn.getAttribute('data-delete-recipe'));
+      }
+    });
+
+    [el.productName, el.productPrice, el.productYield, el.craftCount, el.taxPercent, el.extraCost].forEach((input) => {
+      input.addEventListener('input', calculate);
+    });
+
+    document.getElementById('btnAddIngredient').addEventListener('click', addIngredient);
+    document.getElementById('btnAddIngredientBottom').addEventListener('click', addIngredient);
+    document.getElementById('btnSaveRecipe').addEventListener('click', saveCurrentRecipe);
+    document.getElementById('btnReset').addEventListener('click', resetAll);
+
+    // Init
+    renderIngredients();
+    renderSavedRecipes();
+  </script>
+</body>
+</html>
