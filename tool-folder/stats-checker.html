@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stats Checker (Admin) - Công pháp cấp 3</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin: 14px 0;
+    }
+    .stat-card {
+      background: #f8fafb;
+      border: 1px solid #d5dbe1;
+      border-radius: 6px;
+      padding: 14px 16px;
+    }
+    .stat-card .stat-label {
+      font-size: 12px;
+      color: #555555;
+      font-weight: bold;
+    }
+    .stat-card .stat-value {
+      font-size: 22px;
+      font-weight: bold;
+      color: #1f4e79;
+      margin-top: 4px;
+    }
+    .stat-card .stat-value.ok { color: #15803d; }
+    .stat-card .stat-value.warn { color: #b45309; }
+    .stats-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 8px;
+    }
+    .stats-controls input[type="text"] {
+      flex: 1;
+      min-width: 240px;
+    }
+    .btn-stats {
+      background: #1f4e79;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 9px 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-stats:hover { background: #163a5b; }
+    .btn-stats.secondary {
+      background: #eef2f6;
+      color: #1f4e79;
+      border: 1px solid #c9d1d9;
+    }
+    .status-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+      background: #eef2f6;
+      color: #1f4e79;
+      border: 1px solid #c9d1d9;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="menu">
+    <div class="wrap">
+      <ul>
+        <li><a href="tool.html">Tools</a></li>
+        <li id="menu-dang-nhap"><a href="dangnhap.html">Đăng nhập</a></li>
+        <li><a href="index.html">Trang chủ</a></li>
+        <li><a href="kho-de.html">Kho đề</a></li>
+        <li><a href="dang-de.html">Đăng đề</a></li>
+        <li><a href="bxh.html">Bảng xếp hạng</a></li>
+        <li><a href="ai-gioi-hon.html">Ai giỏi hơn?</a></li>
+        <li><a href="lich-su.html">Lịch sử làm bài</a></li>
+        <li><a href="vi.html">Ví xu</a></li>
+        <li><a href="admin.html">Duyệt đề</a></li>
+        <li><a href="stats-checker.html" class="active">Stats Checker</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="box" style="margin-top:16px">
+      <h2>Stats Checker - DouInterMod (Chỉ Admin)</h2>
+      <p id="tb-stats" class="error" role="alert">Đang kiểm tra quyền admin...</p>
+
+      <div id="noi-dung-admin" style="display:none">
+        <p class="small">
+          Trạng thái: <span id="statusBadge" class="status-pill">Chờ dữ liệu...</span>
+        </p>
+
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-label">Người chơi</div><div id="player" class="stat-value">—</div></div>
+          <div class="stat-card"><div class="stat-label">Server</div><div id="server" class="stat-value">—</div></div>
+          <div class="stat-card"><div class="stat-label">Thời gian treo</div><div id="elapsed" class="stat-value">00:00:00</div></div>
+          <div class="stat-card"><div class="stat-label">Số lượt bán</div><div id="sales" class="stat-value">0</div></div>
+          <div class="stat-card"><div class="stat-label">Tổng thu nhập</div><div id="income" class="stat-value ok">$0</div></div>
+          <div class="stat-card"><div class="stat-label">Tốc độ TB / giờ</div><div id="hourly" class="stat-value warn">$0/h</div></div>
+          <div class="stat-card"><div class="stat-label">Số dư (Balance)</div><div id="balance" class="stat-value ok">$0</div></div>
+          <div class="stat-card"><div class="stat-label">Cập nhật lúc</div><div id="updated" class="stat-value" style="font-size:15px">—</div></div>
+        </div>
+
+        <h3>Giá vật phẩm từ /shop</h3>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Vật phẩm</th>
+                <th>Giá mua (/shop)</th>
+                <th>Giá bán (/shop)</th>
+              </tr>
+            </thead>
+            <tbody id="shopTableBody">
+              <tr><td colspan="3" style="text-align:center;color:#555">Chưa có dữ liệu giá từ /shop.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Nguồn dữ liệu API</h3>
+        <div class="stats-controls">
+          <input type="text" id="apiUrl" value="https://dialicl.io.vn/api/stats">
+          <button type="button" class="btn-stats" onclick="fetchStats()">Tải ngay</button>
+          <button type="button" class="btn-stats secondary" onclick="toggleAuto()">
+            Tự làm mới: <span id="autoState">BẬT (15s)</span>
+          </button>
+        </div>
+
+        <h3>Dán JSON thủ công để test</h3>
+        <textarea id="manualJson" rows="4" placeholder='{"player":"Steve","server":"donutsmp.net","elapsedSeconds":3600,"income":22290000,"hourlyRate":22290000,"sales":622,"balance":50000000,"status":"Đang treo máy...","timestamp":"2026-12-29 22:15:00"}'></textarea>
+        <div class="stats-controls">
+          <button type="button" class="btn-stats secondary" onclick="applyManual()">Áp dụng JSON</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="phien.js"></script>
+  <script>
+    const tbStats = document.getElementById("tb-stats");
+    const noiDungAdmin = document.getElementById("noi-dung-admin");
+    let autoTimer = null;
+    let autoOn = true;
+
+    function fmtMoney(n) {
+      const v = Number(n) || 0;
+      if (Math.abs(v) >= 1e9) return "$" + (v / 1e9).toFixed(2) + "B";
+      if (Math.abs(v) >= 1e6) return "$" + (v / 1e6).toFixed(2) + "M";
+      if (Math.abs(v) >= 1e3) return "$" + (v / 1e3).toFixed(1) + "K";
+      return "$" + v.toFixed(0);
+    }
+
+    function fmtTime(sec) {
+      const s = Math.max(0, Math.floor(Number(sec) || 0));
+      const h = String(Math.floor(s / 3600)).padStart(2, "0");
+      const m = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
+      const r = String(s % 60).padStart(2, "0");
+      return h + ":" + m + ":" + r;
+    }
+
+    function renderStats(d) {
+      document.getElementById("player").textContent = d.player || "—";
+      document.getElementById("server").textContent = d.server || "—";
+      document.getElementById("elapsed").textContent = fmtTime(d.elapsedSeconds);
+      document.getElementById("sales").textContent = d.sales ?? 0;
+      document.getElementById("income").textContent = fmtMoney(d.income);
+      document.getElementById("hourly").textContent = fmtMoney(d.hourlyRate) + "/h";
+      document.getElementById("balance").textContent = fmtMoney(d.balance);
+      document.getElementById("updated").textContent = d.timestamp || new Date().toLocaleTimeString("vi-VN");
+      document.getElementById("statusBadge").textContent = d.status || "Đang hoạt động";
+
+      const tbody = document.getElementById("shopTableBody");
+      if (Array.isArray(d.shopPrices) && d.shopPrices.length > 0) {
+        tbody.innerHTML = d.shopPrices.map(function (p) {
+          const buy = p.buy != null ? fmtMoney(p.buy) : "—";
+          const sell = p.sell != null ? fmtMoney(p.sell) : "—";
+          return "<tr><td>" + String(p.item || "").replace(/</g, "&lt;") + "</td><td>" + buy + "</td><td>" + sell + "</td></tr>";
+        }).join("");
+      } else {
+        tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:#555">Chưa có dữ liệu giá từ /shop.</td></tr>';
+      }
+    }
+
+    async function fetchStats() {
+      const url = document.getElementById("apiUrl").value.trim();
+      if (!url) return;
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        renderStats(data);
+      } catch (e) {
+        document.getElementById("statusBadge").textContent = "Chưa kết nối API (" + e.message + ")";
+      }
+    }
+
+    function applyManual() {
+      try {
+        const data = JSON.parse(document.getElementById("manualJson").value);
+        renderStats(data);
+      } catch (e) {
+        alert("JSON không hợp lệ: " + e.message);
+      }
+    }
+
+    function toggleAuto() {
+      autoOn = !autoOn;
+      document.getElementById("autoState").textContent = autoOn ? "BẬT (15s)" : "TẮT";
+      if (autoTimer) clearInterval(autoTimer);
+      if (autoOn) autoTimer = setInterval(fetchStats, 15000);
+    }
+
+    // Kiểm tra quyền admin giống hệt admin.js (Supabase Auth + profiles.role === "admin")
+    async function khoiDongStatsAdmin() {
+      const { data } = await db.auth.getSession();
+      if (!data.session) {
+        tbStats.textContent = "Hãy đăng nhập bằng tài khoản admin để vào trang này.";
+        return;
+      }
+
+      const { data: hoSo, error } = await db
+        .from("profiles")
+        .select("role")
+        .eq("id", data.session.user.id)
+        .single();
+
+      if (error || !hoSo || hoSo.role !== "admin") {
+        tbStats.textContent = "Tài khoản của bạn không có quyền truy cập trang Stats Checker.";
+        return;
+      }
+
+      tbStats.textContent = "";
+      noiDungAdmin.style.display = "block";
+      autoTimer = setInterval(fetchStats, 15000);
+      fetchStats();
+    }
+
+    khoiDongStatsAdmin();
+  </script>
+</body>
+</html>
